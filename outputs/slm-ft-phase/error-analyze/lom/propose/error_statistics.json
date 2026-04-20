@@ -1,0 +1,55 @@
+{
+  "total_errors": 413,
+  "error_distribution": {
+    "Schema Linking Error": 361,
+    "Other Error": 50,
+    "Subquery Error": 2
+  },
+  "error_percentage": {
+    "Schema Linking Error": 87.41,
+    "Other Error": 12.11,
+    "Subquery Error": 0.48
+  },
+  "severity_distribution": {
+    "critical": 333,
+    "minor": 50,
+    "major": 30
+  },
+  "affected_components": {
+    "UNKNOWN": 233,
+    "SELECT": 90,
+    "WHERE": 80,
+    "ORDER BY": 58,
+    "AGGREGATION": 99,
+    "GROUP BY": 21
+  },
+  "severity_per_category": {
+    "Other Error": {
+      "minor": 50
+    },
+    "Schema Linking Error": {
+      "critical": 331,
+      "major": 30
+    },
+    "Subquery Error": {
+      "critical": 2
+    }
+  },
+  "metric_summary_per_category": {
+    "Other Error": {
+      "avg_f1": 0.9974,
+      "avg_rougeL": 0.8869,
+      "count": 50
+    },
+    "Schema Linking Error": {
+      "avg_f1": 0.8709,
+      "avg_rougeL": 0.8355,
+      "count": 361
+    },
+    "Subquery Error": {
+      "avg_f1": 0.8976,
+      "avg_rougeL": 0.8976,
+      "count": 2
+    }
+  }
+}

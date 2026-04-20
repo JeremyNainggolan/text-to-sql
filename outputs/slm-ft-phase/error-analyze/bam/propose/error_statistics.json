@@ -1,0 +1,46 @@
+{
+  "total_errors": 483,
+  "error_distribution": {
+    "Schema Linking Error": 426,
+    "Other Error": 57
+  },
+  "error_percentage": {
+    "Schema Linking Error": 88.2,
+    "Other Error": 11.8
+  },
+  "severity_distribution": {
+    "critical": 381,
+    "minor": 57,
+    "major": 45
+  },
+  "affected_components": {
+    "SELECT": 182,
+    "AGGREGATION": 129,
+    "UNKNOWN": 219,
+    "WHERE": 79,
+    "ORDER BY": 41,
+    "GROUP BY": 16,
+    "JOIN": 2
+  },
+  "severity_per_category": {
+    "Other Error": {
+      "minor": 57
+    },
+    "Schema Linking Error": {
+      "critical": 381,
+      "major": 45
+    }
+  },
+  "metric_summary_per_category": {
+    "Other Error": {
+      "avg_f1": 0.9918,
+      "avg_rougeL": 0.903,
+      "count": 57
+    },
+    "Schema Linking Error": {
+      "avg_f1": 0.8783,
+      "avg_rougeL": 0.8302,
+      "count": 426
+    }
+  }
+}

@@ -1,0 +1,825 @@
+sample_id,question,ground_truth_sql,predicted_sql,error_category,error_description,severity,affected_components,em,f1,rougeL
+1,,"df1 = df.where(element = words.wid, filter = 174)
+df2 = df1.orderby(by = pages_words.occurrences, desc).limit(1)
+res = df2.select(pages.title)","df1 = df.where(element = pages_words.wid, filter = 174)
+df2 = df1.orderby(by = pages_words.occurrences, desc).limit(1)
+res = df2.select(pages.title)",Schema Linking Error,"Missing columns: {'words.wid'}, Wrong columns: {'pages_words.wid'}",critical,['UNKNOWN'],0.0,0.9545454545454546,0.0
+5,,"df1 = df.where(element = state_sector_grads.state_abbr, filter = 'NJ').where(element = institution_details.level, filter = '4-year')
+df2 = df1.where(element = institution_details.student_count, filter = max(institution_details.student_count))
+res = df2.select(institution_details.chronname)","df1 = df.where(element = state_sector_details.state_abbr, filter = 'NJ').where(element = state_sector_details.level, filter = '4-year')
+df2 = df1.where(element = institution_details.student_count, filter = max(institution_details.student_count))
+res = df2.select(institution_details.chronname)",Schema Linking Error,"Missing columns: {'state_sector_grads.state_abbr', 'institution_details.level'}, Wrong columns: {'state_sector_details.state_abbr', 'state_sector_details.level'}",critical,['UNKNOWN'],0.0,0.9333333333333333,0.0
+17,,"df1 = df.where(element = course.name, filter = 'C for Programmers')
+df2 = df1.where(element = student.gpa, filter = 2.5)
+res = df2.select(registration.student_id)","df1 = df.where(element = course.name, filter = 'C for Programmers')
+df2 = df1.where(element = student.gpa, filter = 2.5)
+res = df2.select(student.student_id)",Schema Linking Error,"Missing columns: {'registration.student_id'}, Wrong columns: {'student.student_id'}",critical,['UNKNOWN'],0.0,0.9583333333333334,0.0
+18,,"df1 = df.orderby(by = subtract(products.MSRP, products.buyPrice), desc).limit(1)
+res = df1.select(orderdetails.quantityOrdered).sum()","df1 = df.orderby(by = subtract(products.MSRP, products.buyPrice), desc).limit(1)
+res = df1.select(orderdetails.productCode).sum()",Schema Linking Error,"Missing columns: {'orderdetails.quantityOrdered'}, Wrong columns: {'orderdetails.productCode'}",critical,['ORDER BY'],0.0,0.9444444444444444,0.0
+20,,"df1 = df.where(element = patients.prefix, filter = 'Mrs.')
+df2 = df1.where(element = patients.first, filter = 'Norman')
+df3 = df2.where(element = patients.last, filter = 'Berge')
+res = df3.count(careplans.PATIENT)","df1 = df.where(element = patients.prefix, filter = 'Mrs.')
+df2 = df1.where(element = patients.first, filter = 'Norman')
+df3 = df2.where(element = patients.last, filter = 'Berge')
+res = df3.count(careplans.ID)",Schema Linking Error,"Missing columns: {'careplans.PATIENT'}, Wrong columns: {'careplans.ID'}",critical,['UNKNOWN'],0.0,0.9655172413793104,0.0
+25,,"df1 = df.where(element = location.street_num, filter = 104)
+df2 = df1.where(element = generalinfo.city, filter = 'campbell')
+df3 = df2.where(element = location.street_name, filter = 'san tomas aquino road')
+res = df3.select(generalinfo.label)","df1 = df.where(element = location.street_num, filter = 104)
+df2 = df1.where(element = location.city, filter = 'campbell')
+df3 = df2.where(element = location.street_name, filter = 'san tomas aquino road')
+res = df3.select(generalinfo.label)",Schema Linking Error,"Missing columns: {'generalinfo.city'}, Wrong columns: {'location.city'}",critical,['UNKNOWN'],0.0,0.96875,0.0
+31,,"df1 = df.groupby(orders.orderNumber).select(orderdetails.orderNumber, customers.customerName, (orderdetails.priceEach - products.buyPrice) * orderdetails.quantityOrdered as profit).orderby(by = profit, desc).limit(1)
+res = df1.select(customers.customerName, profit)","df1 = df.groupby(orders.orderNumber).select(customers.customerName, (orderdetails.quantityOrdered * (orderdetails.priceEach - products.buyPrice)) as profit).orderby(by = profit, desc).limit(1)
+res = df1.select(customers.customerName, profit)",Schema Linking Error,"Missing columns: {'orderdetails.orderNumber'}, Wrong columns: set()",critical,['ORDER BY'],0.0,0.9655172413793104,0.0
+32,,"df1 = df.where(element = players_teams.year, filter = 'BETWEEN 1991 AND 2000')
+df2 = df1.orderby(by = divide(players_teams.points, players_teams.minutes), desc).limit(1)
+res = df2.select(teams.tmID)",,Schema Linking Error,"Missing columns: {'res', 'df2.select', 'df.where', 'df1', '1991', 'element', '1', 'players_teams.points', 'limit', 'BETWEEN', 'players_teams.year', 'df2', 'df1.orderby', '2000', 'AND', 'filter', 'desc', 'divide', 'teams.tmID', 'by', 'players_teams.minutes'}, Wrong columns: set()",critical,"['SELECT', 'WHERE', 'ORDER BY', 'AGGREGATION']",0.0,0.0,0.0
+38,,"df1 = df.where(element = words.word, filter = 'fukunaga')
+df2 = df.where(element = words.word, filter = ""LIKE 'd%egees'"")
+df3 = df.where(element = biwords.w1st, filter = df1.select(words.wid)).where(element = biwords.w2nd, filter = df2.select(words.wid))
+res = df3.select(case(when = count(biwords.w1st) > 0, then = 'yes', else = 'no'))","df1 = df.where(element = words.word, filter = 'fukunaga')
+df2 = df.where(element = words.word, filter = ""LIKE 'd%egees'"")
+df3 = df.where(element = biwords.w1st, filter = df1.select(words.wid)).where(element = biwords.w2nd, filter = df2.select(words.wid))
+res = df3.select(case(when = count(biwords.occurrences) > 0, then = 'yes', else = 'no'))",Schema Linking Error,"Missing columns: set(), Wrong columns: {'biwords.occurrences'}",major,['UNKNOWN'],0.0,0.9803921568627451,0.0
+42,,"df1 = df.where(element = Region.RegionDescription, filter = 'Eastern')
+res = df1.select(Employees.FirstName).distinct().count()","df1 = df.where(element = Region.RegionDescription, filter = 'Eastern')
+res = df1.select(Employees.EmployeeID).distinct().count()",Schema Linking Error,"Missing columns: {'Employees.FirstName'}, Wrong columns: {'Employees.EmployeeID'}",critical,['UNKNOWN'],0.0,0.9333333333333333,0.0
+52,,"df1 = df.where(element = allergies.DESCRIPTION, filter = 'Shellfish allergy')
+df2 = df1.where(element = patients.deathdate, filter = 'age < 12', custom_filter = ""CAST((strftime('%J', patients.deathdate) - strftime('%J', patients.birthdate)) AS REAL) / 365 < 12"")
+res = df2.select(patients.first, patients.last)","df1 = df.where(element = allergies.DESCRIPTION, filter = 'Shellfish allergy')
+df2 = df1.where(element = patients.deathdate, filter = 'is not null', custom_filter = ""CAST((strftime('%J', patients.deathdate) - strftime('%J', patients.birthdate)) AS REAL) / 365 < 12"")
+res = df2.select(patients.first, patients.last)",Schema Linking Error,"Missing columns: {'age'}, Wrong columns: {'null', 'is', 'not'}",critical,['UNKNOWN'],0.0,0.9367088607594937,0.0
+56,,"df1 = df.where(element = violations.risk_category, filter = 'Low Risk')
+df2 = df1.groupby(businesses.address).orderby(by = count(violations.business_id), desc).limit(1)
+res = df2.select(businesses.address)","df1 = df.where(element = violations.risk_category, filter = 'Low Risk')
+df2 = df1.groupby(businesses.business_id).orderby(by = count(violations.business_id), desc).limit(1)
+res = df2.select(businesses.address)",Schema Linking Error,"Missing columns: set(), Wrong columns: {'businesses.business_id'}",major,['UNKNOWN'],0.0,0.9629629629629629,0.0
+57,,"df1 = df.where(element = Person.EmailPromotion, filter = 1)
+df2 = df1.where(element = Employee.Gender, filter = 'F')
+res = df.select(cast(df2.count(), real) * 100 / df1.count())","df1 = df.where(element = Person.EmailPromotion, filter = 1)
+df2 = df1.where(element = Person.Gender, filter = 'F')
+res = df.select(cast(df2.count(), real) * 100 / df1.count())",Schema Linking Error,"Missing columns: {'Employee.Gender'}, Wrong columns: {'Person.Gender'}",critical,['UNKNOWN'],0.0,0.9615384615384616,0.0
+58,,"df1 = df.where(element = Products.UnitsOnOrder, filter = max(Products.UnitsOnOrder))
+res = df1.select(Categories.CategoryName)","df1 = df.where(element = Products.Unit, filter = max(Products.Unit))
+res = df1.select(Categories.CategoryName)",Schema Linking Error,"Missing columns: {'Products.UnitsOnOrder'}, Wrong columns: {'Products.Unit'}",critical,['ORDER BY'],0.0,0.8666666666666667,0.0
+59,,"df1 = df.where(element = ProductSubcategory.Name, filter = 'Socks')
+res = df1.select(Product.ProductID)","df1 = df.where(element = ProductSubcategory.Name, filter = 'Socks')
+res = df1.select(Product.Name)",Schema Linking Error,"Missing columns: {'Product.ProductID'}, Wrong columns: {'Product.Name'}",critical,['UNKNOWN'],0.0,0.9230769230769231,0.0
+60,,"df1 = df.where(element = movies2directors.genre, filter = 'horror')
+df2 = df1.where(element = directors.d_quality, filter = 0)
+res = df2.count(movies.movieid)","df1 = df.where(element = movies2directors.genre, filter = 'horror')
+df2 = df1.where(element = directors.d_quality, filter = 0)
+res = df2.count(movies2directors.movieid)",Schema Linking Error,"Missing columns: {'movies.movieid'}, Wrong columns: {'movies2directors.movieid'}",critical,['UNKNOWN'],0.0,0.9523809523809523,0.0
+63,,"df1 = df.where(element = Airports.Description, filter = 'Chicago, IL: Chicago Midway International').where(element = Airlines.DEST, filter = 'MDW')
+df2 = df1.groupby(Air Carriers.Description).count()
+res = df2.orderby(by = count(Air Carriers.Description), desc).limit(1).select(Air Carriers.Description)","df1 = df.where(element = Airports.Description, filter = 'Chicago, IL: Chicago Midway International').where(element = Airlines.DEST, filter = 'MDW')
+df2 = df1.groupby(Airlines.OP_CARRIER_AIRLINE_ID).count()
+res = df2.orderby(by = count(Airlines.DEST), desc).limit(1).select(`Air Carriers`.Description)",Schema Linking Error,"Missing columns: {'Carriers.Description'}, Wrong columns: {'Description', 'Airlines.OP_CARRIER_AIRLINE_ID', 'Carriers'}",critical,['UNKNOWN'],0.0,0.8717948717948718,0.0
+65,,"df1 = df.where(element = `Order Details`.OrderID, filter = 10248)
+df2 = df1.orderby(by = Products.ReorderLevel, desc).limit(1)
+res = df2.select(Products.ProductName)","df1 = df.where(element = `Order Details`.OrderID, filter = 10248)
+df2 = df1.orderby(by = Products.ReorderLevel, desc).limit(1)
+res = df2.select(`Order Details`.ProductID)",Schema Linking Error,"Missing columns: {'Products.ProductName'}, Wrong columns: {'ProductID'}",critical,['UNKNOWN'],0.0,0.8936170212765957,0.0
+67,,"df1 = df.where(element = inspection.inspection_id, filter = '1454071')
+df2 = df1.where(element = inspection_point.category, filter = 'Food Maintenance')
+res = df2.count(inspection_point.point_id)","df1 = df.where(element = inspection.inspection_id, filter = '1454071')
+df2 = df1.where(element = inspection_point.category, filter = 'Food Maintenance')
+res = df2.count(violation.point_id)",Schema Linking Error,"Missing columns: {'inspection_point.point_id'}, Wrong columns: {'violation.point_id'}",critical,['UNKNOWN'],0.0,0.9545454545454546,0.0
+71,,"df1 = df.where(element = Paper.Year, filter = 2005)
+df2 = df1.where(element = Paper.Keyword, filter = 'KEY WORDS: LOAD IDE SNP haplotype asso- ciation studies')
+res = df2.select(Author.Name)","df1 = df.where(element = Paper.Year, filter = 2005)
+df2 = df1.where(element = Paper.Keyword, filter = 'KEY WORDS: LOAD IDE SNP haplotype asso- ciation studies')
+res = df2.select(PaperAuthor.Name)",Schema Linking Error,"Missing columns: {'Author.Name'}, Wrong columns: {'PaperAuthor.Name'}",critical,['UNKNOWN'],0.0,0.9655172413793104,0.0
+74,,"df1 = df.where(element = Product.Class, filter = 'H')
+df2 = df1.where(element = Product.Color, filter = 'Black')
+df3 = df2.where(element = Product.Size, filter = 58)
+df4 = df3.where(element = ProductSubcategory.Name, filter = 'Road Bikes')
+res = df4.select(multiply(subtract(Product.ListPrice, Product.StandardCost), 2))","df1 = df.where(element = Product.Class, filter = 'H')
+df2 = df1.where(element = Product.Color, filter = 'Black')
+df3 = df2.where(element = Product.Size, filter = 58)
+df4 = df3.where(element = Product.Name, filter = 'Road Bikes')
+res = df4.select(multiply(subtract(Product.ListPrice, Product.StandardCost), 2))",Schema Linking Error,"Missing columns: {'ProductSubcategory.Name'}, Wrong columns: {'Product.Name'}",critical,['UNKNOWN'],0.0,0.9767441860465116,0.0
+78,,"df1 = df.where(element = historical.first_name, filter = 'Benjamin')
+df2 = df1.where(element = `historical-terms`.party, filter = 'Federalist')
+df3 = df2.where(element = `historical-terms`.type, filter = 'rep')
+res = df3.count()","df1 = df.where(element = current.first_name, filter = 'Benjamin')
+df2 = df1.where(element = current-terms.party, filter = 'Federalist')
+df3 = df2.where(element = current-terms.type, filter = 'rep')
+res = df3.count()",Schema Linking Error,"Missing columns: {'party', 'terms', 'historical.first_name', 'historical', 'type'}, Wrong columns: {'terms.type', 'current', 'terms.party', 'current.first_name'}",critical,['UNKNOWN'],0.0,0.896551724137931,0.0
+83,,"df1 = df.orderby(by = player_allstar.rebounds, desc).limit(1)
+res = df1.select(players.highSchool)","df1 = df.orderby(by = player_allstar.rebounds, desc).limit(1)
+res = df1.select(players.hsCity)",Schema Linking Error,"Missing columns: {'players.highSchool'}, Wrong columns: {'players.hsCity'}",critical,['UNKNOWN'],0.0,0.9285714285714286,0.0
+88,,"df1 = df.where(element = politics.Independence, filter = 'IS NOT NULL')
+res = df1.select(max(borders.Length))","df1 = df.where(element = politics.Dependent, filter = 'IS NOT NULL')
+res = df1.select(max(borders.Length))",Schema Linking Error,"Missing columns: {'politics.Independence'}, Wrong columns: {'politics.Dependent'}",critical,['UNKNOWN'],0.0,0.9375,0.0
+96,,"df1 = df.where(element = Products.ProductName, filter = 'Ikura')
+df2 = df1.where(element = `Order Details`.OrderID, filter = 10273)
+res = df2.select(`Order Details`.Quantity)","df1 = df.where(element = Products.ProductName, filter = 'Ikura')
+df2 = df1.where(element = OrderDetails.OrderID, filter = 10273)
+res = df2.select(OrderDetails.Quantity)",Schema Linking Error,"Missing columns: {'OrderID', 'Details', 'Quantity', 'Order'}, Wrong columns: {'OrderDetails.OrderID', 'OrderDetails.Quantity'}",critical,['ORDER BY'],0.0,0.8636363636363636,0.0
+101,,"df1 = df.where(element = state_sector_grads.year, filter = 2013).where(element = institution_details.control, filter = 'Public')
+df2 = df1.orderby(by = state_sector_grads.grad_cohort).limit(1)
+res = df2.select(institution_details.chronname)","df1 = df.where(element = state_sector_grads.year, filter = 2013).where(element = state_sector_grads.control, filter = 'Public')
+df2 = df1.orderby(by = state_sector_grads.grad_cohort).limit(1)
+res = df2.select(institution_details.chronname)",Schema Linking Error,"Missing columns: {'institution_details.control'}, Wrong columns: {'state_sector_grads.control'}",critical,['UNKNOWN'],0.0,0.9629629629629629,0.0
+102,,"df1 = df.where(element = game_platform.game_publisher_id, filter = 6657)
+df2 = df1.where(element = game_platform.id, filter = 19)
+res = df2.select(game_platform.release_year)","df1 = df.where(element = game_platform.publisher_id, filter = 6657)
+df2 = df1.where(element = game_platform.id, filter = 19)
+res = df2.select(game_platform.release_year)",Schema Linking Error,"Missing columns: {'game_platform.game_publisher_id'}, Wrong columns: {'game_platform.publisher_id'}",critical,['UNKNOWN'],0.0,0.9523809523809523,0.0
+103,,"df1 = df.where(element = course.courseLevel, filter = 'Level_300')
+df2 = df1.where(element = person.professor, filter = 1)
+res = df2.count()","df1 = df.where(element = course.courseLevel, filter = 'Level_300')
+df2 = df1.where(element = person.hasPosition, filter = 1)
+res = df2.count()",Schema Linking Error,"Missing columns: {'person.professor'}, Wrong columns: {'person.hasPosition'}",critical,['UNKNOWN'],0.0,0.9473684210526315,0.0
+105,,"df1 = df.where(element = Coaches.w, filter = '> 30')
+df2 = df1.where(element = Master.birthCountry, filter = 'USA')
+res = df2.count()","df1 = df.where(element = Teams.W, filter = '> 30')
+df2 = df1.where(element = Master.birthCountry, filter = 'USA')
+res = df2.count()",Schema Linking Error,"Missing columns: {'Coaches.w'}, Wrong columns: {'Teams.W'}",critical,['UNKNOWN'],0.0,0.9473684210526315,0.0
+107,,"df1 = df.where(element = organization.Name, filter = 'Asia Pacific Economic Cooperation')
+res = df1.select(country.Name, country.Population)","df1 = df.where(element = organization.Name, filter = 'Asia Pacific Economic Cooperation')
+res = df1.select(country.Area, country.Population)",Schema Linking Error,"Missing columns: {'country.Name'}, Wrong columns: {'country.Area'}",critical,['AGGREGATION'],0.0,0.9444444444444444,0.0
+110,,"df1 = df.where(element = Airlines.ORIGIN, filter = 'CLT')
+df2 = df1.where(element = Airlines.DEST, filter = 'AUS')
+df3 = df2.where(element = Airlines.CANCELLATION_CODE, filter = 'A')
+res = df3.count()","df1 = df.where(element = Airports.Description, filter = 'Charlotte, NC: Charlotte Douglas International')
+df2 = df1.where(element = Airlines.DEST, filter = 'AUS')
+df3 = df2.where(element = Airlines.CANCELLATION_CODE, filter = 'A')
+res = df3.count()",Schema Linking Error,"Missing columns: {'CLT', 'Airlines.ORIGIN'}, Wrong columns: {'Airports.Description', 'NC', 'International', 'Douglas', 'Charlotte'}",critical,['UNKNOWN'],0.0,0.8275862068965517,0.0
+114,,"df1 = df.where(element = country.Name, filter = 'Bangladesh')
+df2 = df.where(element = city.Name, filter = '!=', reference = country.Capital)
+df3 = df2.orderby(by = city.Population, desc).limit(1)
+res = df3.select(city.Name)","df1 = df.where(element = country.Name, filter = 'Bangladesh')
+df2 = df.where(element = city.Name, filter = '!=', reference = province.Capital)
+df3 = df2.orderby(by = city.Population, desc).limit(1)
+res = df3.select(city.Name)",Schema Linking Error,"Missing columns: {'country.Capital'}, Wrong columns: {'province.Capital'}",critical,['AGGREGATION'],0.0,0.96875,0.0
+121,,"df1 = df.where(element = teams.year, filter = 2011).where(element = players_teams.year, filter = 2011)
+df2 = df1.where(element = players_teams.GP, filter = players_teams.GS)
+df3 = df2.orderby(by = players_teams.steals, desc).limit(1)
+res = df3.select(teams.tmID)","df1 = df.where(element = players_teams.year, filter = 2011).where(element = players_teams.GP, filter = players_teams.GS)
+df2 = df1.where(element = players_teams.steals, filter = max(players_teams.steals))
+df3 = df2.orderby(by = players_teams.steals, desc).limit(1)
+res = df3.select(players_teams.tmID)",Schema Linking Error,"Missing columns: {'teams.year', 'teams.tmID'}, Wrong columns: {'max', 'players_teams.tmID'}",critical,['AGGREGATION'],0.0,0.868421052631579,0.0
+124,,"df1 = df.orderby(by = subtract(ProductListPriceHistory.ListPrice, ProductCostHistory.StandardCost), desc).limit(1)
+res = df1.select(Product.ProductID)","df1 = df.orderby(by = subtract(Product.ListPrice, Product.StandardCost), desc).limit(1)
+res = df1.select(Product.Name)",Schema Linking Error,"Missing columns: {'ProductCostHistory.StandardCost', 'ProductListPriceHistory.ListPrice', 'Product.ProductID'}, Wrong columns: {'Product.StandardCost', 'Product.Name', 'Product.ListPrice'}",critical,['UNKNOWN'],0.0,0.8235294117647058,0.0
+125,,"df1 = df.where(element = Paper.Title, filter = 'Determination of Planetary Meteorology from Aerobot Flight Sensors')
+res = df1.select(PaperAuthor.Name)","df1 = df.where(element = Paper.Title, filter = 'Determination of Planetary Meteorology from Aerobot Flight Sensors')
+res = df1.select(Author.Name)",Schema Linking Error,"Missing columns: {'PaperAuthor.Name'}, Wrong columns: {'Author.Name'}",critical,['UNKNOWN'],0.0,0.9500000000000001,0.0
+131,,"df1 = df.where(element = events.`Complaint ID`, filter = 'CR0100432')
+res = df1.select(client.phone)","df1 = df.where(element = callcenterlogs.`Complaint ID`, filter = 'CR0100432')
+res = df1.select(client.phone)",Schema Linking Error,"Missing columns: {'events'}, Wrong columns: {'callcenterlogs'}",critical,['UNKNOWN'],0.0,0.9285714285714286,0.0
+133,,"df1 = df.where(element = ScoringSC.playerID, filter = 'cleghsp01')
+res = df1.count(ScoringSC.year)","df1 = df.where(element = Scoring.playerID, filter = 'cleghsp01')
+res = df1.count(TeamsPost.year)",Schema Linking Error,"Missing columns: {'ScoringSC.playerID', 'ScoringSC.year'}, Wrong columns: {'Scoring.playerID', 'TeamsPost.year'}",critical,['UNKNOWN'],0.0,0.8461538461538461,0.0
+134,,"df1 = df.where(element = actor.first_name, filter = 'Russell').where(element = actor.last_name, filter = 'Close')
+df2 = df1.where(element = film.length, filter = 'BETWEEN 110 AND 150')
+res = df2.select(film.title)","df1 = df.where(element = actor.first_name, filter = 'Russell').where(element = actor.last_name, filter = 'Close')
+df2 = df1.where(element = film.release_year, filter = 'BETWEEN 110 AND 150')
+res = df2.select(film.title)",Schema Linking Error,"Missing columns: {'film.length'}, Wrong columns: {'film.release_year'}",critical,['UNKNOWN'],0.0,0.9666666666666667,0.0
+136,,"df1 = df.groupby(Sales Orders._ProductID).select(Sales Orders._ProductID, sum(replace(Sales Orders.Unit Price, ',', '') - replace(Sales Orders.Unit Cost, ',', '')) as net_profit)
+df2 = df1.orderby(by = net_profit, desc).limit(10)
+res = df2.select(Products.Product Name)","df1 = df.groupby(Products.Product Name).select(Products.Product Name, sum(replace(Sales Orders.Unit Price, ',', '') - replace(Sales Orders.Unit Cost, ',', '')) as net_profit)
+df2 = df1.orderby(by = net_profit, desc).limit(10)
+res = df2.select(Products.Product Name)",Schema Linking Error,"Missing columns: {'Orders._ProductID'}, Wrong columns: set()",critical,['ORDER BY'],0.0,0.8378378378378378,0.0
+137,,"df1 = df.where(element = politics.Government, filter = 'republic')
+df2 = df1.orderby(by = population.Population_Growth, desc).limit(1)
+res = df2.select(population.Country)","df1 = df.where(element = politics.Government, filter = 'republic')
+df2 = df1.orderby(by = population.Population_Growth, desc).limit(1)
+res = df2.select(politics.Country)",Schema Linking Error,"Missing columns: {'population.Country'}, Wrong columns: {'politics.Country'}",critical,['AGGREGATION'],0.0,0.9545454545454546,0.0
+151,,"df1 = df.where(element = Team.Team_Name, filter = 'Sunrisers Hyderabad')
+tmp_res = df1.select(Team.Team_Id)
+res = df.where(element = Match.Toss_Winner, filter = tmp_res).count()",,Schema Linking Error,"Missing columns: {'res', 'df.where', 'Match.Toss_Winner', 'df1', 'Team.Team_Id', 'Team.Team_Name', 'element', 'filter', 'df1.select', 'Hyderabad', 'Sunrisers', 'count', 'tmp_res'}, Wrong columns: set()",critical,"['SELECT', 'WHERE', 'AGGREGATION']",0.0,0.0,0.0
+153,,"df1 = df.where(element = Indicators.Year, filter = '>= 1960').where(element = Indicators.Year, filter = '< 1966').where(element = Series.Topic, filter = 'Health: Population: Structure')
+min_val = df1.select(Indicators.Value).min()
+res = df.where(element = Indicators.Value, filter = min_val).select(Indicators.CountryName)","df1 = df.where(element = Indicators.Year, filter = '>= 1960').where(element = Indicators.Year, filter = '< 1966').where(element = Series.Topic, filter = 'Health: Population: Structure')
+min_val = df1.select(Indicators.Value).min()
+res = df.where(element = Indicators.CountryName, filter = min_val).select(Indicators.CountryName)",Other Error,Prediction differs from gold but no specific pattern matched,minor,['UNKNOWN'],0.0,0.9743589743589743,0.0
+154,,"df1 = df.where(element = Users.user_yelping_since_year, filter = Elite.year_id)
+res = df1.count()","df1 = df.where(element = Users.user_yelping_since_year, filter = Years.year_id)
+res = df1.count()",Schema Linking Error,"Missing columns: {'Elite.year_id'}, Wrong columns: {'Years.year_id'}",critical,['UNKNOWN'],0.0,0.9166666666666666,0.0
+155,,"df1 = df.where(element = works.Title, filter = 'Venus and Adonis')
+res = df1.select(characters.CharName, chapters.Description, distinct = True)","df1 = df.where(element = works.Title, filter = 'Venus and Adonis')
+res = df1.select(characters.CharName, characters.Description, distinct = True)",Schema Linking Error,"Missing columns: {'chapters.Description'}, Wrong columns: {'characters.Description'}",critical,['UNKNOWN'],0.0,0.9473684210526315,0.0
+162,,"df1 = df.where(element = biwords.occurrences, filter = max(biwords.occurrences))
+res = df1.select(biwords.w1st, biwords.w2nd)","df1 = df.where(element = biwords.occurrences, filter = max(biwords.occurrences))
+res = df1.select(words.word, words.word)",Schema Linking Error,"Missing columns: {'biwords.w2nd', 'biwords.w1st'}, Wrong columns: {'words.word'}",critical,['UNKNOWN'],0.0,0.7647058823529412,0.0
+166,,"df1 = df.where(element = person.full_name, filter = 'Martina Kohlov')
+res = df1.select(games_competitor.id).count()","df1 = df.where(element = person.full_name, filter = 'Martina Kohlov')
+res = df1.select(games_competitor.person_id).count()",Schema Linking Error,"Missing columns: {'games_competitor.id'}, Wrong columns: {'games_competitor.person_id'}",critical,['UNKNOWN'],0.0,0.9333333333333333,0.0
+167,,"df1 = df.where(element = Suppliers.CompanyName, filter = 'Escargots Nouveaux')
+res = df1.select(Suppliers.ContactName, Suppliers.ContactTitle, Products.ProductName)","df1 = df.where(element = Suppliers.CompanyName, filter = 'Escargots Nouveaux')
+res = df1.select(Suppliers.ContactName, Suppliers.Title, Products.ProductName)",Schema Linking Error,"Missing columns: {'Suppliers.ContactTitle'}, Wrong columns: {'Suppliers.Title'}",critical,['UNKNOWN'],0.0,0.9444444444444444,0.0
+170,,"df1 = df.where(element = university_year.year, filter = 2014)
+df2 = df1.orderby(by = university_year.num_students, desc).limit(1)
+res = df2.select(university.country_id)","df1 = df.where(element = university_year.year, filter = 2014)
+df2 = df1.orderby(by = university_year.num_students, desc).limit(1)
+res = df2.select(country.country_name)",Schema Linking Error,"Missing columns: {'university.country_id'}, Wrong columns: {'country.country_name'}",critical,['AGGREGATION'],0.0,0.9090909090909091,0.0
+172,,"df1 = df.where(element = ratings.movie_id, filter = 1269)
+df2 = df1.where(element = ratings.rating_score, filter = '<= 2')
+df3 = df2.where(element = ratings.user_eligible_for_trial, filter = 1)
+df4 = df3.where(element = ratings.user_has_payment_method, filter = 1)
+res = df4.count()","df1 = df.where(element = ratings.movie_id, filter = 1269)
+df2 = df1.where(element = ratings.rating_score, filter = '<= 2')
+df3 = df2.where(element = ratings_users.user_has_payment_method, filter = 1)
+df4 = df3.where(element = ratings_users.user_eligible_for_trial, filter = 1)
+res = df4.count()",Schema Linking Error,"Missing columns: {'ratings.user_has_payment_method', 'ratings.user_eligible_for_trial'}, Wrong columns: {'ratings_users.user_eligible_for_trial', 'ratings_users.user_has_payment_method'}",critical,['UNKNOWN'],0.0,0.9428571428571428,0.0
+185,,"df1 = df.where(element = phone_brand_device_model2.device_model, filter = 'SM-T2558')
+df2 = df1.groupby(gender_age.group).count()
+res = df2.orderby(by = count(gender_age.device_id), desc).limit(1).select(gender_age.group)","df1 = df.where(element = phone_brand_device_model2.device_model, filter = 'SM-T2558')
+df2 = df1.groupby(gender_age.group).count()
+res = df2.orderby(by = count(gender_age.group), desc).limit(1).select(gender_age.group)",Schema Linking Error,"Missing columns: {'gender_age.device_id'}, Wrong columns: set()",critical,['UNKNOWN'],0.0,0.9642857142857143,0.0
+188,,"df1 = df.where(element = callcenterlogs.Date received, filter = ""LIKE '2015%'"")
+df2 = df1.where(element = events.Timely response?, filter = 'Yes')
+df3 = df2.where(element = events.Company response to consumer, filter = 'Closed with explanation')
+res = df3.count(events.Complaint ID)","df1 = df.where(element = events.`Date received`, filter = ""LIKE '2015%'"")
+df2 = df1.where(element = events.`Timely response?`, filter = 'Yes')
+df3 = df2.where(element = events.`Company response to consumer`, filter = 'Closed with explanation')
+res = df3.count(events.`Complaint ID`)",Schema Linking Error,"Missing columns: {'callcenterlogs.Date', 'events.Complaint', 'events.Company', 'events.Timely'}, Wrong columns: {'Timely', 'Complaint', 'Date', 'Company', 'events'}",critical,['UNKNOWN'],0.0,0.9736842105263158,0.0
+189,,"df1 = df.groupby(businesses.name).agg({'inspections.score': 'avg', 'businesses.business_id': 'count'})
+df2 = df1.orderby(by = 'businesses.business_id', desc).limit(1)
+res = df2.select(businesses.name, 'inspections.score')","df1 = df.groupby(businesses.name).agg({'inspections.score': 'avg', 'inspections.business_id': 'count'})
+df2 = df1.orderby(by = inspections.business_id, desc).limit(1)
+res = df2.select(businesses.name, inspections.score)",Schema Linking Error,"Missing columns: {'businesses.business_id'}, Wrong columns: {'inspections.business_id'}",critical,['UNKNOWN'],0.0,0.9285714285714286,0.0
+193,,"df1 = df.where(element = ATT_CLASSES.ATT_CLASS, filter = 'picture')
+df2 = df.where(element = OBJ_CLASSES.OBJ_CLASS, filter = 'bear')
+res = df.select(IMG_OBJ.IMG_ID).count()","df1 = df.where(element = ATT_CLASSES.ATT_CLASS, filter = 'picture')
+df2 = df.where(element = OBJ_CLASSES.OBJ_CLASS, filter = 'bear')
+res = df.select(IMG_OBJ_ATT.IMG_ID).count()",Schema Linking Error,"Missing columns: {'IMG_OBJ.IMG_ID'}, Wrong columns: {'IMG_OBJ_ATT.IMG_ID'}",critical,['UNKNOWN'],0.0,0.9545454545454546,0.0
+199,,"df1 = df.where(element = Goalies.year, filter = 1973)
+df2 = df1.where(element = Goalies.tmID, filter = 'QUN')
+df3 = df2.where(element = Goalies.GP, filter = 32)
+res = df3.select(Master.shootCatch, Master.firstName, Master.lastName)","df1 = df.where(element = Goalies.year, filter = 1973)
+df2 = df1.where(element = Goalies.tmID, filter = 'QUN')
+df3 = df2.where(element = Goalies.GP, filter = 32)
+res = df3.select(Master.firstName, Master.lastName, Master.shootCatch)",Other Error,Prediction differs from gold but no specific pattern matched,minor,['UNKNOWN'],0.0,1.0,0.0
+208,,"df1 = df.where(element = Region.RegionDescription, filter = 'Eastern')
+df2 = df1.groupby(EmployeeTerritories.EmployeeID)
+res = df2.count()","df1 = df.where(element = Region.RegionDescription, filter = 'Eastern')
+df2 = df1.groupby(Employees.EmployeeID)
+res = df2.count()",Schema Linking Error,"Missing columns: {'EmployeeTerritories.EmployeeID'}, Wrong columns: {'Employees.EmployeeID'}",critical,['UNKNOWN'],0.0,0.9375,0.0
+209,,"df1 = df.where(element = Conference.FullName, filter = 'Information and Knowledge Engineering')
+df2 = df1.where(element = Paper.Year, filter = '>= 2002').where(element = Paper.Year, filter = '<= 2010')
+res = df.select(cast(df2.count(), real) / df2.distinct(Paper.Year).count())","df1 = df.where(element = Conference.FullName, filter = 'Information and Knowledge Engineering')
+df2 = df1.where(element = Paper.Year, filter = '>= 2002').where(element = Paper.Year, filter = '<= 2010')
+res = df.select(cast(df2.count(), real) / df2.distinct(Paper.Id).count())",Schema Linking Error,"Missing columns: set(), Wrong columns: {'Paper.Id'}",major,['UNKNOWN'],0.0,0.972972972972973,0.0
+213,,"df1 = df.where(element = province.Population, filter = '< 80000')
+df2 = df1.orderby(by = province.Population / province.Area, desc).limit(1)
+res = df2.select(province.CapProv)","df1 = df.where(element = province.Population, filter = '< 80000')
+df2 = df1.orderby(by = province.Population / province.Area, desc).limit(1)
+res = df2.select(province.Capital)",Schema Linking Error,"Missing columns: {'province.CapProv'}, Wrong columns: {'province.Capital'}",critical,['UNKNOWN'],0.0,0.9583333333333334,0.0
+216,,"df1 = df.where(element = weather.date, filter = 'like %2013%')
+df2 = df1.where(element = weather.events, filter = 'Fog')
+df3 = df2.where(element = weather.zip_code, filter = 94107)
+res = df3.select(max(trip.duration))","df1 = df.where(element = weather.date, filter = 'like %2013%')
+df2 = df1.where(element = weather.events, filter = 'Fog')
+df3 = df2.where(element = trip.zip_code, filter = 94107)
+res = df3.select(max(trip.duration))",Schema Linking Error,"Missing columns: {'weather.zip_code'}, Wrong columns: {'trip.zip_code'}",critical,['UNKNOWN'],0.0,0.967741935483871,0.0
+220,,"df1 = df.where(element = people.Region, filter = 'South')
+df2 = df1.where(element = people.Customer Name, filter = 'Frank Olsen')
+res = df2.select(south_superstore.Order ID)","df1 = df.where(element = south_superstore.Region, filter = 'South')
+df2 = df1.where(element = people.Customer Name, filter = 'Frank Olsen')
+res = df2.select(south_superstore.Order ID)",Schema Linking Error,"Missing columns: {'people.Region'}, Wrong columns: {'south_superstore.Region'}",critical,['UNKNOWN'],0.0,0.9583333333333334,0.0
+221,,"df1 = df.where(element = lists_users.user_subscriber, filter = 1)
+df2 = df1.groupby(lists_users.user_id).having(element = max(substr(lists_users.list_creation_date_utc, 1, 4)) - min(substr(lists_users.list_creation_date_utc, 1, 4)), filter = '>= 10')
+res = df2.select(lists_users.user_id)","df1 = df.where(element = lists_users.user_subscriber, filter = 1)
+df2 = df1.groupby(lists.user_id).having(element = max(substr(lists.user_id, 1, 4)) - min(substr(lists.user_id, 1, 4)), filter = '>= 10')
+res = df2.select(lists.user_id)",Schema Linking Error,"Missing columns: {'lists_users.list_creation_date_utc', 'lists_users.user_id'}, Wrong columns: {'lists.user_id'}",critical,['UNKNOWN'],0.0,0.8235294117647058,0.0
+231,,"df1 = df.where(element = publishers.country, filter = 'USA').where(element = jobs.job_desc, filter = 'Managing Editor')
+avg_us = df1.select(avg(employee.job_lvl))
+
+df2 = df.where(element = publishers.country, filter = '!= USA').where(element = jobs.job_desc, filter = 'Managing Editor')
+avg_non_us = df2.select(avg(employee.job_lvl))
+
+res = df.select(avg_us - avg_non_us)","df1 = df.where(element = publishers.country, filter = 'USA').where(element = jobs.job_desc, filter = 'Managing Editor')
+avg_us = df1.select(avg(jobs.job_lvl))
+
+df2 = df.where(element = publishers.country, filter = '!= USA').where(element = jobs.job_desc, filter = 'Managing Editor')
+avg_non_us = df2.select(avg(jobs.job_lvl))
+
+res = df.select(avg_us - avg_non_us)",Schema Linking Error,"Missing columns: {'employee.job_lvl'}, Wrong columns: {'jobs.job_lvl'}",critical,['UNKNOWN'],0.0,0.9574468085106385,0.0
+232,,"df1 = df.where(element = Teams.name, filter = 'Vancouver Canucks').where(element = Teams.year, filter = '2006').where(element = Master.firstName, filter = 'Alain').where(element = Master.lastName, filter = 'Vigneault')
+win_rate_2006 = df1.select(cast(Teams.W, real) * 100 / (Teams.W + Teams.L))
+
+df2 = df.where(element = Teams.name, filter = 'Vancouver Canucks').where(element = Teams.year, filter = '2005')
+win_rate_2005 = df2.select(cast(Teams.W, real) * 100 / (Teams.W + Teams.L))
+
+res = df.select(win_rate_2006 - win_rate_2005)","df1 = df.where(element = Teams.name, filter = 'Vancouver Canucks').where(element = Teams.year, filter = '2006').where(element = Coaches.coachID, filter = 'Alain').where(element = Coaches.coachName, filter = 'Vigneault')
+win_rate_2006 = df1.select(cast(Teams.W, real) * 100 / (Teams.W + Teams.L))
+
+df2 = df.where(element = Teams.name, filter = 'Vancouver Canucks').where(element = Teams.year, filter = '2005')
+win_rate_2005 = df2.select(cast(Teams.W, real) * 100 / (Teams.W + Teams.L))
+
+res = df.select(win_rate_2006 - win_rate_2005)",Schema Linking Error,"Missing columns: {'Master.lastName', 'Master.firstName'}, Wrong columns: {'Coaches.coachID', 'Coaches.coachName'}",critical,['UNKNOWN'],0.0,0.9436619718309859,0.0
+236,,"df1 = df.where(element = people.Segment, filter = 'Corporate')
+df2 = df1.where(element = people.State, filter = 'Rhode Island')
+df3 = df2.where(element = people.Region, filter = 'East')
+df4 = df3.where(element = east_superstore.Order Date, filter = BETWEEN '2016-01-01' AND '2016-12-31')
+df5 = df4.groupby(people.Customer Name).orderby(by = count(people.Customer Name), desc).limit(1)
+res = df5.select(people.Customer Name)","df1 = df.where(element = people.Segment, filter = 'Corporate')
+df2 = df1.where(element = people.State, filter = 'Rhode Island')
+df3 = df2.where(element = east_superstore.Region, filter = 'East')
+df4 = df3.where(element = east_superstore.Order Date, filter = BETWEEN '2016-01-01' AND '2016-12-31')
+df5 = df4.groupby(people.Customer Name).orderby(by = count(east_superstore.Order ID), desc).limit(1)
+res = df5.select(people.Customer Name)",Schema Linking Error,"Missing columns: {'people.Region'}, Wrong columns: {'ID', 'east_superstore.Region'}",critical,['UNKNOWN'],0.0,0.9354838709677419,0.0
+241,,"df1 = df.where(element = Customers.CompanyName, filter = 'Laughing Bacchus Wine Cellars')
+res = df1.select(Orders.OrderID).count(), df1.select(Order Details.UnitPrice * Order Details.Quantity * (1 - Order Details.Discount)).sum() / df1.select(Orders.OrderID).count()","df1 = df.where(element = Customers.CompanyName, filter = 'Laughing Bacchus Wine Cellars')
+res = df1.select(Orders.OrderID).count(), df1.select(Products.UnitPrice * Products.Quantity * (1 - Products.Discount)).sum() / df1.select(Orders.OrderID).count()",Schema Linking Error,"Missing columns: {'Details.Discount', 'Details.Quantity', 'Order', 'Details.UnitPrice'}, Wrong columns: {'Products.Discount', 'Products.UnitPrice', 'Products.Quantity'}",critical,"['ORDER BY', 'AGGREGATION']",0.0,0.8656716417910447,0.0
+244,,"df1 = df.where(element = Country.IncomeGroup, filter = 'Upper middle income')
+df2 = df1.where(element = Indicators.IndicatorName, filter = 'CO2 emissions (kt)')
+df3 = df2.orderby(by = Indicators.Value, asc).limit(1)
+res = df3.select(Country.CountryCode)","df1 = df.where(element = Country.IncomeGroup, filter = 'Upper middle income')
+df2 = df1.where(element = Indicators.IndicatorName, filter = 'CO2 emissions (kt)')
+df3 = df2.orderby(by = Indicators.Value, asc).limit(1)
+res = df3.select(Indicators.CountryName)",Schema Linking Error,"Missing columns: {'Country.CountryCode'}, Wrong columns: {'Indicators.CountryName'}",critical,['AGGREGATION'],0.0,0.9411764705882353,0.0
+246,,"df1 = df.orderby(by = titles.ytd_sales, desc).limit(1)
+res = df1.select(titles.royalty)","df1 = df.orderby(by = sales.qty, desc).limit(1)
+res = df1.select(roysched.royalty)",Schema Linking Error,"Missing columns: {'titles.royalty', 'titles.ytd_sales'}, Wrong columns: {'sales.qty', 'roysched.royalty'}",critical,['UNKNOWN'],0.0,0.7857142857142857,0.0
+252,,"df1 = df.where(element = Product.Class, filter = 'H')
+df2 = df1.orderby(by = TransactionHistory.Quantity, asc).limit(1)
+res = df2.select(Product.Name)","df1 = df.where(element = Product.Class, filter = 'H')
+df2 = df1.orderby(by = SalesOrderDetail.OrderQty, asc).limit(1)
+res = df2.select(Product.Name)",Schema Linking Error,"Missing columns: {'TransactionHistory.Quantity'}, Wrong columns: {'SalesOrderDetail.OrderQty'}",critical,['ORDER BY'],0.0,0.9090909090909091,0.0
+255,,"df1 = df.where(element = Win_By.win_type, filter = 'wickets')
+res = df1.count()","df1 = df.where(element = Match.Win_Type, filter = 'wickets')
+res = df1.count()",Schema Linking Error,"Missing columns: {'Win_By.win_type'}, Wrong columns: {'Match.Win_Type'}",critical,['UNKNOWN'],0.0,0.9090909090909091,0.0
+256,,"df1 = df.where(element = `Order Details`.Quantity, filter = 1)
+res = df1.select(Products.ReorderLevel)","df1 = df.where(element = OrderDetails.Quantity, filter = 1)
+res = df1.select(Products.ReorderLevel)",Schema Linking Error,"Missing columns: {'Details', 'Quantity', 'Order'}, Wrong columns: {'OrderDetails.Quantity'}",critical,['ORDER BY'],0.0,0.888888888888889,0.0
+263,,"df1 = df.where(element = words.word, filter = 'grec')
+res = df.select(cast(df1.sum(words.occurrences), real) / df1.count(words.wid))","df1 = df.where(element = words.word, filter = 'grec')
+res = df.select(cast(df1.sum(pages_words.occurrences), real) / df1.count(pages_words.wid))",Schema Linking Error,"Missing columns: {'words.occurrences', 'words.wid'}, Wrong columns: {'pages_words.occurrences', 'pages_words.wid'}",critical,['UNKNOWN'],0.0,0.9047619047619048,0.0
+276,,"df1 = df.where(element = words.word, filter = 'heròdot')
+res = df1.select(words.occurrences).sum()","df1 = df.where(element = words.word, filter = 'heròdot')
+res = df1.select(pages_words.occurrences).sum()",Schema Linking Error,"Missing columns: {'words.occurrences'}, Wrong columns: {'pages_words.occurrences'}",critical,['UNKNOWN'],0.0,0.9285714285714286,0.0
+282,,"df1 = df.groupby(ShoppingCartItem.ProductID).orderby(by = sum(ShoppingCartItem.Quantity)).limit(1)
+res = df1.select(Product.Class, Product.ProductLine, Product.ListPrice)","df1 = df.groupby(SalesOrderDetail.ProductID).orderby(by = sum(SalesOrderDetail.OrderQty)).limit(1)
+res = df1.select(Product.Class, Product.ProductLine, Product.ListPrice)",Schema Linking Error,"Missing columns: {'ShoppingCartItem.ProductID', 'ShoppingCartItem.Quantity'}, Wrong columns: {'SalesOrderDetail.ProductID', 'SalesOrderDetail.OrderQty'}",critical,['ORDER BY'],0.0,0.8571428571428571,0.0
+288,,"df1 = df.where(element = advisedBy.p_id, filter = 303)
+res = df1.select(person.hasPosition, advisedBy.p_id_dummy)","df1 = df.where(element = advisedBy.p_id, filter = 303)
+res = df1.select(person.hasPosition, person.p_id)",Schema Linking Error,"Missing columns: {'advisedBy.p_id_dummy'}, Wrong columns: {'person.p_id'}",critical,['UNKNOWN'],0.0,0.8666666666666667,0.0
+304,,"df1 = df.where(element = trip.start_station_name, filter = 'Market at 4th')
+df2 = df1.where(element = trip.end_date, filter = '8/29/2013 12:45')
+res = df2.select(trip.end_station_name, station.lat, station.long)","df1 = df.where(element = trip.start_station_name, filter = 'Market at 4th')
+df2 = df1.where(element = trip.end_date, filter = '8/29/2013 12:45')
+res = df2.select(station.name, station.lat, station.long)",Schema Linking Error,"Missing columns: {'trip.end_station_name'}, Wrong columns: {'station.name'}",critical,['UNKNOWN'],0.0,0.9354838709677419,0.0
+309,,"df1 = df.where(element = ethnicGroup.Name, filter = 'African')
+df2 = df1.orderby(by = ethnicGroup.Percentage, asc).limit(1)
+res = df2.select(country.Name)","df1 = df.where(element = language.Name, filter = 'African')
+df2 = df1.orderby(by = language.Percentage, asc).limit(1)
+res = df2.select(country.Name)",Schema Linking Error,"Missing columns: {'ethnicGroup.Name', 'ethnicGroup.Percentage'}, Wrong columns: {'language.Percentage', 'language.Name'}",critical,['GROUP BY'],0.0,0.9090909090909091,0.0
+310,,"df1 = df.where(element = Attributes.attribute_name, filter = 'Good for Dancing').where(element = Business_Attributes.attribute_value, filter = 'TRUE')
+df2 = df.where(element = Attributes.attribute_name, filter = 'Good for Groups').where(element = Business_Attributes.attribute_value, filter = 'TRUE')
+df3 = df1.intersect(df2)
+df4 = df3.where(element = Business.active, filter = 'true')
+res = df4.select(Business.business_id).limit(5)","df1 = df.where(element = Attributes.attribute_name, filter = 'Good for Dancing').where(element = Business.active, filter = 'TRUE')
+df2 = df.where(element = Attributes.attribute_name, filter = 'Good for Groups').where(element = Business.active, filter = 'TRUE')
+df3 = df1.intersect(df2)
+df4 = df3.where(element = Business.active, filter = 'true')
+res = df4.select(Business.business_id).limit(5)",Schema Linking Error,"Missing columns: {'Business_Attributes.attribute_value'}, Wrong columns: set()",critical,['UNKNOWN'],0.0,0.9215686274509803,0.0
+311,,"df1 = df.where(element = address.city, filter = 'Lazaro Cardenas')
+res = df1.select(address.street_number, address.street_name, address.city, address.country_id)","df1 = df.where(element = address.city, filter = 'Lazaro Cardenas')
+res = df1.select(address.street_number, address.street_name, address.city, country.country_name)",Schema Linking Error,"Missing columns: {'address.country_id'}, Wrong columns: {'country.country_name'}",critical,['AGGREGATION'],0.0,0.9,0.0
+314,,"df1 = df.groupby(Reviews.business_id).orderby(by = count(Reviews.user_id), desc).limit(1)
+res = df1.select(Reviews.business_id)","df1 = df.groupby(Reviews.user_id).orderby(by = count(Reviews.user_id), desc).limit(1)
+res = df1.select(Reviews.user_id)",Schema Linking Error,"Missing columns: {'Reviews.business_id'}, Wrong columns: set()",critical,['UNKNOWN'],0.0,0.8888888888888888,0.0
+315,,"df1 = df.where(element = client.city, filter = 'New York City')
+df2 = df1.where(element = events.`Submitted via`, filter = 'Fax')
+res = df2.count()","df1 = df.where(element = district.city, filter = 'New York City')
+df2 = df1.where(element = events.`Submitted via`, filter = 'Fax')
+res = df2.count()",Schema Linking Error,"Missing columns: {'client.city'}, Wrong columns: {'district.city'}",critical,['UNKNOWN'],0.0,0.9545454545454546,0.0
+318,,"df1 = df.where(element = patients.prefix, filter = 'Mrs.')
+df2 = df1.where(element = patients.first, filter = 'Ira')
+df3 = df2.where(element = patients.last, filter = 'Deckow')
+df4 = df3.where(element = procedures.description, filter = 'Standard pregnancy test')
+res = df4.select(procedures.date)","df1 = df.where(element = patients.first, filter = 'Mrs.')
+df2 = df1.where(element = patients.last, filter = 'Ira')
+df3 = df2.where(element = patients.last, filter = 'Deckow')
+df4 = df3.where(element = procedures.DESCRIPTION, filter = 'Standard pregnancy test')
+res = df4.select(procedures.DATE)",Schema Linking Error,"Missing columns: {'procedures.description', 'patients.prefix', 'procedures.date'}, Wrong columns: {'procedures.DATE', 'procedures.DESCRIPTION'}",critical,['UNKNOWN'],0.0,0.9743589743589743,0.0
+319,,"df1 = df.where(element = Award.result, filter = 'Nominee')
+df2 = df1.where(element = Award.award, filter = 'Outstanding Voice-Over Performance')
+df3 = df2.where(element = Award.episode_id, filter = 'LIKE S20%')
+res = df3.select(Award.person).limit(2)","df1 = df.where(element = Award.award, filter = 'Nominee')
+df2 = df1.where(element = Award.award_category, filter = 'Outstanding Voice-Over Performance')
+df3 = df2.where(element = Award.episode_id, filter = 'LIKE S20%')
+res = df3.select(Award.person).limit(2)",Schema Linking Error,"Missing columns: {'Award.result'}, Wrong columns: {'Award.award_category'}",critical,['UNKNOWN'],0.0,0.9714285714285714,0.0
+334,,"df1 = df.where(element = customers.country, filter = 'France')
+res = df1.select(employees.reportsTo)","df1 = df.where(element = customers.country, filter = 'France')
+res = df1.select(employees.firstName, employees.lastName)",Schema Linking Error,"Missing columns: {'employees.reportsTo'}, Wrong columns: {'employees.firstName', 'employees.lastName'}",critical,['UNKNOWN'],0.0,0.8571428571428571,0.0
+343,,"df1 = df.where(element = PaperAuthor.Name, filter = 'Peter')
+res = df1.select(PaperAuthor.AuthorId)","df1 = df.where(element = Author.Name, filter = 'Peter')
+res = df1.select(Author.Id)",Schema Linking Error,"Missing columns: {'PaperAuthor.AuthorId', 'PaperAuthor.Name'}, Wrong columns: {'Author.Name', 'Author.Id'}",critical,['UNKNOWN'],0.0,0.7692307692307693,0.0
+353,,"df1 = df.where(element = donations.payment_method, filter = 'creditcard')
+df2 = df1.where(element = projects.school_district, filter = 'Memphis City School District')
+res = df2.count(projects.projectid)","df1 = df.where(element = donations.payment_method, filter = 'creditcard')
+df2 = df1.where(element = projects.school_district, filter = 'Memphis City School District')
+res = df2.count(donations.donationid)",Schema Linking Error,"Missing columns: {'projects.projectid'}, Wrong columns: {'donations.donationid'}",critical,['UNKNOWN'],0.0,0.9166666666666666,0.0
+356,,"df1 = df.where(element = Match.Match_Date, filter = ""SUBSTR(Match_Date, 1, 4) = '2008'"")
+res = df1.where(element = Match.Match_Date, filter = ""SUBSTR(Match_Date, 7, 1) = '5'"").count()",,Schema Linking Error,"Missing columns: {'res', 'df.where', 'Match_Date', 'df1.where', 'df1', '5', 'SUBSTR', 'filter', 'element', '1', 'Match.Match_Date', '4', 'count', '2008', '7'}, Wrong columns: set()",critical,"['WHERE', 'AGGREGATION']",0.0,0.0,0.0
+363,,"df1 = df.where(element = Department.Name, filter = 'Engineering')
+df2 = df1.where(element = EmployeeDepartmentHistory.StartDate, filter = 'year 2007')
+df3 = df2.where(element = CreditCard.ExpYear, filter = 2007)
+res = df3.count()",,Schema Linking Error,"Missing columns: {'res', 'df2.where', 'df.where', 'df1', 'df3.count', '2007', 'element', 'df2', 'year', 'EmployeeDepartmentHistory.StartDate', 'df3', 'Department.Name', 'df1.where', 'Engineering', 'filter', 'CreditCard.ExpYear'}, Wrong columns: set()",critical,"['WHERE', 'AGGREGATION']",0.0,0.0,0.0
+373,,"df1 = df.where(element = longest_absense_from_school.month, filter = 5)
+df2 = df1.where(element = unemployed.name, filter = disabled.name)
+res = df2.select(longest_absense_from_school.name)","df1 = df.where(element = longest_absense_from_school.month, filter = 5)
+df2 = df1.where(element = unemployed.name, filter = disabled.name)
+res = df2.select(male.name)",Schema Linking Error,"Missing columns: {'longest_absense_from_school.name'}, Wrong columns: {'male.name'}",critical,['UNKNOWN'],0.0,0.9545454545454546,0.0
+375,,"df1 = df.where(element = Product.Name, filter = 'like %Crankarm%')
+res = df1.select(ProductVendor.LastReceiptCost - ProductVendor.StandardPrice)","df1 = df.where(element = Product.Name, filter = 'like %Crankarm%')
+res = df1.select(ProductListPriceHistory.ListPrice - ProductListPriceHistory.LastReceiptCost)",Schema Linking Error,"Missing columns: {'ProductVendor.StandardPrice', 'ProductVendor.LastReceiptCost'}, Wrong columns: {'ProductListPriceHistory.ListPrice', 'ProductListPriceHistory.LastReceiptCost'}",critical,['UNKNOWN'],0.0,0.8125,0.0
+381,,"df1 = df.groupby(zip_data.state).orderby(by = count(avoid.bad_alias), desc).limit(1)
+res = df1.select(zip_data.state)","df1 = df.groupby(country.state).orderby(by = count(avoid.bad_alias), desc).limit(1)
+res = df1.select(country.state)",Schema Linking Error,"Missing columns: {'zip_data.state'}, Wrong columns: {'country.state'}",critical,['AGGREGATION'],0.0,0.8888888888888888,0.0
+389,,"df1 = df.where(element = Award.year, filter = 2009)
+df2 = df1.where(element = Award.award, filter = 'Comedy Series')
+df3 = df2.where(element = Person.birth_region, filter = 'California')
+res = df3.count()","df1 = df.where(element = Award.year, filter = 2009)
+df2 = df1.where(element = Award.award, filter = 'Comedy Series')
+df3 = df2.where(element = Person.birth_place, filter = 'California')
+res = df3.count()",Schema Linking Error,"Missing columns: {'Person.birth_region'}, Wrong columns: {'Person.birth_place'}",critical,['UNKNOWN'],0.0,0.9642857142857143,0.0
+394,,"df1 = df.where(element = Customers.FirstName, filter = 'Erica').where(element = Customers.LastName, filter = 'Xu')
+res = df1.select(Products.Price, Products.Name)","df1 = df.where(element = Customers.FirstName, filter = 'Erica').where(element = Customers.LastName, filter = 'Xu')
+res = df1.select(Products.Name, Products.Price)",Other Error,Prediction differs from gold but no specific pattern matched,minor,['UNKNOWN'],0.0,1.0,0.0
+396,,"df1 = df.where(element = Author.Name, filter = 'Mark A. Musen')
+res = df1.select(PaperAuthor.Affiliation)","df1 = df.where(element = Author.Name, filter = 'Mark A. Musen')
+res = df1.select(Author.Affiliation)",Schema Linking Error,"Missing columns: {'PaperAuthor.Affiliation'}, Wrong columns: {'Author.Affiliation'}",critical,['UNKNOWN'],0.0,0.9333333333333333,0.0
+397,,"df1 = df.where(element = events.timestamp, filter = '2016-05-02', mode = 'date')
+df2 = df1.where(element = app_events.is_active, filter = 1)
+df3 = df2.where(element = gender_age.age, filter = '30')
+res = df3.count()","df1 = df.where(element = events_relevant.timestamp, filter = '2016-05-02', mode = 'date')
+df2 = df1.where(element = app_events.is_active, filter = 1)
+df3 = df2.where(element = gender_age.age, filter = '30')
+res = df3.count()",Schema Linking Error,"Missing columns: {'events.timestamp'}, Wrong columns: {'events_relevant.timestamp'}",critical,['UNKNOWN'],0.0,0.967741935483871,0.0
+404,,"df1 = df.where(element = projects.primary_focus_area, filter = 'Literacy & Language')
+df2 = df1.where(element = resources.project_resource_type, filter = 'Supplies')
+df3 = df2.orderby(by = resources.item_quantity, desc).limit(1)
+res = df3.select(resources.item_name)","df1 = df.where(element = projects.primary_focus_area, filter = 'Literacy & Language')
+df2 = df1.where(element = projects.project_resource_type, filter = 'Supplies')
+df3 = df2.orderby(by = resources.item_quantity, desc).limit(1)
+res = df3.select(resources.item_name)",Schema Linking Error,"Missing columns: {'resources.project_resource_type'}, Wrong columns: {'projects.project_resource_type'}",critical,['UNKNOWN'],0.0,0.967741935483871,0.0
+405,,"df1 = df.where(element = patients.first, filter = 'Dirk')
+df2 = df1.where(element = patients.last, filter = 'Langosh')
+df3 = df2.where(element = patients.ethnicity, filter = 'dominican')
+res = df3.select(allergies.DESCRIPTION)","df1 = df.where(element = patients.first, filter = 'Dirk')
+df2 = df1.where(element = patients.last, filter = 'Langosh')
+df3 = df2.where(element = patients.race, filter = 'dominican')
+res = df3.select(allergies.DESCRIPTION)",Schema Linking Error,"Missing columns: {'patients.ethnicity'}, Wrong columns: {'patients.race'}",critical,['UNKNOWN'],0.0,0.9655172413793104,0.0
+407,,"df1 = df.where(element = rootbeerbrand.CornSyrup, filter = 'TRUE')
+df2 = df1.where(element = rootbeerbrand.ArtificialSweetener, filter = 'TRUE')
+df3 = df2.where(element = rootbeerbrand.AvailableInCans, filter = 'TRUE')
+res = df3.count(rootbeerbrand.BrandID)","df1 = df.where(element = rootbeerbrand.AvailableInCans, filter = 'TRUE')
+df2 = df1.where(element = rootbeerbrand.CornSyrup, filter = 'TRUE')
+df3 = df2.where(element = rootbeerbrand.ArtificialSweetener, filter = 'TRUE')
+res = df3.count(rootbeerbrand.BrandID)",Other Error,Prediction differs from gold but no specific pattern matched,minor,['UNKNOWN'],0.0,1.0,0.0
+409,,"df1 = df.where(element = careplans.REASONDESCRIPTION, filter = 'Prediabetes')
+df2 = df1.select(patients.patient).distinct()
+tmp_res = df1.select(cast(sum(case(patients.deathdate, null, strftime('%Y', careplans.STOP) - strftime('%Y', patients.birthdate), strftime('%Y', patients.deathdate) - strftime('%Y', patients.birthdate))), real) / df2.count())
+res = tmp_res","df1 = df.where(element = careplans.REASONDESCRIPTION, filter = 'Prediabetes')
+df2 = df1.select(patients.patient).distinct()
+tmp_res = df1.select(cast(sum(case(patients.deathdate, null, strftime('%Y', patients.deathdate) - strftime('%Y', patients.birthdate)), strftime('%Y', patients.deathdate) - strftime('%Y', patients.birthdate)), real) / df2.count())
+res = tmp_res",Schema Linking Error,"Missing columns: {'careplans.STOP'}, Wrong columns: set()",critical,['UNKNOWN'],0.0,0.9545454545454546,0.0
+423,,"df1 = df.where(element = Products.ProductName, filter = 'Manjimup Dried Apples')
+res = df1.orderby(by = `Order Details`.Quantity, desc).limit(1).select(`Order Details`.Quantity)","df1 = df.where(element = Products.ProductName, filter = 'Manjimup Dried Apples')
+res = df1.orderby(by = OrderDetails.Quantity, desc).limit(1).select(OrderDetails.Quantity)",Schema Linking Error,"Missing columns: {'Details', 'Quantity', 'Order'}, Wrong columns: {'OrderDetails.Quantity'}",critical,['ORDER BY'],0.0,0.8695652173913043,0.0
+425,,"df1 = df.where(element = Categories.category_name, filter = 'Arts & Entertainment')
+df2 = df.where(element = Days.day_of_week, filter = 'Sunday')
+res = df1.select(Business_Categories.business_id, Business_Hours.closing_time)","df1 = df.where(element = Categories.category_name, filter = 'Arts & Entertainment')
+df2 = df.where(element = Days.day_of_week, filter = 'Sunday')
+res = df1.select(Business_Hours.business_id, Business_Hours.closing_time)",Schema Linking Error,"Missing columns: {'Business_Categories.business_id'}, Wrong columns: {'Business_Hours.business_id'}",critical,['UNKNOWN'],0.0,0.9583333333333334,0.0
+441,,"df1 = df.where(element = person.name, filter = 'not in', reference = male.name)
+df2 = df.select(person.name)
+res = df.select(cast(df1.count(), real) * 100 / df2.count())","df1 = df.where(element = person.name, filter = 'not in', reference = male.name)
+df2 = df.select(male.name)
+res = df.select(cast(df1.count(), real) * 100 / df2.count())",Other Error,Prediction differs from gold but no specific pattern matched,minor,['UNKNOWN'],0.0,0.9629629629629629,0.0
+449,,"df1 = df.where(element = Categories.category_name, filter = 'Banks & Credit Unions')
+res = df1.count(Business_Categories.business_id)","df1 = df.where(element = Categories.category_name, filter = 'Banks & Credit Unions')
+res = df1.count(Business.business_id)",Schema Linking Error,"Missing columns: {'Business_Categories.business_id'}, Wrong columns: {'Business.business_id'}",critical,['UNKNOWN'],0.0,0.9333333333333333,0.0
+457,,"df1 = df.where(element = Episode.episode, filter = '>= 1').where(element = Episode.episode, filter = '<= 10')
+df2 = df1.where(element = Credit.credited, filter = 'true')
+res = df2.count(Credit.person_id)","df1 = df.where(element = Episode.episode, filter = '>= 1').where(element = Episode.episode, filter = '<= 10')
+df2 = df1.where(element = Credit.credited, filter = 'true')
+res = df2.count(Credit.episode_id)",Schema Linking Error,"Missing columns: {'Credit.person_id'}, Wrong columns: {'Credit.episode_id'}",critical,['UNKNOWN'],0.0,0.9629629629629629,0.0
+459,,"df1 = df.where(element = Match.Toss_Winner, filter = Match.Team_1)
+df2 = df1.where(element = Match.Toss_Decide, filter = 2)
+res = df2.count()","df1 = df.where(element = Match.Toss_Winner, filter = Match.Toss_Decide)
+df2 = df1.where(element = Match.Toss_Decide, filter = 2)
+res = df2.count()",Schema Linking Error,"Missing columns: {'Match.Team_1'}, Wrong columns: set()",critical,['UNKNOWN'],0.0,0.9500000000000001,0.0
+460,,"df1 = df.where(element = Days.day_of_week, filter = 'Friday')
+df2 = df1.where(element = Business_Hours.business_id, filter = 53)
+res = df2.select(Business_Hours.closing_time - Business_Hours.opening_time)","df1 = df.where(element = Days.day_of_week, filter = 'Friday')
+df2 = df1.where(element = Business_Hours.business_id, filter = 53)
+res = df2.select(Business_Hours.opening_time - Business_Hours.closing_time)",Other Error,Prediction differs from gold but no specific pattern matched,minor,['UNKNOWN'],0.0,1.0,0.0
+461,,"df1 = df.where(element = Community_Area.community_area_name, filter = 'Lincoln Square')
+res = df1.groupby(Community_Area.community_area_no).count()","df1 = df.where(element = Community_Area.community_area_name, filter = 'Lincoln Square')
+res = df1.groupby(Neighborhood.neighborhood_name).count()",Schema Linking Error,"Missing columns: {'Community_Area.community_area_no'}, Wrong columns: {'Neighborhood.neighborhood_name'}",critical,['UNKNOWN'],0.0,0.8666666666666667,0.0
+465,,"df1 = df.where(element = enlist.organ, filter = 'marines')
+df2 = df1.where(element = enlist.name, filter = in, list = disabled.name)
+res = df2.count()","df1 = df.where(element = enlist.organ, filter = 'marines')
+df2 = df1.where(element = disabled.name, filter = in, list = enlist.name)
+res = df2.count()",Other Error,Prediction differs from gold but no specific pattern matched,minor,['UNKNOWN'],0.0,1.0,0.0
+468,,"df1 = df.orderby(by = Repo.Watchers, desc).limit(1, 1)
+df2 = df.where(element = Repo.Watchers, filter = df1.select(Repo.Watchers))
+res = df2.select(Solution.Path).distinct().count()","df1 = df.orderby(by = Repo.Watchers, desc).limit(1, 1)
+df2 = df.where(element = Solution.RepoId, filter = df1.select(Repo.Id))
+res = df2.select(Solution.Path).distinct().count()",Schema Linking Error,"Missing columns: set(), Wrong columns: {'Repo.Id', 'Solution.RepoId'}",major,['UNKNOWN'],0.0,0.8928571428571429,0.0
+472,,"df1 = df.where(element = Compliments.compliment_type, filter = 'cool')
+df2 = df1.where(element = Users_Compliments.user_id, filter = 41717)
+res = df2.count(Users_Compliments.number_of_compliments)","df1 = df.where(element = Compliments.compliment_type, filter = 'cool')
+df2 = df1.where(element = Users_Compliments.user_id, filter = 41717)
+res = df2.count(Compliments.compliment_id)",Schema Linking Error,"Missing columns: {'Users_Compliments.number_of_compliments'}, Wrong columns: {'Compliments.compliment_id'}",critical,['UNKNOWN'],0.0,0.9047619047619048,0.0
+474,,"df1 = df.where(element = nation.n_regionkey, filter = 2)
+res = df1.count(nation.n_nationkey)","df1 = df.where(element = region.r_regionkey, filter = 2)
+res = df1.count(nation.n_name)",Schema Linking Error,"Missing columns: {'nation.n_regionkey', 'nation.n_nationkey'}, Wrong columns: {'region.r_regionkey', 'nation.n_name'}",critical,['UNKNOWN'],0.0,0.7692307692307693,0.0
+477,,"df1 = df.where(element = person_region.region_id, filter = 151)
+df2 = df1.where(element = competitor_event.medal_id, filter = '!= 4')
+res = df2.count(person_region.person_id)","df1 = df.where(element = person_region.region_id, filter = 151)
+df2 = df1.where(element = competitor_event.medal_id, filter = '!= 4')
+res = df2.count(competitor_event.competitor_id)",Schema Linking Error,"Missing columns: {'person_region.person_id'}, Wrong columns: {'competitor_event.competitor_id'}",critical,['UNKNOWN'],0.0,0.9047619047619048,0.0
+478,,"df1 = df.where(element = Customers.Country, filter = 'Germany')
+df2 = df1.groupby(Order Details.ProductID).orderby(by = count(Order Details.ProductID), desc).limit(1)
+res = df2.select(Order Details.ProductID)","df1 = df.where(element = Customers.Country, filter = 'Germany')
+df2 = df1.groupby(Products.ProductName).orderby(by = count(Products.ProductName), desc).limit(1)
+res = df2.select(Products.ProductName)",Schema Linking Error,"Missing columns: {'Details.ProductID', 'Order'}, Wrong columns: {'Products.ProductName'}",critical,['ORDER BY'],0.0,0.7272727272727274,0.0
+493,,"df1 = df.groupby(university.university_name).orderby(by = sum(university_ranking_year.score), desc).limit(1)
+res = df1.select(university.university_name)","df1 = df.groupby(university.id).orderby(by = sum(university_ranking_year.score), desc).limit(1)
+res = df1.select(university.university_name)",Schema Linking Error,"Missing columns: set(), Wrong columns: {'university.id'}",major,['UNKNOWN'],0.0,0.9444444444444444,0.0
+500,,"df1 = df.where(element = IMG_OBJ.IMG_ID, filter = 22)
+res = df1.select(IMG_OBJ.W, IMG_OBJ.H, OBJ_CLASSES.OBJ_CLASS)","df1 = df.where(element = IMG_OBJ.IMG_ID, filter = 22)
+res = df1.select(OBJ_CLASSES.OBJ_CLASS, IMG_OBJ.W, IMG_OBJ.H)",Other Error,Prediction differs from gold but no specific pattern matched,minor,['UNKNOWN'],0.0,1.0,0.0
+503,,"df1 = df.where(element = disabled.name, filter = 'student180', 'student117')
+df2 = df.where(element = unemployed.name, filter = 'student180', 'student117')
+df3 = df.where(element = male.name, filter = 'student180', 'student117')
+df4 = df.where(element = no_payment_due.name, filter = 'student180', 'student117')
+
+res = df.select(df1.count(), df2.count(), df3.count(), df4.count())","df1 = df.where(element = no_payment_due.name, filter = 'student180', 'student117')
+df2 = df.where(element = disabled.name, filter = 'student180', 'student117')
+df3 = df.where(element = male.name, filter = 'student180', 'student117')
+df4 = df.where(element = enrolled.school, filter = 'student180', 'student117')
+
+res = df.select(df1.count(), df2.count(), df3.count(), df4.count())",Schema Linking Error,"Missing columns: {'unemployed.name'}, Wrong columns: {'enrolled.school'}",critical,['UNKNOWN'],0.0,0.9574468085106385,0.0
+505,,"df1 = df.where(element = Employee.Gender, filter = 'F')
+df2 = df1.where(element = Employee.MaritalStatus, filter = 'S')
+df3 = df2.where(element = Employee.HireDate, filter = ""BETWEEN '2008-1-1' AND '2008-12-31'"")
+df4 = df3.groupby(Person.PersonType).orderby(by = count(Person.PersonType), desc).limit(1)
+res = df4.select(Person.PersonType)","df1 = df.where(element = Employee.Gender, filter = 'F')
+df2 = df1.where(element = Employee.MaritalStatus, filter = 'S')
+df3 = df2.where(element = Employee.HireDate, filter = ""BETWEEN '2008-1-1' AND '2008-12-31'"")
+df4 = df3.groupby(Employee.BusinessEntityID).orderby(by = count(Employee.BusinessEntityID), desc).limit(1)
+res = df4.select(Employee.PersonType)",Schema Linking Error,"Missing columns: {'Person.PersonType'}, Wrong columns: {'Employee.BusinessEntityID', 'Employee.PersonType'}",critical,['UNKNOWN'],0.0,0.8979591836734694,0.0
+508,,"df1 = df.where(element = rental.rental_date, filter = '2005-05-27')
+res = df1.count()","df1 = df.where(element = rental.return_date, filter = '2005-05-27')
+res = df1.count()",Schema Linking Error,"Missing columns: {'rental.rental_date'}, Wrong columns: {'rental.return_date'}",critical,['UNKNOWN'],0.0,0.9230769230769231,0.0
+509,,"df1 = df.where(element = twitter.Lang, filter = 'en')
+df2 = df1.groupby(user.Gender).agg(count(twitter.text))
+res = df2.orderby(by = count(twitter.text), desc).limit(1).select(user.Gender)","df1 = df.where(element = twitter.Lang, filter = 'en')
+df2 = df1.groupby(user.Gender).agg(count(twitter.TweetID))
+res = df2.orderby(by = count(twitter.TweetID), desc).limit(1).select(user.Gender)",Schema Linking Error,"Missing columns: {'twitter.text'}, Wrong columns: {'twitter.TweetID'}",critical,['UNKNOWN'],0.0,0.9333333333333333,0.0
+513,,"df1 = df.where(element = subtract(Product.StandardCost, ProductCostHistory.StandardCost), filter = '> 80')
+res = df1.select(Product.Name).groupby(Product.Name)","df1 = df.where(element = subtract(Product.StandardCost, CostHistory.StandardCost), filter = '> 80')
+res = df1.select(Product.Name).groupby(Product.Name)",Schema Linking Error,"Missing columns: {'ProductCostHistory.StandardCost'}, Wrong columns: {'CostHistory.StandardCost'}",critical,['UNKNOWN'],0.0,0.9473684210526315,0.0
+529,,"df1 = df.where(element = Credit.category, filter = 'Cast')
+df2 = df1.where(element = Credit.credited, filter = 'true')
+df3 = df2.where(element = Episode.number_in_series, filter = 'between 185 and 193')
+res = df3.select(cast(df3.count(Credit.episode_id), real) / 9)","df1 = df.where(element = Credit.category, filter = 'Cast')
+df2 = df1.where(element = Credit.credited, filter = 'true')
+df3 = df2.where(element = Episode.number_in_series, filter = 'between 185 and 193')
+res = df3.select(cast(df3.count(Episode.episode_id), real) / 9)",Schema Linking Error,"Missing columns: {'Credit.episode_id'}, Wrong columns: {'Episode.episode_id'}",critical,['UNKNOWN'],0.0,0.972972972972973,0.0
+534,,"df1 = df.where(element = Territories.TerritoryDescription, filter = 'Hoffman Estates')
+res = df1.select(Region.RegionDescription)","df1 = df.where(element = Customers.City, filter = 'Hoffman Estates')
+res = df1.select(Territories.TerritoryDescription)",Schema Linking Error,"Missing columns: {'Region.RegionDescription'}, Wrong columns: {'Customers.City'}",critical,['UNKNOWN'],0.0,0.8571428571428571,0.0
+538,,"df1 = df.where(element = Community_Area.community_area_name, filter = 'Lincoln Square')
+res = df1.select(Community_Area.side)","df1 = df.where(element = Community_Area.community_area_name, filter = 'Lincoln Square')
+res = df1.select(District.district_name)",Schema Linking Error,"Missing columns: {'Community_Area.side'}, Wrong columns: {'District.district_name'}",critical,['UNKNOWN'],0.0,0.8571428571428571,0.0
+546,,"df1 = df.where(element = island.Type, filter = 'coral')
+res = df.where(element = locatedOn.Island, filter = 'in', value = df1.select(island.Name)).select(locatedOn.City, locatedOn.Province)","df1 = df.where(element = island.Type, filter = 'coral')
+res = df.where(element = located.City, filter = 'in', value = df1.select(island.Name)).select(island.Name, located.City, located.Province)",Schema Linking Error,"Missing columns: {'locatedOn.Island', 'locatedOn.City', 'locatedOn.Province'}, Wrong columns: {'located.City', 'located.Province'}",critical,['UNKNOWN'],0.0,0.8518518518518519,0.0
+548,,"df1 = df.where(element = client.age, filter = '> 65')
+df2 = df1.orderby(by = events.Client_ID, desc).limit(1)
+res = df2.select(events.Product)","df1 = df.where(element = client.age, filter = '> 65')
+df2 = df1.orderby(by = events.`Complaint ID`, desc).limit(1)
+res = df2.select(events.Product)",Schema Linking Error,"Missing columns: {'events.Client_ID'}, Wrong columns: {'ID', 'events', 'Complaint'}",critical,['UNKNOWN'],0.0,0.9333333333333332,0.0
+550,,"df1 = df.where(element = patients.birthplace, filter = 'Pembroke MA US')
+res = df1.select(careplans.ENCOUNTER).distinct()","df1 = df.where(element = patients.birthplace, filter = 'Pembroke MA US')
+res = df1.select(encounters.ID).distinct()",Schema Linking Error,"Missing columns: {'careplans.ENCOUNTER'}, Wrong columns: {'encounters.ID'}",critical,['AGGREGATION'],0.0,0.875,0.0
+551,,"df1 = df.where(element = IMG_OBJ.IMG_ID, filter = 6)
+df2 = df1.where(element = OBJ_CLASSES.OBJ_CLASS, filter = 'food')
+res = df2.count(OBJ_CLASSES.OBJ_SAMPLE_ID)","df1 = df.where(element = IMG_OBJ.IMG_ID, filter = 6)
+df2 = df1.where(element = OBJ_CLASSES.OBJ_CLASS, filter = 'food')
+res = df2.count(IMG_OBJ.OBJ_SAMPLE_ID)",Schema Linking Error,"Missing columns: {'OBJ_CLASSES.OBJ_SAMPLE_ID'}, Wrong columns: {'IMG_OBJ.OBJ_SAMPLE_ID'}",critical,['UNKNOWN'],0.0,0.9523809523809523,0.0
+552,,"df1 = df.where(element = Orders.OrderID, filter = 10276)
+res = df1.select(Customers.Region)","df1 = df.where(element = Orders.OrderID, filter = 10276)
+res = df1.select(Customers.Country)",Schema Linking Error,"Missing columns: {'Customers.Region'}, Wrong columns: {'Customers.Country'}",critical,['AGGREGATION'],0.0,0.9230769230769231,0.0
+558,,"df1 = df.where(element = CBSA.CBSA_name, filter = 'Atmore, AL')
+res = df1.select(cast(zip_data.asian_population, real) * 100 / zip_data.population_2010)","df1 = df.where(element = CBSA.CBSA_name, filter = 'Atmore, AL')
+res = df1.select(cast(zip_data.asian_population, real) * 100 / zip_data.population_2020)",Schema Linking Error,"Missing columns: {'zip_data.population_2010'}, Wrong columns: {'zip_data.population_2020'}",critical,['UNKNOWN'],0.0,0.9473684210526315,0.0
+562,,"df1 = df.where(element = Method.SampledAt, filter = max(Method.SampledAt))
+res = df1.select(Method.SampledAt, Method.SolutionId)","df1 = df.where(element = Method.SampledAt, filter = max(Method.SampledAt))
+res = df1.select(Method.Id, Solution.ProcessedTime)",Schema Linking Error,"Missing columns: {'Method.SolutionId'}, Wrong columns: {'Method.Id', 'Solution.ProcessedTime'}",critical,['UNKNOWN'],0.0,0.8235294117647058,0.0
+565,,"df1 = df.where(element = players.birthCity, filter = 'Spencer')
+df2 = df1.where(element = players_teams.lgID, filter = 'NBL')
+res = df2.select(players.playerID).distinct().count()","df1 = df.where(element = players.birthCity, filter = 'Spencer')
+df2 = df1.where(element = teams.lgID, filter = 'NBL')
+res = df2.select(players.playerID).distinct().count()",Schema Linking Error,"Missing columns: {'players_teams.lgID'}, Wrong columns: {'teams.lgID'}",critical,['UNKNOWN'],0.0,0.9565217391304348,0.0
+569,,"df1 = df.where(element = Teams.year, filter = 2011)
+df2 = df1.orderby(by = divide(Teams.PPG, Teams.PPC), desc).limit(1)
+res = df2.select(Coaches.coachID)","df1 = df.where(element = Teams.year, filter = 2011)
+df2 = df1.orderby(by = divide(Teams.PPP, Teams.PPC), desc).limit(1)
+res = df2.select(Coaches.coachID)",Schema Linking Error,"Missing columns: {'Teams.PPG'}, Wrong columns: {'Teams.PPP'}",critical,['UNKNOWN'],0.0,0.96,0.0
+572,,"df1 = df.where(element = area_code.area_code, filter = 878)
+res = df1.select(zip_data.state)","df1 = df.where(element = area_code.area_code, filter = 878)
+res = df1.select(state.name)",Schema Linking Error,"Missing columns: {'zip_data.state'}, Wrong columns: {'state.name'}",critical,['UNKNOWN'],0.0,0.9230769230769231,0.0
+574,,"df1 = df.where(element = student.f_name, filter = 'Alvera')
+df2 = df1.where(element = student.l_name, filter = 'McQuillin')
+res = df2.count(course.course_id)","df1 = df.where(element = student.f_name, filter = 'Alvera')
+df2 = df1.where(element = student.l_name, filter = 'McQuillin')
+res = df2.count(registration.student_id)",Schema Linking Error,"Missing columns: {'course.course_id'}, Wrong columns: {'registration.student_id'}",critical,['UNKNOWN'],0.0,0.9047619047619048,0.0
+575,,"df1 = df.where(element = offices.country, filter = 'Australia')
+df2 = df.where(element = customers.creditLimit, filter = '< 200000')
+df3 = df2.where(element = employees.jobTitle, filter = 'Sales Rep')
+res = df3.select(employees.email, offices.country)","df1 = df.where(element = customers.country, filter = 'Australia')
+df2 = df1.where(element = customers.creditLimit, filter = '< 200000')
+df3 = df2.where(element = employees.jobTitle, filter = 'Sales Rep')
+res = df3.select(employees.email, offices.country)",Schema Linking Error,"Missing columns: set(), Wrong columns: {'customers.country', 'df1.where'}",major,"['WHERE', 'AGGREGATION']",0.0,0.9375,0.0
+576,,"df1 = df.where(element = works.Title, filter = 'Twelfth Night')
+df2 = df1.where(element = chapters.Act, filter = 1)
+res = df2.count(chapters.id)","df1 = df.where(element = works.Title, filter = 'Twelfth Night')
+df2 = df1.where(element = chapters.Act, filter = 1)
+res = df2.count(chapters.Scene)",Schema Linking Error,"Missing columns: {'chapters.id'}, Wrong columns: {'chapters.Scene'}",critical,['UNKNOWN'],0.0,0.9545454545454546,0.0
+577,,"df1 = df.where(element = inspections.score, filter = '< 50')
+res = df1.select(businesses.name, businesses.business_id)","df1 = df.where(element = inspections.score, filter = '< 50')
+res = df1.select(businesses.name, businesses.business_certificate)",Schema Linking Error,"Missing columns: {'businesses.business_id'}, Wrong columns: {'businesses.business_certificate'}",critical,['UNKNOWN'],0.0,0.9333333333333333,0.0
+580,,"df1 = df.where(element = medal.id, filter = '!= 4')
+df2 = df1.groupby(noc_region.region_name).count(competitor_event.competitor_id)
+df3 = df2.orderby(by = count(competitor_event.competitor_id), desc).limit(1)
+res = df3.select(noc_region.region_name)","df1 = df.where(element = competitor_event.medal_id, filter = '!= 4')
+df2 = df1.groupby(noc_region.region_name).count(competitor_event.medal_id)
+df3 = df2.orderby(by = count(competitor_event.medal_id), desc).limit(1)
+res = df3.select(noc_region.region_name)",Schema Linking Error,"Missing columns: {'medal.id', 'competitor_event.competitor_id'}, Wrong columns: {'competitor_event.medal_id'}",critical,['UNKNOWN'],0.0,0.8709677419354839,0.0
+584,,"df1 = df.where(element = Orders.Freight, filter = '> 2000000')
+res = df1.select(Customers.CompanyName)","df1 = df.where(element = `Order Details`.Freight, filter = '> 2000000')
+res = df1.select(Shippers.CompanyName)",Schema Linking Error,"Missing columns: {'Customers.CompanyName', 'Orders.Freight'}, Wrong columns: {'Details', 'Freight', 'Shippers.CompanyName', 'Order'}",critical,['ORDER BY'],0.0,0.8148148148148148,0.0
+588,,"df1 = df.where(element = Categories.CategoryName, filter = 'Grains/Cereals')
+df2 = df1.where(element = Suppliers.SupplierID, filter = 'between 1 and 10')
+res = df2.select(Suppliers.ContactName, Suppliers.ContactTitle).distinct().limit(1)","df1 = df.where(element = Categories.CategoryName, filter = 'Grains/Cereals')
+df2 = df1.where(element = Products.SupplierID, filter = 'between 1 and 10')
+res = df2.select(Suppliers.ContactName, Suppliers.Title).distinct().limit(1)",Schema Linking Error,"Missing columns: {'Suppliers.ContactTitle', 'Suppliers.SupplierID'}, Wrong columns: {'Suppliers.Title', 'Products.SupplierID'}",critical,['UNKNOWN'],0.0,0.9333333333333333,0.0
+591,,"df1 = df.where(element = state.State, filter = 'California')
+df2 = df1.where(element = callcenterlogs.priority, filter = 1)
+res = df.select(cast(df2.count(), real) * 100 / df1.count())","df1 = df.where(element = client.state, filter = 'California')
+df2 = df1.where(element = callcenterlogs.priority, filter = 1)
+res = df.select(cast(df2.count(), real) * 100 / df1.count())",Schema Linking Error,"Missing columns: {'state.State'}, Wrong columns: {'client.state'}",critical,['UNKNOWN'],0.0,0.9615384615384616,0.0
+595,,"df1 = df.where(element = country.Province, filter = 'Distrito Federal')
+res = df1.select(country.Population / country.Area, economy.Industry)","df1 = df.where(element = province.Name, filter = 'Distrito Federal')
+res = df1.select(province.Population / province.Area, economy.Industry)",Schema Linking Error,"Missing columns: {'country.Area', 'country.Province', 'country.Population'}, Wrong columns: {'province.Name', 'province.Area', 'province.Population'}",critical,['AGGREGATION'],0.0,0.8333333333333334,0.0
+596,,"df1 = df.where(element = Customers.CompanyName, filter = 'Eastern Connection')
+df2 = df1.where(element = Customers.ContactTitle, filter = 'Sales Agent')
+res = df2.select(Customers.ContactName)","df1 = df.where(element = Customers.CompanyName, filter = 'Eastern Connection')
+df2 = df1.where(element = Employees.ContactTitle, filter = 'Sales Agent')
+res = df2.select(Employees.ContactName)",Schema Linking Error,"Missing columns: {'Customers.ContactTitle', 'Customers.ContactName'}, Wrong columns: {'Employees.ContactTitle', 'Employees.ContactName'}",critical,['UNKNOWN'],0.0,0.9130434782608695,0.0
+597,,"df1 = df.where(element = client.first, filter = 'Rachel')
+df2 = df1.where(element = client.last, filter = 'Hicks')
+df3 = df2.where(element = callcenterlogs.`Date received`, filter = '2017-03-27')
+res = df3.select(callcenterlogs.ser_time)","df1 = df.where(element = client.first, filter = 'Rachel')
+df2 = df1.where(element = client.middle, filter = 'Hicks')
+df3 = df2.where(element = callcenterlogs.`Date received`, filter = '2017-03-27')
+res = df3.select(callcenterlogs.ser_time)",Schema Linking Error,"Missing columns: {'client.last'}, Wrong columns: {'client.middle'}",critical,['UNKNOWN'],0.0,0.96875,0.0
+598,,"df1 = df.where(element = ProductVendor.OnOrderQty, filter = 0)
+res = df1.count()","df1 = df.where(element = ProductInventory.OnOrderQty, filter = 0)
+res = df1.count()",Schema Linking Error,"Missing columns: {'ProductVendor.OnOrderQty'}, Wrong columns: {'ProductInventory.OnOrderQty'}",critical,['ORDER BY'],0.0,0.9090909090909091,0.0
+599,,"df1 = df.where(element = status.bikes_available, filter = 0)
+res = df1.select(status.time, station.name, station.lat, station.long)","df1 = df.where(element = status.bikes_available, filter = 0)
+res = df1.select(station.name, station.lat, station.long)",Schema Linking Error,"Missing columns: {'status.time'}, Wrong columns: set()",critical,['UNKNOWN'],0.0,0.9444444444444444,0.0
+600,,"df1 = df.where(element = IMG_OBJ.IMG_ID, filter = 2222)
+df2 = df1.where(element = OBJ_CLASSES.OBJ_CLASS, filter = 'feathers')
+res = df2.select(IMG_OBJ.X, IMG_OBJ.Y, IMG_OBJ.H, IMG_OBJ.W)","df1 = df.where(element = IMG_OBJ.IMG_ID, filter = 2222)
+df2 = df1.where(element = OBJ_CLASSES.OBJ_CLASS, filter = 'feathers')
+res = df2.select(IMG_OBJ.X, IMG_OBJ.Y, IMG_OBJ.W, IMG_OBJ.H)",Other Error,Prediction differs from gold but no specific pattern matched,minor,['UNKNOWN'],0.0,1.0,0.0
+604,,"df1 = df.where(element = language.language_name, filter = 'English')
+tmp_res1 = df1.select(movie.revenue).sum()
+
+df2 = df.where(element = language.language_name, filter = 'Latin')
+tmp_res2 = df2.select(movie.revenue).sum()
+
+res = df.select(tmp_res1 - tmp_res2)","df1 = df.where(element = language.language_name, filter = 'English')
+tmp_res1 = df1.select(movie.movie_id).sum()
+
+df2 = df.where(element = language.language_name, filter = 'Latin')
+tmp_res2 = df2.select(movie.movie_id).sum()
+
+res = df.select(tmp_res1 - tmp_res2)",Schema Linking Error,"Missing columns: {'movie.revenue'}, Wrong columns: {'movie.movie_id'}",critical,['UNKNOWN'],0.0,0.9393939393939394,0.0
+605,,"df1 = df.groupby(taughtBy.course_id).orderby(by = count(taughtBy.p_id), desc).limit(1)
+res = df1.select(course.courseLevel)","df1 = df.groupby(course.course_id).orderby(by = count(taughtBy.course_id), desc).limit(1)
+res = df1.select(course.courseLevel)",Schema Linking Error,"Missing columns: {'taughtBy.p_id'}, Wrong columns: {'course.course_id'}",critical,['UNKNOWN'],0.0,0.8888888888888888,0.0
+611,,"df1 = df.where(element = Repo.Stars, filter = 189)
+df2 = df1.where(element = Solution.WasCompiled, filter = 0)
+res = df2.count(Solution.RepoId)","df1 = df.where(element = Repo.Stars, filter = 189)
+df2 = df1.where(element = Solution.WasCompiled, filter = 0)
+res = df2.count(Solution.Id)",Schema Linking Error,"Missing columns: {'Solution.RepoId'}, Wrong columns: {'Solution.Id'}",critical,['UNKNOWN'],0.0,0.9523809523809523,0.0
+613,,"df1 = df.where(element = current.official_full_name, filter = 'John Conyers, Jr.')
+df2 = df1.groupby(current-terms.district).select(current-terms.district)
+res = df2.count()","df1 = df.where(element = historical-terms.name, filter = 'John Conyers, Jr.')
+df2 = df1.groupby(historical-terms.district).select(historical-terms.district)
+res = df2.count()",Schema Linking Error,"Missing columns: {'current.official_full_name', 'current'}, Wrong columns: {'terms.name', 'historical'}",critical,['UNKNOWN'],0.0,0.8085106382978724,0.0
+615,,"df1 = df.where(element = country.county, filter = 'WINDHAM')
+res = df.select(divide(df1.sum(zip_data.male_median_age), df1.count(zip_data.median_age)))","df1 = df.where(element = country.county, filter = 'WINDHAM')
+res = df.select(divide(df1.sum(zip_data.male_median_age), df1.count(country.county)))",Schema Linking Error,"Missing columns: {'zip_data.median_age'}, Wrong columns: set()",critical,['UNKNOWN'],0.0,0.9,0.0
+621,,"df1 = df.where(element = pages.title, filter = 'Addicio')
+df2 = df1.orderby(by = biwords.occurrences, desc).limit(1)
+res = df2.select(biwords.w1st, biwords.w2nd, biwords.occurrences)","df1 = df.where(element = pages.title, filter = 'Addicio')
+df2 = df1.orderby(by = biwords.occurrences, desc).limit(1)
+res = df2.select(words.word, words.word, biwords.occurrences)",Schema Linking Error,"Missing columns: {'biwords.w2nd', 'biwords.w1st'}, Wrong columns: {'words.word'}",critical,['UNKNOWN'],0.0,0.8461538461538461,0.0
+636,,"df1 = df.orderby(by = country.Area, asc).limit(1)
+res = df1.select(economy.GDP * economy.Agriculture)","df1 = df.orderby(by = country.Area, asc).limit(1)
+res = df1.select(economy.Agriculture * country.Area)",Schema Linking Error,"Missing columns: {'economy.GDP'}, Wrong columns: set()",critical,['UNKNOWN'],0.0,0.875,0.0
+637,,"df1 = df.where(element = Question.questiontext, filter = 'What is your age?').where(element = Answer.SurveyID, filter = 2014)
+res = df1.orderby(by = Answer.AnswerText, desc).limit(1).select(Answer.AnswerText)","df1 = df.where(element = Question.questiontext, filter = 'What is your age?').where(element = Survey.SurveyID, filter = 2014)
+res = df1.orderby(by = Answer.AnswerText, desc).limit(1).select(Answer.AnswerText)",Schema Linking Error,"Missing columns: {'Answer.SurveyID'}, Wrong columns: {'Survey.SurveyID'}",critical,['UNKNOWN'],0.0,0.9655172413793104,0.0
+646,,"df1 = df.where(element = Ward.Population, filter = '< 52000')
+avg_beat = df1.select(Crime.beat).avg() * 0.9
+df2 = df1.where(element = Crime.beat, filter = '> ' + str(avg_beat))
+res = df2.select(Crime.report_no).count()","df1 = df.where(element = Ward.Population, filter = '< 52000')
+avg_beat = df1.select(Crime.beat).avg() * 0.9
+df2 = df1.where(element = Crime.beat, filter = '> ' + str(avg_beat))
+res = df2.select(Crime.case_number).count()",Schema Linking Error,"Missing columns: {'Crime.report_no'}, Wrong columns: {'Crime.case_number'}",critical,['UNKNOWN'],0.0,0.967741935483871,0.0
+647,,"df1 = df.where(element = awards_players.award, filter = 'Most Valuable Player')
+df2 = df1.where(element = players.birthCity, filter = 'New York')
+res = df2.select(avg(players.height))","df1 = df.where(element = awards_players.award, filter = 'Most Valuable Player')
+df2 = df1.where(element = players.highSchool, filter = 'New York')
+res = df2.select(avg(players.height))",Schema Linking Error,"Missing columns: {'players.birthCity'}, Wrong columns: {'players.highSchool'}",critical,['UNKNOWN'],0.0,0.96,0.0
+649,,"df1 = df.where(element = male.name, filter = exists(disabled.name))
+res = df1.count()","df1 = df.where(element = disabled.name, filter = exists(male.name))
+res = df1.count()",Other Error,Prediction differs from gold but no specific pattern matched,minor,['UNKNOWN'],0.0,1.0,0.0
+667,,"df1 = df.where(element = Person.name, filter = 'J.K. Simmons')
+res = df1.count(element = Credit.role)","df1 = df.where(element = Person.name, filter = 'J.K. Simmons')
+res = df1.count(element = Award.episode_id)",Schema Linking Error,"Missing columns: {'Credit.role'}, Wrong columns: {'Award.episode_id'}",critical,['UNKNOWN'],0.0,0.875,0.0
+674,,"df1 = df.groupby(region_sales.game_platform_id).select(region_sales.game_platform_id, sum(region_sales.num_sales) * 100000)
+df2 = df1.orderby(by = sum(region_sales.num_sales) * 100000, desc).limit(3)
+res = df2.select(region_sales.game_platform_id)","df1 = df.groupby(game.game_name).select(game.game_name, sum(region_sales.num_sales) * 100000)
+df2 = df1.orderby(by = sum(region_sales.num_sales) * 100000, desc).limit(3)
+res = df2.select(game.game_name)",Schema Linking Error,"Missing columns: {'region_sales.game_platform_id'}, Wrong columns: {'game.game_name'}",critical,['UNKNOWN'],0.0,0.7857142857142857,0.0
+676,,"df1 = df.where(element = weather.date, filter = ""LIKE '%2013'"")
+df2 = df1.where(element = weather.zip_code, filter = 94107)
+df3 = df2.where(element = weather.max_temperature_f, filter = '> 80')
+res = df3.select(distinct(trip.start_station_name))","df1 = df.where(element = weather.date, filter = ""LIKE '%2013'"")
+df2 = df1.where(element = weather.zip_code, filter = 94107)
+df3 = df2.where(element = weather.max_humidity, filter = '> 80')
+res = df3.select(distinct(trip.start_station_name))",Schema Linking Error,"Missing columns: {'weather.max_temperature_f'}, Wrong columns: {'weather.max_humidity'}",critical,['AGGREGATION'],0.0,0.967741935483871,0.0
+677,,"df1 = df.groupby(Community_Area.side).aggregate(sum(Community_Area.population))
+df2 = df1.orderby(by = sum(Community_Area.population)).limit(1)
+res = df2.select(sum(Community_Area.population))","df1 = df.groupby(Community_Area.community_area_no).aggregate(sum(Community_Area.population))
+df2 = df1.orderby(by = sum(Community_Area.population)).limit(1)
+res = df2.select(sum(Community_Area.population))",Schema Linking Error,"Missing columns: {'Community_Area.side'}, Wrong columns: {'Community_Area.community_area_no'}",critical,['UNKNOWN'],0.0,0.9583333333333334,0.0
+683,,"df1 = df.where(element = country.Name, filter = 'Anguilla')
+res = df1.select(country.Capital, country.Province)","df1 = df.where(element = country.Name, filter = 'Anguilla')
+res = df1.select(country.Capital, city.Name)",Schema Linking Error,"Missing columns: {'country.Province'}, Wrong columns: {'city.Name'}",critical,['AGGREGATION'],0.0,0.8666666666666667,0.0
+685,,"df1 = df.where(element = Product.MakeFlag, filter = 0)
+df2 = df1.where(element = Product.Style, filter = 'W')
+df3 = df2.where(element = ProductSubcategory.Name, filter = 'Tights')
+res = df3.select(Vendor.Name).distinct()","df1 = df.where(element = Product.MakeFlag, filter = 0)
+df2 = df1.where(element = Product.Style, filter = 'W')
+df3 = df2.where(element = Product.ProductSubcategoryID, filter = 'Tights')
+res = df3.select(Vendor.Name).distinct()",Schema Linking Error,"Missing columns: {'ProductSubcategory.Name'}, Wrong columns: {'Product.ProductSubcategoryID'}",critical,['UNKNOWN'],0.0,0.9333333333333333,0.0
+689,,"df1 = df.groupby(shipment.cust_id).orderby(by = count(shipment.cust_id), desc).limit(1)
+res = df1.select(customer.annual_revenue)","df1 = df.groupby(customer.cust_id).orderby(by = count(shipment.ship_id), desc).limit(1)
+res = df1.select(customer.annual_revenue)",Schema Linking Error,"Missing columns: {'shipment.cust_id'}, Wrong columns: {'customer.cust_id', 'shipment.ship_id'}",critical,['UNKNOWN'],0.0,0.8888888888888888,0.0
+690,,"df1 = df.groupby(geographic.county).orderby(by = count(generalinfo.label), desc).limit(1)
+res = df1.select(geographic.county)","df1 = df.groupby(geographic.county).orderby(by = count(geographic.city), desc).limit(1)
+res = df1.select(geographic.county)",Schema Linking Error,"Missing columns: {'generalinfo.label'}, Wrong columns: {'geographic.city'}",critical,['UNKNOWN'],0.0,0.8888888888888888,0.0
+694,,"df1 = df.where(element = patients.first, filter = 'Elly').where(element = patients.last, filter = 'Koss')
+df2 = df1.where(element = observations.description, filter = 'Systolic Blood Pressure')
+res = df2.orderby(by = observations.VALUE, desc).limit(1).select(observations.VALUE, observations.units)","df1 = df.where(element = patients.first, filter = 'Elly').where(element = patients.last, filter = 'Koss')
+df2 = df1.where(element = observations.DESCRIPTION, filter = 'Systolic Blood Pressure')
+res = df2.orderby(by = observations.VALUE, desc).limit(1).select(observations.DESCRIPTION, observations.VALUE)",Schema Linking Error,"Missing columns: {'observations.description', 'observations.units'}, Wrong columns: {'observations.DESCRIPTION'}",critical,['UNKNOWN'],0.0,0.9736842105263158,0.0
+695,,"df1 = df.where(element = Paper.Title, filter = 'Decreased Saliva Secretion and Down-Regulation of AQP5 in Submandibular Gland in Irradiated Rats')
+res = df1.select(Author.Name, Author.Affiliation, Journal.ShortName, Journal.FullName)","df1 = df.where(element = Paper.Title, filter = 'Decreased Saliva Secretion and Down-Regulation of AQP5 in Submandibular Gland in Irradiated Rats')
+res = df1.select(PaperAuthor.Name, PaperAuthor.Affiliation, Journal.ShortName, Journal.FullName)",Schema Linking Error,"Missing columns: {'Author.Name', 'Author.Affiliation'}, Wrong columns: {'PaperAuthor.Affiliation', 'PaperAuthor.Name'}",critical,['UNKNOWN'],0.0,0.9375,0.0
+697,,"df1 = df.where(element = Product.WeightUnitMeasureCode, filter = 'G')
+df2 = df1.orderby(by = Product.Weight, desc).limit(1)
+res = df2.select(ProductCostHistory.EndDate)","df1 = df.where(element = Product.WeightUnitMeasureCode, filter = 'G')
+df2 = df1.orderby(by = ProductCostHistory.EndDate, desc).limit(1)
+res = df2.select(ProductCostHistory.EndDate)",Schema Linking Error,"Missing columns: {'Product.Weight'}, Wrong columns: set()",critical,['UNKNOWN'],0.0,0.9090909090909091,0.0
+701,,"df1 = df.where(element = generalinfo.food_type, filter = 'chicken')
+df2 = df1.orderby(by = generalinfo.review, desc).limit(1)
+res = df2.select(generalinfo.label)","df1 = df.where(element = generalinfo.food_type, filter = 'chicken')
+df2 = df1.orderby(by = generalinfo.review, desc).limit(1)
+res = df2.select(generalinfo.id_restaurant)",Schema Linking Error,"Missing columns: {'generalinfo.label'}, Wrong columns: {'generalinfo.id_restaurant'}",critical,['UNKNOWN'],0.0,0.9545454545454546,0.0
+708,,"df1 = df.where(element = torrents.groupYear, filter = 'between 1980 and 2000')
+df2 = df1.where(element = tags.tag, filter = 'disco')
+df3 = df2.groupby(torrents.artist).orderby(by = count(tags.tag), desc).limit(1)
+res = df3.select(torrents.artist)","df1 = df.where(element = torrents.groupYear, filter = 'between 1980 and 2000')
+df2 = df1.where(element = tags.tag, filter = 'disco')
+df3 = df2.groupby(torrents.artist).orderby(by = count(torrents.id), desc).limit(1)
+res = df3.select(torrents.artist)",Schema Linking Error,"Missing columns: set(), Wrong columns: {'torrents.id'}",major,['UNKNOWN'],0.0,0.9459459459459459,0.0
+711,,"df1 = df.where(element = TransactionHistoryArchive.TransactionType, filter = 'P')
+df2 = df1.where(element = TransactionHistoryArchive.TransactionDate, filter = '>= 2012-01-01')
+df3 = df2.where(element = TransactionHistoryArchive.TransactionDate, filter = '< 2012-07-01')
+res = df3.select(divide(cast(df3.sum(TransactionHistoryArchive.ActualCost), real), df3.count(TransactionHistoryArchive.TransactionID)))","df1 = df.where(element = TransactionHistory.TransactionType, filter = 'P')
+df2 = df1.where(element = TransactionHistory.TransactionDate, filter = '>= 2012-01-01')
+df3 = df2.where(element = TransactionHistory.TransactionDate, filter = '< 2012-07-01')
+res = df3.select(divide(cast(df3.sum(TransactionHistory.ActualCost), real), df3.count(TransactionHistory.TransactionID)))",Schema Linking Error,"Missing columns: {'TransactionHistoryArchive.ActualCost', 'TransactionHistoryArchive.TransactionDate', 'TransactionHistoryArchive.TransactionID', 'TransactionHistoryArchive.TransactionType'}, Wrong columns: {'TransactionHistory.ActualCost', 'TransactionHistory.TransactionID', 'TransactionHistory.TransactionType', 'TransactionHistory.TransactionDate'}",critical,['UNKNOWN'],0.0,0.8809523809523809,0.0

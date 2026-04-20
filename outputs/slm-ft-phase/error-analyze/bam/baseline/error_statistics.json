@@ -1,0 +1,33 @@
+{
+  "total_errors": 1134,
+  "error_distribution": {
+    "Schema Linking Error": 1134
+  },
+  "error_percentage": {
+    "Schema Linking Error": 100.0
+  },
+  "severity_distribution": {
+    "critical": 1134
+  },
+  "affected_components": {
+    "AGGREGATION": 544,
+    "SELECT": 951,
+    "WHERE": 875,
+    "GROUP BY": 167,
+    "ORDER BY": 262,
+    "JOIN": 88,
+    "UNKNOWN": 1
+  },
+  "severity_per_category": {
+    "Schema Linking Error": {
+      "critical": 1134
+    }
+  },
+  "metric_summary_per_category": {
+    "Schema Linking Error": {
+      "avg_f1": 0.3218,
+      "avg_rougeL": 0.2686,
+      "count": 1134
+    }
+  }
+}
