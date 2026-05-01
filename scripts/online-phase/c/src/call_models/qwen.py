@@ -41,7 +41,7 @@ class LocalModelInference:
         self.model = AutoModelForCausalLM.from_pretrained(
             model_path,
             torch_dtype=torch.bfloat16,
-            device_map="auto",
+            device_map={"": "cuda:0"},
             trust_remote_code=True
         )
         self.model.eval()
@@ -84,8 +84,14 @@ class LocalModelInference:
             enable_thinking=True
         )
 
+        VALID_GENERATE_KEYS = {"input_ids", "attention_mask"}
+
         inputs = self.tokenizer(text, return_tensors="pt")
-        inputs = {k: v.to(self.device) for k, v in inputs.items()}
+        inputs = {
+            k: v.to(self.device)
+            for k, v in inputs.items()
+            if k in VALID_GENERATE_KEYS
+        }
         input_length = inputs["input_ids"].shape[1]
 
         with torch.no_grad():

@@ -80,3 +80,60 @@ def format_for_prompt(schema, fk_relations):
         fk_dict[key] = val
 
     return flat_schema, column_desc, fk_dict
+
+
+def get_highlighted_schema(schema_dict: dict, generated_sql: str) -> list:
+    """
+    Ambil highlighted schema — hanya tabel dan kolom yang benar-benar
+    muncul di dalam generated_sql.
+
+    Cara kerja:
+      1. Kumpulkan semua nama tabel dari schema_dict yang ada di SQL  → filtered_tables
+      2. Kumpulkan semua nama kolom dari schema_dict yang ada di SQL  → filtered_columns
+      3. Untuk setiap kolom yang lolos, ambil pasangan (table, column)
+         hanya jika tabelnya juga ada di filtered_tables              → final_columns
+
+    Args:
+        schema_dict    : dict hasil extract_schema()
+                         format: { table_name: [{"name": col, ...}, ...] }
+        generated_sql  : string SQL yang sudah di-generate (initial SQL)
+
+    Returns:
+        highlighted : list of str  ["table.column", ...]
+                      hanya berisi kolom yang relevan dengan SQL
+    """
+    # Bangun flat list [table_name, col_name] dari schema_dict
+    # (setara column_names_list di kode asli)
+    column_names_list = []
+    for table, cols in schema_dict.items():
+        for col in cols:
+            column_names_list.append([table, col["name"]])
+
+    table_names_list = list(schema_dict.keys())
+    pure_column_names = [c[1] for c in column_names_list]
+
+    # Step 1: filter tabel yang muncul di SQL
+    filtered_tables = list({t for t in table_names_list if t in generated_sql})
+
+    # Step 2: filter kolom yang muncul di SQL
+    filtered_columns = list(
+        {c for c in pure_column_names if c in generated_sql})
+
+    # Step 3: pasangkan kolom dengan tabelnya, hanya jika tabel juga lolos
+    def find_table_for_column(col_name):
+        return [tc for tc in column_names_list if tc[1] == col_name]
+
+    final_columns = []
+    for col in filtered_columns:
+        for table_col in find_table_for_column(col):
+            if table_col[0] in filtered_tables:
+                final_columns.append(table_col)
+
+    # Kembalikan sebagai list "table.column"
+    highlighted = [f"{tc[0]}.{tc[1]}" for tc in final_columns]
+
+    # Fallback: jika tidak ada yang cocok, kembalikan full flat schema
+    if not highlighted:
+        highlighted = [f"{tc[0]}.{tc[1]}" for tc in column_names_list]
+
+    return highlighted

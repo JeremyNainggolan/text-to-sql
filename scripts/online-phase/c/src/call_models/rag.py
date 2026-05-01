@@ -1,10 +1,14 @@
 import chromadb
+import os
 from sentence_transformers import SentenceTransformer
 
-VECTOR_DB_PATH = "../kb/tasi113_kb"
-EMBED_MODEL = "../../../models/Qwen3-Embedding-0.6B"
+_HERE = os.path.dirname(os.path.abspath(__file__))
+VECTOR_DB_PATH = os.path.normpath(os.path.join(
+    _HERE, "../../knowledge_base/tasi113_knowledge_base"))
+EMBED_MODEL = os.path.normpath(os.path.join(
+    _HERE, "../../../../../models/Qwen3-Embedding-0.6B"))
 
-SIMILARITY_THRESHOLD = 0.4
+SIMILARITY_THRESHOLD = 0.7
 TOP_K_RETRIEVAL = 5
 
 

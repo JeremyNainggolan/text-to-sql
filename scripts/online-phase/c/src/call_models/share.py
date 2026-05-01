@@ -1,20 +1,16 @@
 import re
 import torch
 from transformers import AutoTokenizer, AutoModelForCausalLM
-from rich.console import Console
-from rich.panel import Panel
-
 from src.prompts.for_infer import (
-    share_system_prompt,
-    sql2sr_user_prompt,
-    mask_schema_user_prompt,
-    fill_in_schema_user_prompt,
-    sr2sr_user_prompt,
+    SLM_SYSTEM_PROMPT,
+    sql2sr_prompt,
+    mask_schema_prompt,
+    fill_in_schema_prompt,
+    sr2sr_prompt,
 )
 
 # DEBUG TOGGLE
 VERBOSE = False
-
 STOP_STRINGS = [
     "<|tool_call|>",
     "```<|tool_call|>",
@@ -30,36 +26,43 @@ def log(msg: str):
         print(msg)
 
 
-_console = Console()
-
-
 class BaseModel:
-    def __init__(self, model_path: str, base_model_path: str = None, device: str = "cuda"):
+    def __init__(self, model_path: str, device: str = "cuda"):
         self.model_path = model_path
         self.device = torch.device(device)
 
-        tokenizer_path = base_model_path if base_model_path else model_path
-        log(f"🔧 Loading tokenizer from: {tokenizer_path}")
-        self.tokenizer = AutoTokenizer.from_pretrained(
-            tokenizer_path,
-            trust_remote_code=True
-        )
+        log(f"🔧 Loading tokenizer from: {model_path}")
+        try:
+            self.tokenizer = AutoTokenizer.from_pretrained(
+                self.model_path,
+                trust_remote_code=True,
+            )
+        except ValueError as e:
+            if "TokenizersBackend" in str(e):
+                # Phi-4-mini menyimpan tokenizer_class yang tidak dikenal;
+                # fallback ke fast tokenizer tanpa memaksa class tertentu.
+                log("⚠️  TokenizersBackend tidak dikenal, fallback ke use_fast=True tanpa tokenizer_class override")
+                self.tokenizer = AutoTokenizer.from_pretrained(
+                    self.model_path,
+                    trust_remote_code=True,
+                    tokenizer_class=None,   # abaikan tokenizer_class di config
+                    use_fast=True,
+                )
+            else:
+                raise
 
         log(f"🔧 Loading model: {model_path} on {device}")
         self.model = AutoModelForCausalLM.from_pretrained(
             model_path,
             torch_dtype=torch.float16,
             device_map=None,
-            trust_remote_code=True
+            trust_remote_code=True,
         ).to(self.device)
         self.model.eval()
-
         self.stop_token_ids = self._build_stop_token_ids()
-
         log("✅ Model loaded\n")
 
     def _build_stop_token_ids(self) -> list[int]:
-        """Kumpulkan semua token ID yang harus menghentikan generasi."""
         stop_ids = []
         for tok in ["<|end|>", "<|endoftext|>"]:
             ids = self.tokenizer.encode(tok, add_special_tokens=False)
@@ -69,14 +72,12 @@ class BaseModel:
         return list(set(stop_ids))
 
     def re_keywords(self, input_text: str, keyword: str) -> str:
-        """Ekstrak konten dari blok kode bertanda keyword."""
         patterns = [
             rf"```{keyword}\s*(.*?)```",
             rf"```{keyword}\s*(.*?)$",
             r"```\s*(.*?)```",
             r"```\s*(.*?)$",
         ]
-
         for pattern in patterns:
             match = re.search(pattern, input_text, re.DOTALL)
             if match:
@@ -85,7 +86,6 @@ class BaseModel:
                     rf"^{keyword}\s*", "", extracted, flags=re.IGNORECASE
                 ).strip()
                 return extracted
-
         return input_text.strip()
 
     def infer_single(
@@ -94,31 +94,25 @@ class BaseModel:
         system_prompt_text: str = None,
         max_new_tokens: int = 800,
         keyword: str = "SR",
-        debug: bool = False,
-        debug_title: str = "SLM Prompt",
     ) -> dict:
         messages = []
         if system_prompt_text:
             messages.append({"role": "system", "content": system_prompt_text})
         messages.append({"role": "user", "content": prompt})
 
-        if debug:
-            _console.print(Panel(
-                prompt,
-                title=f"[bold white on dark_blue] PROMPT → {debug_title} [/bold white on dark_blue]",
-                border_style="bright_black",
-            ))
-
         formatted_prompt = self.tokenizer.apply_chat_template(
             messages,
             tokenize=False,
-            add_generation_prompt=True
+            add_generation_prompt=True,
         )
+        VALID_GENERATE_KEYS = {"input_ids", "attention_mask"}
 
-        inputs = self.tokenizer(
-            formatted_prompt,
-            return_tensors="pt"
-        ).to(self.device)
+        raw_inputs = self.tokenizer(formatted_prompt, return_tensors="pt")
+        inputs = {
+            k: v.to(self.device)
+            for k, v in raw_inputs.items()
+            if k in VALID_GENERATE_KEYS
+        }
 
         with torch.inference_mode():
             output_ids = self.model.generate(
@@ -144,61 +138,27 @@ class BaseModel:
         block_match = re.search(
             rf"(```{keyword}.*?```)", raw_output, re.DOTALL)
         sr_block = block_match.group(1).strip() if block_match else raw_output
-
         return {"response": sr_block}
 
 
-def schema_to_list(schema_text: str) -> str:
-    columns = []
-    for line in schema_text.split('\n'):
-        if '.' in line:
-            match = re.search(r'(\w+)\.(\w+)', line)
-            if match:
-                columns.append(f"'{match.group(1)}.{match.group(2)}'")
-    return '[' + ', '.join(columns) + ']'
-
-
 class BAM(BaseModel):
-    def __init__(self, model_path: str, base_model_path: str = None, device: str = "cuda"):
-        super().__init__(model_path, base_model_path, device)
+    def __init__(self, model_path: str, device: str = "cuda"):
+        super().__init__(model_path, device)
 
-    def sql2traj_single(self, sql: str, schema_info: str, debug: bool = False) -> dict:
-        schema_list = schema_to_list(schema_info)
+    def sql2traj_single(self, sql: str, schema_info: str) -> dict:
+        prompt = sql2sr_prompt.format(schema=schema_info, sql=sql)
+        return self.infer_single(prompt, system_prompt_text=SLM_SYSTEM_PROMPT, keyword="SR")
 
-        prompt = sql2sr_user_prompt.format(
-            schema_list=schema_list,
-            sql=sql
-        )
-
-        return self.infer_single(
-            prompt,
-            system_prompt_text=share_system_prompt,
-            keyword="SR",
-            debug=debug,
-            debug_title="BAM: sql2traj",
-        )
-
-    def mask_traj_single(self, sr_text: str, debug: bool = False) -> dict:
-        sr_content = (
-            self.re_keywords(sr_text, "SR")
-            if "```SR" in sr_text
-            else sr_text
-        )
-
-        prompt = mask_schema_user_prompt.format(sr=sr_content)
-
-        return self.infer_single(
-            prompt,
-            system_prompt_text=share_system_prompt,
-            keyword="SR",
-            debug=debug,
-            debug_title="BAM: mask_traj",
-        )
+    def mask_traj_single(self, sr_text: str) -> dict:
+        sr_content = self.re_keywords(
+            sr_text, "SR") if "```SR" in sr_text else sr_text
+        prompt = mask_schema_prompt.format(sr=sr_content)
+        return self.infer_single(prompt, system_prompt_text=SLM_SYSTEM_PROMPT, keyword="SR")
 
 
 class SAM(BaseModel):
-    def __init__(self, model_path: str, base_model_path: str = None, device: str = "cuda"):
-        super().__init__(model_path, base_model_path, device)
+    def __init__(self, model_path: str, device: str = "cuda"):
+        super().__init__(model_path, device)
 
     def schema_augment_single(
         self,
@@ -207,65 +167,41 @@ class SAM(BaseModel):
         question: str,
         evidence: str,
         masked_sr: str,
-        debug: bool = False,
     ) -> dict:
-        masked_content = (
-            self.re_keywords(masked_sr, "SR")
-            if "```SR" in masked_sr
-            else masked_sr
-        )
-
-        prompt = fill_in_schema_user_prompt.format(
+        masked_content = self.re_keywords(
+            masked_sr, "SR") if "```SR" in masked_sr else masked_sr
+        prompt = fill_in_schema_prompt.format(
             schema=full_schema,
             highlighted_schema=highlighted_schema,
             question=question,
             evidence=evidence,
-            masked_sr=masked_content
+            masked_sr=masked_content,
         )
-
-        return self.infer_single(
-            prompt,
-            system_prompt_text=share_system_prompt,
-            keyword="SR",
-            debug=debug,
-            debug_title="SAM: schema_augment",
-        )
+        return self.infer_single(prompt, system_prompt_text=SLM_SYSTEM_PROMPT, keyword="SR")
 
 
 class LOM(BaseModel):
-    def __init__(self, model_path: str, base_model_path: str = None, device: str = "cuda"):
-        super().__init__(model_path, base_model_path, device)
+    def __init__(self, model_path: str, device: str = "cuda"):
+        super().__init__(model_path, device)
 
     def modify_traj_single(
         self,
         schema_text: str,
-        column_description: str,
         question: str,
         evidence: str,
         sr_text: str,
-        debug: bool = False,
     ) -> dict:
-        sr_content = (
-            self.re_keywords(sr_text, "SR")
-            if "```SR" in sr_text
-            else sr_text
-        )
-
-        schema_list = schema_to_list(schema_text)
-
-        prompt = sr2sr_user_prompt.format(
-            schema_list=schema_list,
-            column_description=column_description,
+        sr_content = self.re_keywords(
+            sr_text, "SR") if "```SR" in sr_text else sr_text
+        prompt = sr2sr_prompt.format(
+            schema_list=schema_text,
             question=question,
             evidence=evidence,
-            sr=sr_content
+            sr=sr_content,
         )
-
         return self.infer_single(
             prompt,
-            system_prompt_text=share_system_prompt,
+            system_prompt_text=SLM_SYSTEM_PROMPT,
             max_new_tokens=800,
             keyword="SR",
-            debug=debug,
-            debug_title="LOM: modify_traj",
         )

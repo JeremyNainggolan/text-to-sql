@@ -15,10 +15,17 @@
 #       --debug             (opsional)
 
 from src.utils import extract_schema, format_for_prompt, get_highlighted_schema
-from src.prompts.for_infer import initial_sql_prompt, ft_sr_to_sql
+from src.prompts.for_infer import (
+    initial_sql_prompt,
+    ft_sr_to_sql,
+    sql2sr_prompt,
+    mask_schema_prompt,
+    fill_in_schema_prompt,
+    sr2sr_prompt,
+)
 from src.call_models.rag import RAGRetriever
 from src.call_models.qwen import LocalModelInference
-from src.call_models.share_models import BAM, SAM, LOM
+from src.call_models.share import BAM, SAM, LOM
 from rich.panel import Panel
 from rich.console import Console
 from tqdm import tqdm
@@ -29,23 +36,8 @@ import time
 import logging
 import argparse
 import warnings
+
 warnings.filterwarnings("ignore")
-
-
-# ── Model imports (gunakan signature asli masing-masing) ──────────────────────
-# BAM/SAM/LOM: __init__(model_path, base_model_path=None, device="cuda")
-
-# LocalModelInference: __init__(model_path, device="cuda", verbose=True)
-# generate_data(prompt) → (reasoning, content, token_usage)
-
-# RAGRetriever: retrieve_examples(question) → (str, list[float])
-
-# Prompt templates
-
-# Utilitas schema dari utils.py
-# extract_schema(db_path)                      → (schema_dict, fk_relations)
-# format_for_prompt(schema, fks)               → (flat_schema, column_desc, fk_dict)
-# get_highlighted_schema(schema_dict, sql)     → list["table.column", ...]
 
 console = Console()
 logger = logging.getLogger(__name__)
@@ -53,8 +45,8 @@ logger = logging.getLogger(__name__)
 # ============================================================
 # KONFIGURASI GPU
 # ============================================================
-LLM_DEVICE = "cuda:1"   # Qwen3-32B
-SLM_DEVICE = "cuda:2"   # BAM / SAM / LOM
+LLM_DEVICE = "cuda:0"   # Qwen3-32B
+SLM_DEVICE = "cuda:0"   # BAM / SAM / LOM
 
 VERBOSE = False
 
@@ -73,7 +65,7 @@ ROOT_DIR = os.path.dirname(os.path.dirname(CHATBOT_DIR))
 BAM_MODEL_PATH = os.path.join(CHATBOT_DIR, "models/bam")
 SAM_MODEL_PATH = os.path.join(CHATBOT_DIR, "models/sam")
 LOM_MODEL_PATH = os.path.join(CHATBOT_DIR, "models/lom")
-GEN_MODEL_PATH = os.path.join(ROOT_DIR,    "models/Qwen3-32B")
+GEN_MODEL_PATH = os.path.join(ROOT_DIR,    "../models/Qwen3-32B")
 
 
 # ============================================================
@@ -154,13 +146,13 @@ def initialize_system(
 
         # SLM — signature: (model_path, base_model_path=None, device="cuda")
         console.print(f"[bold blue]Memuat BAM...[/bold blue]")
-        bam = BAM(bam_path, device=SLM_DEVICE)
+        bam = BAM(model_path=bam_path, device=SLM_DEVICE)
 
         console.print(f"[bold blue]Memuat SAM...[/bold blue]")
-        sam = SAM(sam_path, device=SLM_DEVICE)
+        sam = SAM(model_path=sam_path, device=SLM_DEVICE)
 
         console.print(f"[bold blue]Memuat LOM...[/bold blue]")
-        lom = LOM(lom_path, device=SLM_DEVICE)
+        lom = LOM(model_path=lom_path, device=SLM_DEVICE)
 
         # RAG (selalu aktif, berjalan di CPU)
         console.print(f"[bold blue]Memuat RAG Retriever...[/bold blue]")
@@ -210,7 +202,6 @@ def process_single(
     """
     # schema_context (full) dikirim ke semua SLM sebagai string
     schema_context = "\n".join(flat_schema)
-    col_desc = ""   # column_desc tidak dipakai di pipeline ini
 
     # ── Phase 0: RAG ─────────────────────────────────────────
     # retrieve_examples(question) → (str, list[float])
@@ -254,10 +245,20 @@ def process_single(
         ))
 
     # ── Phase 2: BAM – sql2traj ───────────────────────────────
+    if debug:
+        _bam_sql2traj_prompt = sql2sr_prompt.format(
+            schema=schema_context,
+            sql=initial_sql,
+        )
+        console.print(Panel(
+            _bam_sql2traj_prompt,
+            title="[bold white on purple] PROMPT → BAM: sql2traj [/bold white on purple]",
+            border_style="magenta",
+        ))
+
     sr_initial = models['bam'].sql2traj_single(
         sql=initial_sql,
-        schema_info=schema_context,
-        debug=debug,
+        schema_info=schema_context
     )["response"]
 
     if debug:
@@ -268,9 +269,18 @@ def process_single(
         ))
 
     # ── Phase 3a: BAM – mask_traj ────────────────────────────
+    if debug:
+        _sr_initial_content = models['bam'].re_keywords(
+            sr_initial, "SR") if "```SR" in sr_initial else sr_initial
+        _bam_mask_prompt = mask_schema_prompt.format(sr=_sr_initial_content)
+        console.print(Panel(
+            _bam_mask_prompt,
+            title="[bold white on purple] PROMPT → BAM: mask_traj [/bold white on purple]",
+            border_style="magenta",
+        ))
+
     sr_masked = models['bam'].mask_traj_single(
-        sr_text=sr_initial,
-        debug=debug,
+        sr_text=sr_initial
     )["response"]
 
     if debug:
@@ -281,13 +291,28 @@ def process_single(
         ))
 
     # ── Phase 3b: SAM – schema_augment ───────────────────────
+    if debug:
+        _masked_content = models['sam'].re_keywords(
+            sr_masked, "SR") if "```SR" in sr_masked else sr_masked
+        _sam_prompt = fill_in_schema_prompt.format(
+            schema=schema_context,
+            highlighted_schema=highlighted_schema,
+            question=question,
+            evidence=evidence,
+            masked_sr=_masked_content,
+        )
+        console.print(Panel(
+            _sam_prompt,
+            title="[bold white on blue] PROMPT → SAM: schema_augment [/bold white on blue]",
+            border_style="blue",
+        ))
+
     sr_augmented = models['sam'].schema_augment_single(
         full_schema=schema_context,
         highlighted_schema=highlighted_schema,   # ← hasil get_highlighted_schema
         question=question,
         evidence=evidence,
-        masked_sr=sr_masked,
-        debug=debug,
+        masked_sr=sr_masked
     )["response"]
 
     if debug:
@@ -298,13 +323,26 @@ def process_single(
         ))
 
     # ── Phase 4: LOM – modify_traj ───────────────────────────
+    if debug:
+        _sr_augmented_content = models['lom'].re_keywords(
+            sr_augmented, "SR") if "```SR" in sr_augmented else sr_augmented
+        _lom_prompt = sr2sr_prompt.format(
+            schema=schema_context,
+            question=question,
+            evidence=evidence,
+            sr=_sr_augmented_content,
+        )
+        console.print(Panel(
+            _lom_prompt,
+            title="[bold white on green] PROMPT → LOM: modify_traj [/bold white on green]",
+            border_style="green",
+        ))
+
     final_reasoning = models['lom'].modify_traj_single(
         schema_text=schema_context,
-        column_description=col_desc,
         question=question,
         evidence=evidence,
-        sr_text=sr_augmented,
-        debug=debug,
+        sr_text=sr_augmented
     )["response"]
 
     if debug:
@@ -318,8 +356,7 @@ def process_single(
     # fk_dict yang akurat dari utils dipakai di sini
     final_prompt = ft_sr_to_sql.format(
         schema=schema_context,
-        fk_dic=fk_dict,         # ← fk_dict dari utils, bukan "{}"
-        column_description=col_desc,
+        fk_dic=fk_dict,
         question=question,
         evidence=evidence,
         sr=final_reasoning,
@@ -508,7 +545,6 @@ def parse_args():
 if __name__ == "__main__":
     opt = parse_args()
 
-    global VERBOSE
     if opt.verbose:
         VERBOSE = True
 

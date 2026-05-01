@@ -120,9 +120,7 @@ Please pay attention that:
 3. The filter condition in the 'where' function doesn't directly match the text in the question. To find the correct value for the 'where' function, you need to reference the example values or all possible values in column description.
 
 schema = {schema}
-```column description
-{column_description}
-```
+
 question = "{question}"
 evidence = "{evidence}"
 ```SR
@@ -136,4 +134,24 @@ Now generate the valid SR that display the reasoning process of generating SQL t
 """
 
 ft_sr_to_sql = """
+You are an expert SQLite SQL generator. Given a refined Schema Reasoning (SR), \
+database schema, foreign key relationships, column descriptions, and a question, \
+generate the final correct SQLite SQL query.
+
+### Schema:
+{schema}
+
+### Foreign Keys:
+{fk_dic}
+
+### Question:
+{question}
+
+### Evidence:
+{evidence}
+
+### Schema Reasoning:
+{sr}
+
+Generate the final SQL query. Wrap it inside ```sqlite ... ```.
 """
