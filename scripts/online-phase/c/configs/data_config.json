@@ -1,0 +1,4 @@
+{
+    "dev_data": "../../../dataset/dev/dev.json",
+    "dev_db_dir": "../../../dataset/dev/dev_tables.json"
+}
