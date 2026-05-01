@@ -1,10 +1,12 @@
 import re
 import torch
 from transformers import AutoTokenizer, AutoModelForCausalLM
+from rich.console import Console
+from rich.panel import Panel
 
 from src.prompts.for_infer import (
-    SLM_SYSTEM_PROMPT,
-    sql2sr_prompt,
+    share_system_prompt,
+    sql2sr_user_prompt,
     mask_schema_user_prompt,
     fill_in_schema_user_prompt,
     sr2sr_user_prompt,
@@ -26,6 +28,9 @@ STOP_STRINGS = [
 def log(msg: str):
     if VERBOSE:
         print(msg)
+
+
+_console = Console()
 
 
 class BaseModel:
@@ -89,11 +94,20 @@ class BaseModel:
         system_prompt_text: str = None,
         max_new_tokens: int = 800,
         keyword: str = "SR",
+        debug: bool = False,
+        debug_title: str = "SLM Prompt",
     ) -> dict:
         messages = []
         if system_prompt_text:
             messages.append({"role": "system", "content": system_prompt_text})
         messages.append({"role": "user", "content": prompt})
+
+        if debug:
+            _console.print(Panel(
+                prompt,
+                title=f"[bold white on dark_blue] PROMPT → {debug_title} [/bold white on dark_blue]",
+                border_style="bright_black",
+            ))
 
         formatted_prompt = self.tokenizer.apply_chat_template(
             messages,
@@ -134,35 +148,51 @@ class BaseModel:
         return {"response": sr_block}
 
 
+def schema_to_list(schema_text: str) -> str:
+    columns = []
+    for line in schema_text.split('\n'):
+        if '.' in line:
+            match = re.search(r'(\w+)\.(\w+)', line)
+            if match:
+                columns.append(f"'{match.group(1)}.{match.group(2)}'")
+    return '[' + ', '.join(columns) + ']'
+
+
 class BAM(BaseModel):
     def __init__(self, model_path: str, base_model_path: str = None, device: str = "cuda"):
         super().__init__(model_path, base_model_path, device)
 
-    def sql2traj_single(self, sql: str, schema_info: str) -> dict:
-        prompt = sql2sr_prompt.format(
-            schema=schema_info,
+    def sql2traj_single(self, sql: str, schema_info: str, debug: bool = False) -> dict:
+        schema_list = schema_to_list(schema_info)
+
+        prompt = sql2sr_user_prompt.format(
+            schema_list=schema_list,
             sql=sql
         )
 
         return self.infer_single(
             prompt,
-            system_prompt_text=SLM_SYSTEM_PROMPT,
+            system_prompt_text=share_system_prompt,
             keyword="SR",
+            debug=debug,
+            debug_title="BAM: sql2traj",
         )
 
-    def mask_traj_single(self, sr_text: str) -> dict:
+    def mask_traj_single(self, sr_text: str, debug: bool = False) -> dict:
         sr_content = (
             self.re_keywords(sr_text, "SR")
             if "```SR" in sr_text
             else sr_text
         )
 
-        prompt = mask_schema_prompt.format(sr=sr_content)
+        prompt = mask_schema_user_prompt.format(sr=sr_content)
 
         return self.infer_single(
             prompt,
-            system_prompt_text=SLM_SYSTEM_PROMPT,
+            system_prompt_text=share_system_prompt,
             keyword="SR",
+            debug=debug,
+            debug_title="BAM: mask_traj",
         )
 
 
@@ -176,7 +206,8 @@ class SAM(BaseModel):
         highlighted_schema: str,
         question: str,
         evidence: str,
-        masked_sr: str
+        masked_sr: str,
+        debug: bool = False,
     ) -> dict:
         masked_content = (
             self.re_keywords(masked_sr, "SR")
@@ -184,7 +215,7 @@ class SAM(BaseModel):
             else masked_sr
         )
 
-        prompt = fill_in_schema_prompt.format(
+        prompt = fill_in_schema_user_prompt.format(
             schema=full_schema,
             highlighted_schema=highlighted_schema,
             question=question,
@@ -196,6 +227,8 @@ class SAM(BaseModel):
             prompt,
             system_prompt_text=share_system_prompt,
             keyword="SR",
+            debug=debug,
+            debug_title="SAM: schema_augment",
         )
 
 
@@ -209,7 +242,8 @@ class LOM(BaseModel):
         column_description: str,
         question: str,
         evidence: str,
-        sr_text: str
+        sr_text: str,
+        debug: bool = False,
     ) -> dict:
         sr_content = (
             self.re_keywords(sr_text, "SR")
@@ -232,4 +266,6 @@ class LOM(BaseModel):
             system_prompt_text=share_system_prompt,
             max_new_tokens=800,
             keyword="SR",
+            debug=debug,
+            debug_title="LOM: modify_traj",
         )

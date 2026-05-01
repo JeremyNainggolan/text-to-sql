@@ -105,6 +105,34 @@ Now, fill in the masked SR and give me the final SR:
 """
 
 sr2sr_prompt = """
+SR is a piece of pandas-like code, which is a intermediate representation between the natural language and SQL. An effective piece of SR should reflect the accurate logic in the text-to-SQL process and help the subsequent generation of the SQL that can answer the question accurately.
+I will provide you:
+1. Schema: A python list and each element is a `table_name`.`column_name` string. It indicates that the table and column you could use in the SR.
+2. Column description: For each column in the schema, a column description is given to describe the column meaning, column type and example values in this column.
+3. Question: the natural language answer you need to answer in the text-to-SQL process
+4. Evidence: the oracle knowledge to help you generate the SR
+5. SR: SR that show the logic of the text-to-SQL process in the context of the schema, question and evidence. It may contain errors which could lead to errors in the subsequent SQL generation.
+ 
+Your task is to check the given SR and modify it when needed. The final goal is to generate valid SR which reflect the accurate logic in the text-to-SQL based on the schema, column description, question and evidence. Later, the modified SR will be converted to SQL.
+Please pay attention that:
+1. SR ignore 'join' action. Do not generate 'join' action.
+2. In the generated SR, only select the thing that request in the question. Do not select any non-requested stuff. 
+3. The filter condition in the 'where' function doesn't directly match the text in the question. To find the correct value for the 'where' function, you need to reference the example values or all possible values in column description.
+
+schema = {schema}
+```column description
+{column_description}
+```
+question = "{question}"
+evidence = "{evidence}"
+```SR
+{sr}
+```
+
+Now generate the valid SR that display the reasoning process of generating SQL that can accurately answer the question:
+```SR
+[Your Answer]
+```
 """
 
 ft_sr_to_sql = """
