@@ -3,8 +3,8 @@ import torch
 from transformers import AutoTokenizer, AutoModelForCausalLM
 
 from src.prompts.for_infer import (
-    share_system_prompt,
-    sql2sr_user_prompt,
+    SLM_SYSTEM_PROMPT,
+    sql2sr_prompt,
     mask_schema_user_prompt,
     fill_in_schema_user_prompt,
     sr2sr_user_prompt,
@@ -134,31 +134,19 @@ class BaseModel:
         return {"response": sr_block}
 
 
-def schema_to_list(schema_text: str) -> str:
-    columns = []
-    for line in schema_text.split('\n'):
-        if '.' in line:
-            match = re.search(r'(\w+)\.(\w+)', line)
-            if match:
-                columns.append(f"'{match.group(1)}.{match.group(2)}'")
-    return '[' + ', '.join(columns) + ']'
-
-
 class BAM(BaseModel):
     def __init__(self, model_path: str, base_model_path: str = None, device: str = "cuda"):
         super().__init__(model_path, base_model_path, device)
 
     def sql2traj_single(self, sql: str, schema_info: str) -> dict:
-        schema_list = schema_to_list(schema_info)
-
-        prompt = sql2sr_user_prompt.format(
-            schema_list=schema_list,
+        prompt = sql2sr_prompt.format(
+            schema=schema_info,
             sql=sql
         )
 
         return self.infer_single(
             prompt,
-            system_prompt_text=share_system_prompt,
+            system_prompt_text=SLM_SYSTEM_PROMPT,
             keyword="SR",
         )
 
@@ -169,11 +157,11 @@ class BAM(BaseModel):
             else sr_text
         )
 
-        prompt = mask_schema_user_prompt.format(sr=sr_content)
+        prompt = mask_schema_prompt.format(sr=sr_content)
 
         return self.infer_single(
             prompt,
-            system_prompt_text=share_system_prompt,
+            system_prompt_text=SLM_SYSTEM_PROMPT,
             keyword="SR",
         )
 
@@ -196,7 +184,7 @@ class SAM(BaseModel):
             else masked_sr
         )
 
-        prompt = fill_in_schema_user_prompt.format(
+        prompt = fill_in_schema_prompt.format(
             schema=full_schema,
             highlighted_schema=highlighted_schema,
             question=question,
