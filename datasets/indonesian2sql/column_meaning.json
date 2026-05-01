@@ -1,0 +1,10 @@
+{
+    "mahasiswa|mahasiswa|NIM": "#NIM is a text-type column in the mahasiswa table that represents the student identification number as a unique identifier for each student. Values in this column are unique for each row. Example values: '2460100001', '2460100002'.",
+    "mahasiswa|mahasiswa|Nama": "#The Nama column in the mahasiswa table is a text-type field that stores the full name of the student. Values are strings representing individual identities. Example values: 'ANWAR HABIBI SIREGAR', 'BINCAR HALOMOAN SIREGAR'.",
+    "mahasiswa|mahasiswa|Prodi": "#The Prodi column in the mahasiswa table is a text-type field that indicates the study program in which the student is enrolled. Values are names of academic programs or majors. Example values: 'Studi Islam', 'Pendidikan Bahasa Arab', 'Desain Komunikasi Visual'.",
+    "mahasiswa|mahasiswa|Jenjang": "#The Jenjang column in the mahasiswa table is a text-type field that represents the education level of the student. Possible values include 'S1', 'S2', or 'S3'. This column is used to distinguish the level of education.",
+    "mahasiswa|mahasiswa|JK": "#The JK (Jenis Kelamin) column in the mahasiswa table is a text-type field that represents the gender of the student. Common values are 'L' for male and 'P' for female.",
+    "mahasiswa|mahasiswa|AGAMA": "#The AGAMA column in the mahasiswa table is a text-type field that stores the religion of the student. Possible values include 'ISLAM', 'KRISTEN', 'KATOLIK', 'HINDU', 'BUDDHA.'",
+    "mahasiswa|mahasiswa|Status": "#The Status column in the mahasiswa table is a text-type field that represents the academic status of the student. Values may include 'AKTIF', 'TIDAK AKTIF', 'LULUS', or 'DROP OUT'. This column indicates the current academic condition of the student.",
+    "mahasiswa|mahasiswa|Tahun_Masuk": "#The Tahun_Masuk column in the mahasiswa table is an integer-type field that represents the year the student was first enrolled in the institution. Values are numeric years. Example values: 2020, 2021, 2022."
+}

@@ -1,0 +1,102 @@
+[
+    {
+        "db_id": "mahasiswa",
+        "table_names_original": [
+            "mahasiswa"
+        ],
+        "table_names": [
+            "mahasiswa"
+        ],
+        "column_names_original": [
+            [
+                -1,
+                "*"
+            ],
+            [
+                0,
+                "NIM"
+            ],
+            [
+                0,
+                "Nama"
+            ],
+            [
+                0,
+                "Prodi"
+            ],
+            [
+                0,
+                "Jenjang"
+            ],
+            [
+                0,
+                "JK"
+            ],
+            [
+                0,
+                "AGAMA"
+            ],
+            [
+                0,
+                "Status"
+            ],
+            [
+                0,
+                "Tahun_Masuk"
+            ]
+        ],
+        "column_names": [
+            [
+                -1,
+                "*"
+            ],
+            [
+                0,
+                "NIM"
+            ],
+            [
+                0,
+                "Nama"
+            ],
+            [
+                0,
+                "Prodi"
+            ],
+            [
+                0,
+                "Jenjang"
+            ],
+            [
+                0,
+                "JK"
+            ],
+            [
+                0,
+                "AGAMA"
+            ],
+            [
+                0,
+                "Status"
+            ],
+            [
+                0,
+                "Tahun Masuk"
+            ]
+        ],
+        "column_types": [
+            "text",
+            "text",
+            "text",
+            "text",
+            "text",
+            "text",
+            "text",
+            "text",
+            "integer"
+        ],
+        "primary_keys": [
+            1
+        ],
+        "foreign_keys": []
+    }
+]

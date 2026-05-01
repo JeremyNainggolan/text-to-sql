@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Complexity Analysis Report</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .timestamp {
+            font-size: 0.9em;
+            opacity: 0.8;
+            margin-top: 10px;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .summary-card {
+            background: #f5f5f5;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            border-radius: 5px;
+        }
+        
+        .summary-card h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+            text-transform: uppercase;
+        }
+        
+        .summary-card .value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .chart-container {
+            background: #f9f9f9;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .chart-container h3 {
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 1.3em;
+        }
+        
+        .chart {
+            position: relative;
+            height: 300px;
+        }
+        
+        .stats-section {
+            background: #f9f9f9;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stats-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .stat-item:last-child {
+            border-bottom: none;
+        }
+        
+        .stat-label {
+            font-weight: 500;
+        }
+        
+        .stat-value {
+            color: #667eea;
+            font-weight: bold;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        th {
+            background: #667eea;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        tr:hover {
+            background: #f5f5f5;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+        
+        .badge-level-1 { background: #4CAF50; color: white; }
+        .badge-level-2 { background: #FFC107; color: white; }
+        .badge-level-3 { background: #FF9800; color: white; }
+        .badge-level-4 { background: #F44336; color: white; }
+        
+        .footer {
+            background: #f5f5f5;
+            padding: 20px;
+            text-align: center;
+            color: #999;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 SQL Complexity Analysis Report</h1>
+            <p>Indonesian2SQL Dataset Analysis</p>
+            <div class="timestamp">Generated on 2026-04-22 15:51:26</div>
+        </div>
+        
+        <div class="content">
+            <!-- Summary Cards -->
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <h3>Total Queries</h3>
+                    <div class="value">457</div>
+                </div>
+                <div class="summary-card">
+                    <h3>Avg Complexity</h3>
+                    <div class="value">1.0</div>
+                </div>
+                <div class="summary-card">
+                    <h3>Most Complex</h3>
+                    <div class="value">Level 1</div>
+                </div>
+                <div class="summary-card">
+                    <h3>Question Types</h3>
+                    <div class="value">3</div>
+                </div>
+            </div>
+            
+            <!-- Charts -->
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <h3>📈 Complexity Distribution</h3>
+                    <div class="chart">
+                        <canvas id="complexityChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <h3>📑 Question Type Distribution</h3>
+                    <div class="chart">
+                        <canvas id="questionTypeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Statistics Table -->
+            <div class="stats-section">
+                <h3>📋 Detailed Statistics</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Complexity Level</th>
+                            <th>Count</th>
+                            <th>Percentage</th>
+                            <th>Label</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="badge badge-level-1">1</span></td>
+                            <td>0</td>
+                            <td>0.0%</td>
+                            <td>Simple</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-level-2">2</span></td>
+                            <td>0</td>
+                            <td>0.0%</td>
+                            <td>Moderate</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-level-3">3</span></td>
+                            <td>0</td>
+                            <td>0.0%</td>
+                            <td>Complex</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-level-4">4</span></td>
+                            <td>0</td>
+                            <td>0.0%</td>
+                            <td>Very Complex</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Question Type Statistics -->
+            <div class="stats-section">
+                <h3>🏷️ Question Type Statistics</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Question Type</th>
+                            <th>Count</th>
+                            <th>Percentage</th>
+                            <th>Avg Complexity</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Count</td>
+                            <td>193</td>
+                            <td>42.2%</td>
+                            <td><span class="badge badge-level-1">1.0</span></td>
+                        </tr>
+                        <tr>
+                            <td>Detail</td>
+                            <td>229</td>
+                            <td>50.1%</td>
+                            <td><span class="badge badge-level-1">1.0</span></td>
+                        </tr>
+                        <tr>
+                            <td>Filtering</td>
+                            <td>35</td>
+                            <td>7.7%</td>
+                            <td><span class="badge badge-level-1">1.0</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>SQL Complexity Analyzer | Indonesian2SQL Dataset | Analysis powered by Python</p>
+        </div>
+    </div>
+    
+    <script>
+        // Complexity Distribution Chart
+        const complexityCtx = document.getElementById('complexityChart').getContext('2d');
+        new Chart(complexityCtx, {
+            type: 'bar',
+            data: {
+                labels: ["Level 1", "Level 2", "Level 3", "Level 4"],
+                datasets: [{
+                    label: 'Number of Queries',
+                    data: [0, 0, 0, 0],
+                    backgroundColor: ['#4CAF50', '#FFC107', '#FF9800', '#F44336'],
+                    borderRadius: 5,
+                    borderSkipped: false
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return value;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Question Type Distribution Chart
+        const questionTypeCtx = document.getElementById('questionTypeChart').getContext('2d');
+        new Chart(questionTypeCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ["Count", "Detail", "Filtering"],
+                datasets: [{
+                    data: [193, 229, 35],
+                    backgroundColor: ['#667eea', '#764ba2', '#f093fb', '#4facfe'],
+                    borderColor: '#fff',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

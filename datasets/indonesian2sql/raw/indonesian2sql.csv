@@ -1,0 +1,458 @@
+question_id,db_id,question,SQL,evidence,difficulty
+IDN_0001,mahasiswa_db,Berapa jumlah total mahasiswa?,SELECT COUNT(*) FROM mahasiswa,Tabel mahasiswa menyimpan seluruh data mahasiswa,simple
+IDN_0002,mahasiswa_db,Hitung semua mahasiswa yang ada.,SELECT COUNT(*) FROM mahasiswa,Data mahasiswa tersimpan dalam tabel mahasiswa,simple
+IDN_0003,mahasiswa_db,Tampilkan seluruh data mahasiswa.,SELECT * FROM mahasiswa,Data mahasiswa tersimpan dalam tabel mahasiswa,simple
+IDN_0004,mahasiswa_db,Sebutkan semua prodi yang tersedia.,SELECT DISTINCT Prodi FROM mahasiswa,Prodi adalah atribut pada tabel mahasiswa yang menyimpan program studi mahasiswa tersebut,simple
+IDN_0005,mahasiswa_db,Ada berapa jenjang pendidikan yang ada?,SELECT COUNT(DISTINCT Jenjang) FROM mahasiswa,Jenjang adalah atribut pada tabel mahasiswa yang menunjukkan tingkat pendidikan mahasiswa,simple
+IDN_0006,mahasiswa_db,Tampilkan semua agama yang dianut mahasiswa.,SELECT DISTINCT AGAMA FROM mahasiswa,AGAMA adalah atribut pada tabel mahasiswa yang menyimpan informasi agama mahasiswa,simple
+IDN_0007,mahasiswa_db,Berapa jumlah mahasiswa dari prodi Pendidikan Agama Islam?,SELECT COUNT(*) FROM mahasiswa WHERE Prodi = 'Pendidikan Agama Islam',Prodi adalah atribut pada tabel mahasiswa yang menunjukkan program studi mahasiswa,simple
+IDN_0008,mahasiswa_db,Hitung mahasiswa di prodi Pendidikan Bahasa Arab.,SELECT COUNT(*) FROM mahasiswa WHERE Prodi = 'Pendidikan Bahasa Arab',Prodi adalah atribut pada tabel mahasiswa yang menunjukkan program studi mahasiswa,simple
+IDN_0009,mahasiswa_db,Ada berapa mahasiswa di prodi Desain Komunikasi Visual?,SELECT COUNT(*) FROM mahasiswa WHERE Prodi = 'Desain Komunikasi Visual',Prodi adalah atribut dalam tabel mahasiswa,simple
+IDN_0010,mahasiswa_db,Berapa banyak mahasiswa jenjang S3?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S3',Jenjang adalah atribut pada tabel mahasiswa yang menunjukkan tingkat pendidikan mahasiswa,simple
+IDN_0011,mahasiswa_db,Hitung jumlah mahasiswa jenjang S1.,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S1',Jenjang adalah atribut pada tabel mahasiswa yang menunjukkan tingkat pendidikan mahasiswa,simple
+IDN_0012,mahasiswa_db,Ada berapa mahasiswa laki-laki?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'L',JK adalah atribut pada tabel mahasiswa yang menunjukkan jenis kelamin mahasiswa,simple
+IDN_0013,mahasiswa_db,Berapa jumlah mahasiswa perempuan?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'P',JK adalah atribut pada tabel mahasiswa yang menunjukkan jenis kelamin mahasiswa,simple
+IDN_0014,mahasiswa_db,Hitung mahasiswa yang beragama ISLAM.,SELECT COUNT(*) FROM mahasiswa WHERE AGAMA = 'ISLAM',AGAMA adalah atribut pada tabel mahasiswa yang menyimpan informasi agama mahasiswa,simple
+IDN_0015,mahasiswa_db,Berapa banyak mahasiswa dengan status AKTIF?,SELECT COUNT(*) FROM mahasiswa WHERE Status = 'AKTIF',Status adalah atribut pada tabel mahasiswa yang menunjukkan kondisi mahasiswa,simple
+IDN_0016,mahasiswa_db,Tampilkan nama mahasiswa dari prodi Studi Islam.,SELECT Nama FROM mahasiswa WHERE Prodi = 'Studi Islam',"Tabel mahasiswa menyimpan data seluruh mahasiswa. Atribut Nama menyimpan nama mahasiswa, sedangkan Prodi menyimpan program studi mahasiswa",simple
+IDN_0017,mahasiswa_db,Sebutkan NIM mahasiswa di prodi Pendidikan Bahasa Arab.,SELECT NIM FROM mahasiswa WHERE Prodi = 'Pendidikan Bahasa Arab',"Tabel mahasiswa menyimpan data mahasiswa. Atribut NIM menyimpan nomor induk mahasiswa, dan Prodi menyimpan program studi mahasiswa",simple
+IDN_0018,mahasiswa_db,Daftar nama mahasiswa dari prodi Desain Komunikasi Visual.,SELECT Nama FROM mahasiswa WHERE Prodi = 'Desain Komunikasi Visual',"Tabel mahasiswa menyimpan data mahasiswa. Nama menyimpan nama mahasiswa, Prodi menyimpan program studi mahasiswa",simple
+IDN_0019,mahasiswa_db,Daftar mahasiswa laki-laki.,SELECT Nama FROM mahasiswa WHERE JK = 'L',"Tabel mahasiswa menyimpan data mahasiswa. Nama menyimpan nama mahasiswa, JK menyimpan jenis kelamin mahasiswa",simple
+IDN_0020,mahasiswa_db,Tampilkan nama mahasiswi perempuan.,SELECT Nama FROM mahasiswa WHERE JK = 'P',"Tabel mahasiswa menyimpan data mahasiswa. Nama menyimpan nama mahasiswa, JK menyimpan jenis kelamin mahasiswa",simple
+IDN_0021,mahasiswa_db,Sebutkan nama mahasiswa yang agamanya ISLAM.,SELECT Nama FROM mahasiswa WHERE AGAMA = 'ISLAM',"Tabel mahasiswa menyimpan data mahasiswa. Nama menyimpan nama mahasiswa, AGAMA menyimpan agama yang dianut mahasiswa",simple
+IDN_0022,mahasiswa_db,Berapa jumlah mahasiswa laki-laki di prodi Studi Islam?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'L' AND Prodi = 'Studi Islam',"Tabel mahasiswa menyimpan data mahasiswa. JK menyimpan jenis kelamin, Prodi menyimpan program studi mahasiswa",moderate
+IDN_0023,mahasiswa_db,Hitung mahasiswi perempuan di prodi Pendidikan Bahasa Arab.,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'P' AND Prodi = 'Pendidikan Bahasa Arab',"Tabel mahasiswa menyimpan data mahasiswa. JK menyimpan jenis kelamin, Prodi menyimpan program studi mahasiswa",moderate
+IDN_0024,mahasiswa_db,Ada berapa mahasiswa laki-laki di prodi Desain Komunikasi Visual?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'L' AND Prodi = 'Desain Komunikasi Visual',"Tabel mahasiswa menyimpan data mahasiswa. JK menyimpan jenis kelamin, Prodi menyimpan program studi mahasiswa",moderate
+IDN_0025,mahasiswa_db,Berapa banyak mahasiswa S3 dari prodi Studi Islam?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S3' AND Prodi = 'Studi Islam',"Tabel mahasiswa menyimpan data mahasiswa. Jenjang menyimpan tingkat pendidikan mahasiswa, Prodi menyimpan program studi mahasiswa",moderate
+IDN_0026,mahasiswa_db,Hitung jumlah mahasiswa S1 di prodi Pendidikan Bahasa Arab.,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S1' AND Prodi = 'Pendidikan Bahasa Arab',"Tabel mahasiswa menyimpan data mahasiswa. Jenjang menyimpan tingkat pendidikan mahasiswa, Prodi menyimpan program studi mahasiswa",moderate
+IDN_0027,mahasiswa_db,Ada berapa mahasiswa S1 dari prodi Desain Komunikasi Visual?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S1' AND Prodi = 'Desain Komunikasi Visual',"Tabel mahasiswa menyimpan data mahasiswa. Jenjang menyimpan tingkat pendidikan mahasiswa, Prodi menyimpan program studi mahasiswa",moderate
+IDN_0028,mahasiswa_db,Tampilkan nama mahasiswa laki-laki dari prodi Studi Islam.,SELECT Nama FROM mahasiswa WHERE JK = 'L' AND Prodi = 'Studi Islam',"Tabel mahasiswa menyimpan data mahasiswa. Nama menyimpan nama mahasiswa, JK menyimpan jenis kelamin mahasiswa, dan Prodi menyimpan program studi mahasiswa",moderate
+IDN_0029,mahasiswa_db,Sebutkan nama mahasiswi perempuan dari prodi Pendidikan Bahasa Arab.,SELECT Nama FROM mahasiswa WHERE JK = 'P' AND Prodi = 'Pendidikan Bahasa Arab',"Tabel mahasiswa menyimpan data mahasiswa. Nama menyimpan nama mahasiswa, JK menyimpan jenis kelamin mahasiswa, dan Prodi menyimpan program studi mahasiswa",moderate
+IDN_0030,mahasiswa_db,Daftar nama mahasiswa laki-laki dari prodi Desain Komunikasi Visual.,SELECT Nama FROM mahasiswa WHERE JK = 'L' AND Prodi = 'Desain Komunikasi Visual',"Tabel mahasiswa menyimpan data mahasiswa. Nama menyimpan nama mahasiswa, JK menyimpan jenis kelamin mahasiswa, dan Prodi menyimpan program studi mahasiswa",moderate
+IDN_0031,mahasiswa_db,Tampilkan NIM mahasiswa S3 dari prodi Studi Islam.,SELECT NIM FROM mahasiswa WHERE Jenjang = 'S3' AND Prodi = 'Studi Islam',"Tabel mahasiswa menyimpan data mahasiswa. NIM menyimpan nomor induk mahasiswa, Jenjang menyimpan tingkat pendidikan mahasiswa, dan Prodi menyimpan program studi mahasiswa",moderate
+IDN_0032,mahasiswa_db,Daftar mahasiswa S1 berjenis kelamin perempuan.,SELECT Nama FROM mahasiswa WHERE Jenjang = 'S1' AND JK = 'P',"Tabel mahasiswa menyimpan data mahasiswa. Nama menyimpan nama mahasiswa, Jenjang menyimpan tingkat pendidikan, dan JK menyimpan jenis kelamin mahasiswa",moderate
+IDN_0033,mahasiswa_db,Berapa mahasiswa S3 yang statusnya AKTIF?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S3' AND Status = 'AKTIF',"Tabel mahasiswa menyimpan data mahasiswa. Jenjang menyimpan tingkat pendidikan, Status menyimpan kondisi mahasiswa (misal AKTIF atau NONAKTIF)",moderate
+IDN_0034,mahasiswa_db,Hitung mahasiswa S1 yang beragama ISLAM.,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S1' AND AGAMA = 'ISLAM',"Tabel mahasiswa menyimpan data mahasiswa. Jenjang menyimpan tingkat pendidikan, AGAMA menyimpan agama mahasiswa",moderate
+IDN_0035,mahasiswa_db,Tampilkan nama mahasiswa S3 yang berjenis kelamin laki-laki.,SELECT Nama FROM mahasiswa WHERE Jenjang = 'S3' AND JK = 'L',"Tabel mahasiswa menyimpan data mahasiswa. Nama menyimpan nama mahasiswa, Jenjang menyimpan tingkat pendidikan, JK menyimpan jenis kelamin mahasiswa",moderate
+IDN_0036,mahasiswa_db,Sebutkan prodi dari mahasiswa S1 yang perempuan.,SELECT DISTINCT Prodi FROM mahasiswa WHERE Jenjang = 'S1' AND JK = 'P',"Tabel mahasiswa menyimpan data mahasiswa. Prodi menyimpan program studi mahasiswa, Jenjang menyimpan tingkat pendidikan, dan JK menyimpan jenis kelamin mahasiswa",moderate
+IDN_0037,mahasiswa_db,Berapa jumlah mahasiswa aktif dari prodi Studi Islam?,SELECT COUNT(*) FROM mahasiswa WHERE Status = 'AKTIF' AND Prodi = 'Studi Islam',"Tabel mahasiswa menyimpan data mahasiswa. Status menyimpan kondisi mahasiswa (misal AKTIF), dan Prodi menyimpan program studi mahasiswa",moderate
+IDN_0038,mahasiswa_db,Hitung mahasiswa aktif di prodi Pendidikan Bahasa Arab.,SELECT COUNT(*) FROM mahasiswa WHERE Status = 'AKTIF' AND Prodi = 'Pendidikan Bahasa Arab',"Tabel mahasiswa menyimpan data mahasiswa. Status menyimpan kondisi mahasiswa, Prodi menyimpan program studi mahasiswa",moderate
+IDN_0039,mahasiswa_db,Ada berapa mahasiswa aktif di prodi Desain Komunikasi Visual?,SELECT COUNT(*) FROM mahasiswa WHERE Status = 'AKTIF' AND Prodi = 'Desain Komunikasi Visual',"Tabel mahasiswa menyimpan data mahasiswa. Status menyimpan kondisi mahasiswa, Prodi menyimpan program studi mahasiswa",moderate
+IDN_0040,mahasiswa_db,Tampilkan nama mahasiswa aktif dari prodi Studi Islam.,SELECT Nama FROM mahasiswa WHERE Status = 'AKTIF' AND Prodi = 'Studi Islam',"Tabel mahasiswa menyimpan data mahasiswa. Nama menyimpan nama mahasiswa, Status menyimpan kondisi mahasiswa, Prodi menyimpan program studi mahasiswa",moderate
+IDN_0041,mahasiswa_db,Sebutkan NIM mahasiswa aktif di prodi Pendidikan Bahasa Arab.,SELECT NIM FROM mahasiswa WHERE Status = 'AKTIF' AND Prodi = 'Pendidikan Bahasa Arab',"Tabel mahasiswa menyimpan data mahasiswa. NIM menyimpan nomor induk mahasiswa, Status menyimpan kondisi mahasiswa, Prodi menyimpan program studi mahasiswa",moderate
+IDN_0042,mahasiswa_db,Daftar nama mahasiswa aktif dari prodi Desain Komunikasi Visual.,SELECT Nama FROM mahasiswa WHERE Status = 'AKTIF' AND Prodi = 'Desain Komunikasi Visual',"Tabel mahasiswa menyimpan data mahasiswa. Nama menyimpan nama mahasiswa, Status menyimpan kondisi mahasiswa, Prodi menyimpan program studi mahasiswa",moderate
+IDN_0043,mahasiswa_db,Berapa jumlah mahasiswa laki-laki aktif di prodi Studi Islam?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'L' AND Status = 'AKTIF' AND Prodi = 'Studi Islam',"Tabel mahasiswa menyimpan data mahasiswa. JK menyimpan jenis kelamin, Status menyimpan kondisi mahasiswa, Prodi menyimpan program studi mahasiswa",moderate
+IDN_0044,mahasiswa_db,Hitung mahasiswi perempuan aktif di prodi Pendidikan Bahasa Arab.,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'P' AND Status = 'AKTIF' AND Prodi = 'Pendidikan Bahasa Arab',"Tabel mahasiswa menyimpan data mahasiswa. JK menyimpan jenis kelamin, Status menyimpan kondisi mahasiswa, Prodi menyimpan program studi mahasiswa",moderate
+IDN_0045,mahasiswa_db,Tampilkan nama mahasiswa laki-laki aktif dari prodi Desain Komunikasi Visual.,SELECT Nama FROM mahasiswa WHERE JK = 'L' AND Status = 'AKTIF' AND Prodi = 'Desain Komunikasi Visual',,moderate
+IDN_0046,mahasiswa_db,Siapa nama mahasiswa dengan NIM 2460100001?,SELECT Nama FROM mahasiswa WHERE NIM = 2460100001,,simple
+IDN_0047,mahasiswa_db,Berapa NIM milik BINCAR HALOMOAN SIREGAR?,SELECT NIM FROM mahasiswa WHERE Nama = 'BINCAR HALOMOAN SIREGAR',,simple
+IDN_0048,mahasiswa_db,Tampilkan data lengkap mahasiswa bernama ANWAR HABIBI SIREGAR.,SELECT * FROM mahasiswa WHERE Nama = 'ANWAR HABIBI SIREGAR',,simple
+IDN_0049,mahasiswa_db,Cek status mahasiswa dengan NIM 2460100004.,SELECT Status FROM mahasiswa WHERE NIM = 2460100004,,simple
+IDN_0050,mahasiswa_db,Apa prodi dari mahasiswa bernama NURHOTIA HARAHAP?,SELECT Prodi FROM mahasiswa WHERE Nama = 'NURHOTIA HARAHAP',,simple
+IDN_0051,mahasiswa_db,Berapa total mahasiswa di prodi Studi Islam?,SELECT COUNT(*) FROM mahasiswa WHERE Prodi = 'Studi Islam',,simple
+IDN_0052,mahasiswa_db,Hitung semua mahasiswa di prodi Pendidikan Bahasa Arab.,SELECT COUNT(*) FROM mahasiswa WHERE Prodi = 'Pendidikan Bahasa Arab',,simple
+IDN_0053,mahasiswa_db,Berapa banyak mahasiswa di prodi Desain Komunikasi Visual?,SELECT COUNT(*) FROM mahasiswa WHERE Prodi = 'Desain Komunikasi Visual',,simple
+IDN_0054,mahasiswa_db,Jumlah mahasiswa untuk jenjang S3?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S3',,simple
+IDN_0055,mahasiswa_db,Total mahasiswa untuk jenjang S1?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S1',,simple
+IDN_0056,mahasiswa_db,Berapa total mahasiswa pria?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'L',,simple
+IDN_0057,mahasiswa_db,Berapa total mahasiswa wanita?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'P',,simple
+IDN_0058,mahasiswa_db,Jumlah mahasiswa beragama ISLAM?,SELECT COUNT(*) FROM mahasiswa WHERE AGAMA = 'ISLAM',,simple
+IDN_0059,mahasiswa_db,Total mahasiswa yang statusnya AKTIF?,SELECT COUNT(*) FROM mahasiswa WHERE Status = 'AKTIF',,simple
+IDN_0060,mahasiswa_db,Lihat nama mahasiswa dari prodi Studi Islam.,SELECT Nama FROM mahasiswa WHERE Prodi = 'Studi Islam',,simple
+IDN_0061,mahasiswa_db,Tunjukkan NIM mahasiswa di prodi Pendidikan Bahasa Arab.,SELECT NIM FROM mahasiswa WHERE Prodi = 'Pendidikan Bahasa Arab',,simple
+IDN_0062,mahasiswa_db,Berikan daftar nama mahasiswa dari prodi Desain Komunikasi Visual.,SELECT Nama FROM mahasiswa WHERE Prodi = 'Desain Komunikasi Visual',,simple
+IDN_0063,mahasiswa_db,Berikan daftar mahasiswa pria.,SELECT Nama FROM mahasiswa WHERE JK = 'L',,simple
+IDN_0064,mahasiswa_db,Lihat nama mahasiswi wanita.,SELECT Nama FROM mahasiswa WHERE JK = 'P',,simple
+IDN_0065,mahasiswa_db,Tunjukkan nama mahasiswa yang agamanya ISLAM.,SELECT Nama FROM mahasiswa WHERE AGAMA = 'ISLAM',,simple
+IDN_0066,mahasiswa_db,Berapa total mahasiswa pria di prodi Studi Islam?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'L' AND Prodi = 'Studi Islam',"Tabel mahasiswa menyimpan data mahasiswa. JK menyimpan jenis kelamin mahasiswa, Prodi menyimpan program studi mahasiswa",moderate
+IDN_0067,mahasiswa_db,Hitung mahasiswi wanita di prodi Pendidikan Bahasa Arab.,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'P' AND Prodi = 'Pendidikan Bahasa Arab',"Tabel mahasiswa menyimpan data mahasiswa. JK menyimpan jenis kelamin mahasiswa, Prodi menyimpan program studi mahasiswa",moderate
+IDN_0068,mahasiswa_db,Ada berapa mahasiswa pria di prodi Desain Komunikasi Visual?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'L' AND Prodi = 'Desain Komunikasi Visual',"Tabel mahasiswa menyimpan data mahasiswa. JK menyimpan jenis kelamin mahasiswa, Prodi menyimpan program studi mahasiswa",moderate
+IDN_0069,mahasiswa_db,Berapa banyak mahasiswa S3 di prodi Studi Islam?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S3' AND Prodi = 'Studi Islam',"Tabel mahasiswa menyimpan data mahasiswa. Jenjang menyimpan tingkat pendidikan mahasiswa, Prodi menyimpan program studi mahasiswa",moderate
+IDN_0070,mahasiswa_db,Hitung total mahasiswa S1 di prodi Pendidikan Bahasa Arab.,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S1' AND Prodi = 'Pendidikan Bahasa Arab',"Tabel mahasiswa menyimpan data mahasiswa. Jenjang menyimpan tingkat pendidikan mahasiswa, Prodi menyimpan program studi mahasiswa",moderate
+IDN_0071,mahasiswa_db,Ada berapa mahasiswa S1 di prodi Desain Komunikasi Visual?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S1' AND Prodi = 'Desain Komunikasi Visual',"Tabel mahasiswa menyimpan data mahasiswa. Jenjang menyimpan tingkat pendidikan mahasiswa, Prodi menyimpan program studi mahasiswa",moderate
+IDN_0072,mahasiswa_db,Lihat nama mahasiswa pria dari prodi Studi Islam.,SELECT Nama FROM mahasiswa WHERE JK = 'L' AND Prodi = 'Studi Islam',"Tabel mahasiswa menyimpan data mahasiswa. Nama menyimpan nama mahasiswa, JK menyimpan jenis kelamin mahasiswa, Prodi menyimpan program studi mahasiswa",moderate
+IDN_0073,mahasiswa_db,Tunjukkan nama mahasiswi wanita dari prodi Pendidikan Bahasa Arab.,SELECT Nama FROM mahasiswa WHERE JK = 'P' AND Prodi = 'Pendidikan Bahasa Arab',"Tabel mahasiswa menyimpan data mahasiswa. Nama menyimpan nama mahasiswa, JK menyimpan jenis kelamin mahasiswa, Prodi menyimpan program studi mahasiswa",moderate
+IDN_0074,mahasiswa_db,Berikan daftar nama mahasiswa pria dari prodi Desain Komunikasi Visual.,SELECT Nama FROM mahasiswa WHERE JK = 'L' AND Prodi = 'Desain Komunikasi Visual',"Tabel mahasiswa menyimpan data mahasiswa. Nama menyimpan nama mahasiswa, JK menyimpan jenis kelamin mahasiswa, Prodi menyimpan program studi mahasiswa",moderate
+IDN_0075,mahasiswa_db,Lihat NIM mahasiswa S3 dari prodi Studi Islam.,SELECT NIM FROM mahasiswa WHERE Jenjang = 'S3' AND Prodi = 'Studi Islam',"Tabel mahasiswa menyimpan data mahasiswa. NIM menyimpan nomor induk mahasiswa, Jenjang menyimpan tingkat pendidikan mahasiswa, Prodi menyimpan program studi mahasiswa",moderate
+IDN_0076,mahasiswa_db,Berikan daftar mahasiswa S1 berjenis kelamin wanita.,SELECT Nama FROM mahasiswa WHERE Jenjang = 'S1' AND JK = 'P',"Tabel mahasiswa menyimpan data mahasiswa. Nama menyimpan nama mahasiswa, Jenjang menyimpan tingkat pendidikan, JK menyimpan jenis kelamin mahasiswa",moderate
+IDN_0077,mahasiswa_db,Berapa mahasiswa S3 yang statusnya masih AKTIF?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S3' AND Status = 'AKTIF',"Tabel mahasiswa menyimpan data mahasiswa. Jenjang menyimpan tingkat pendidikan mahasiswa, Status menyimpan kondisi mahasiswa (AKTIF/Nonaktif)",moderate
+IDN_0078,mahasiswa_db,Hitung mahasiswa S1 yang menganut agama ISLAM.,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S1' AND AGAMA = 'ISLAM',"Tabel mahasiswa menyimpan data mahasiswa. Jenjang menyimpan tingkat pendidikan mahasiswa, AGAMA menyimpan agama mahasiswa",moderate
+IDN_0079,mahasiswa_db,Lihat nama mahasiswa S3 yang berjenis kelamin pria.,SELECT Nama FROM mahasiswa WHERE Jenjang = 'S3' AND JK = 'L',"Tabel mahasiswa menyimpan data mahasiswa. Nama menyimpan nama mahasiswa, Jenjang menyimpan tingkat pendidikan, JK menyimpan jenis kelamin mahasiswa",moderate
+IDN_0080,mahasiswa_db,Tunjukkan prodi dari mahasiswa S1 yang wanita.,SELECT DISTINCT Prodi FROM mahasiswa WHERE Jenjang = 'S1' AND JK = 'P',"Tabel mahasiswa menyimpan data mahasiswa. Prodi menyimpan program studi mahasiswa, Jenjang menyimpan tingkat pendidikan, JK menyimpan jenis kelamin mahasiswa",moderate
+IDN_0081,mahasiswa_db,Berapa jumlah mahasiswa berstatus aktif dari prodi Studi Islam?,SELECT COUNT(*) FROM mahasiswa WHERE Status = 'AKTIF' AND Prodi = 'Studi Islam',"Tabel mahasiswa menyimpan data mahasiswa. Status menyimpan kondisi mahasiswa (AKTIF/Nonaktif), Prodi menyimpan program studi mahasiswa",moderate
+IDN_0082,mahasiswa_db,Hitung mahasiswa berstatus aktif di prodi Pendidikan Bahasa Arab.,SELECT COUNT(*) FROM mahasiswa WHERE Status = 'AKTIF' AND Prodi = 'Pendidikan Bahasa Arab',"Tabel mahasiswa menyimpan data mahasiswa. Status menyimpan kondisi mahasiswa, Prodi menyimpan program studi mahasiswa",moderate
+IDN_0083,mahasiswa_db,Ada berapa mahasiswa berstatus aktif di prodi Desain Komunikasi Visual?,SELECT COUNT(*) FROM mahasiswa WHERE Status = 'AKTIF' AND Prodi = 'Desain Komunikasi Visual',"Tabel mahasiswa menyimpan data mahasiswa. Status menyimpan kondisi mahasiswa, Prodi menyimpan program studi mahasiswa",moderate
+IDN_0084,mahasiswa_db,Lihat nama mahasiswa berstatus aktif dari prodi Studi Islam.,SELECT Nama FROM mahasiswa WHERE Status = 'AKTIF' AND Prodi = 'Studi Islam',"Tabel mahasiswa menyimpan data mahasiswa. Nama menyimpan nama mahasiswa, Status menyimpan kondisi mahasiswa, Prodi menyimpan program studi mahasiswa",moderate
+IDN_0085,mahasiswa_db,Tunjukkan NIM mahasiswa berstatus aktif di prodi Pendidikan Bahasa Arab.,SELECT NIM FROM mahasiswa WHERE Status = 'AKTIF' AND Prodi = 'Pendidikan Bahasa Arab',"Tabel mahasiswa menyimpan data mahasiswa. NIM menyimpan nomor induk mahasiswa, Status menyimpan kondisi mahasiswa, Prodi menyimpan program studi mahasiswa",moderate
+IDN_0086,mahasiswa_db,Berikan daftar nama mahasiswa berstatus aktif dari prodi Desain Komunikasi Visual.,SELECT Nama FROM mahasiswa WHERE Status = 'AKTIF' AND Prodi = 'Desain Komunikasi Visual',"Tabel mahasiswa menyimpan data mahasiswa. Nama menyimpan nama mahasiswa, Status menyimpan kondisi mahasiswa, Prodi menyimpan program studi mahasiswa",moderate
+IDN_0087,mahasiswa_db,Berapa jumlah mahasiswa pria aktif di prodi Studi Islam?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'L' AND Status = 'AKTIF' AND Prodi = 'Studi Islam',"Tabel mahasiswa menyimpan data mahasiswa. JK menyimpan jenis kelamin, Status menyimpan kondisi mahasiswa, Prodi menyimpan program studi mahasiswa",moderate
+IDN_0088,mahasiswa_db,Hitung mahasiswi wanita aktif di prodi Pendidikan Bahasa Arab.,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'P' AND Status = 'AKTIF' AND Prodi = 'Pendidikan Bahasa Arab',"Tabel mahasiswa menyimpan data mahasiswa. JK menyimpan jenis kelamin, Status menyimpan kondisi mahasiswa, Prodi menyimpan program studi mahasiswa",moderate
+IDN_0089,mahasiswa_db,Lihat nama mahasiswa pria aktif dari prodi Desain Komunikasi Visual.,SELECT Nama FROM mahasiswa WHERE JK = 'L' AND Status = 'AKTIF' AND Prodi = 'Desain Komunikasi Visual',"Tabel mahasiswa menyimpan data mahasiswa. Nama menyimpan nama mahasiswa, JK menyimpan jenis kelamin, Status menyimpan kondisi mahasiswa, Prodi menyimpan program studi mahasiswa",moderate
+IDN_0090,mahasiswa_db,Cari nama mahasiswa dengan NIM 2460100001.,SELECT Nama FROM mahasiswa WHERE NIM = 2460100001,,simple
+IDN_0091,mahasiswa_db,Cari NIM milik BINCAR HALOMOAN SIREGAR.,SELECT NIM FROM mahasiswa WHERE Nama = 'BINCAR HALOMOAN SIREGAR',,simple
+IDN_0092,mahasiswa_db,Cari data lengkap mahasiswa bernama ANWAR HABIBI SIREGAR.,SELECT * FROM mahasiswa WHERE Nama = 'ANWAR HABIBI SIREGAR',,simple
+IDN_0093,mahasiswa_db,Lihat status mahasiswa dengan NIM 2460100004.,SELECT Status FROM mahasiswa WHERE NIM = 2460100004,,simple
+IDN_0094,mahasiswa_db,Cari prodi dari mahasiswa bernama NURHOTIA HARAHAP.,SELECT Prodi FROM mahasiswa WHERE Nama = 'NURHOTIA HARAHAP',,simple
+IDN_0095,mahasiswa_db,Berapa mahasiswa di prodi Studi Islam?,SELECT COUNT(*) FROM mahasiswa WHERE Prodi = 'Studi Islam',,simple
+IDN_0096,mahasiswa_db,Berapa mahasiswa di prodi Pendidikan Bahasa Arab?,SELECT COUNT(*) FROM mahasiswa WHERE Prodi = 'Pendidikan Bahasa Arab',,simple
+IDN_0097,mahasiswa_db,Berapa mahasiswa di prodi Desain Komunikasi Visual?,SELECT COUNT(*) FROM mahasiswa WHERE Prodi = 'Desain Komunikasi Visual',,simple
+IDN_0098,mahasiswa_db,Berapa mahasiswa di jenjang S3?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S3',,simple
+IDN_0099,mahasiswa_db,Berapa mahasiswa di jenjang S1?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S1',,simple
+IDN_0100,mahasiswa_db,Berapa mahasiswa berkelamin L?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'L',,simple
+IDN_0101,mahasiswa_db,Berapa mahasiswa berkelamin P?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'P',,simple
+IDN_0102,mahasiswa_db,Berapa mahasiswa beragama ISLAM?,SELECT COUNT(*) FROM mahasiswa WHERE AGAMA = 'ISLAM',,simple
+IDN_0103,mahasiswa_db,Berapa mahasiswa statusnya AKTIF?,SELECT COUNT(*) FROM mahasiswa WHERE Status = 'AKTIF',,simple
+IDN_0104,mahasiswa_db,Nama mahasiswa prodi Studi Islam?,SELECT Nama FROM mahasiswa WHERE Prodi = 'Studi Islam',,simple
+IDN_0105,mahasiswa_db,NIM mahasiswa prodi Pendidikan Bahasa Arab?,SELECT NIM FROM mahasiswa WHERE Prodi = 'Pendidikan Bahasa Arab',,simple
+IDN_0106,mahasiswa_db,Nama mahasiswa prodi Desain Komunikasi Visual?,SELECT Nama FROM mahasiswa WHERE Prodi = 'Desain Komunikasi Visual',,simple
+IDN_0107,mahasiswa_db,Nama mahasiswa berkelamin L?,SELECT Nama FROM mahasiswa WHERE JK = 'L',,simple
+IDN_0108,mahasiswa_db,Nama mahasiswa berkelamin P?,SELECT Nama FROM mahasiswa WHERE JK = 'P',,simple
+IDN_0109,mahasiswa_db,Nama mahasiswa agama ISLAM?,SELECT Nama FROM mahasiswa WHERE AGAMA = 'ISLAM',,simple
+IDN_0110,mahasiswa_db,Berapa mahasiswa L di prodi Studi Islam?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'L' AND Prodi = 'Studi Islam',,moderate
+IDN_0111,mahasiswa_db,Berapa mahasiswa P di prodi Pendidikan Bahasa Arab?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'P' AND Prodi = 'Pendidikan Bahasa Arab',,moderate
+IDN_0112,mahasiswa_db,Berapa mahasiswa L di prodi Desain Komunikasi Visual?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'L' AND Prodi = 'Desain Komunikasi Visual',,moderate
+IDN_0113,mahasiswa_db,Berapa mahasiswa S3 di prodi Studi Islam?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S3' AND Prodi = 'Studi Islam',,moderate
+IDN_0114,mahasiswa_db,Berapa mahasiswa S1 di prodi Pendidikan Bahasa Arab?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S1' AND Prodi = 'Pendidikan Bahasa Arab',,moderate
+IDN_0115,mahasiswa_db,Berapa mahasiswa S1 di prodi Desain Komunikasi Visual?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S1' AND Prodi = 'Desain Komunikasi Visual',,moderate
+IDN_0116,mahasiswa_db,Nama mahasiswa L dari prodi Studi Islam?,SELECT Nama FROM mahasiswa WHERE JK = 'L' AND Prodi = 'Studi Islam',,moderate
+IDN_0117,mahasiswa_db,Nama mahasiswa P dari prodi Pendidikan Bahasa Arab?,SELECT Nama FROM mahasiswa WHERE JK = 'P' AND Prodi = 'Pendidikan Bahasa Arab',,moderate
+IDN_0118,mahasiswa_db,Nama mahasiswa L dari prodi Desain Komunikasi Visual?,SELECT Nama FROM mahasiswa WHERE JK = 'L' AND Prodi = 'Desain Komunikasi Visual',,moderate
+IDN_0119,mahasiswa_db,NIM mahasiswa S3 dari prodi Studi Islam?,SELECT NIM FROM mahasiswa WHERE Jenjang = 'S3' AND Prodi = 'Studi Islam',,moderate
+IDN_0120,mahasiswa_db,Nama mahasiswa S1 berkelamin P?,SELECT Nama FROM mahasiswa WHERE Jenjang = 'S1' AND JK = 'P',,moderate
+IDN_0121,mahasiswa_db,Berapa mahasiswa S3 status AKTIF?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S3' AND Status = 'AKTIF',,moderate
+IDN_0122,mahasiswa_db,Berapa mahasiswa S1 agama ISLAM?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S1' AND AGAMA = 'ISLAM',,moderate
+IDN_0123,mahasiswa_db,Nama mahasiswa S3 berkelamin L?,SELECT Nama FROM mahasiswa WHERE Jenjang = 'S3' AND JK = 'L',,moderate
+IDN_0124,mahasiswa_db,Prodi mahasiswa S1 berkelamin P?,SELECT DISTINCT Prodi FROM mahasiswa WHERE Jenjang = 'S1' AND JK = 'P',,moderate
+IDN_0125,mahasiswa_db,Berapa mahasiswa aktif prodi Studi Islam?,SELECT COUNT(*) FROM mahasiswa WHERE Status = 'AKTIF' AND Prodi = 'Studi Islam',,moderate
+IDN_0126,mahasiswa_db,Berapa mahasiswa aktif prodi Pendidikan Bahasa Arab?,SELECT COUNT(*) FROM mahasiswa WHERE Status = 'AKTIF' AND Prodi = 'Pendidikan Bahasa Arab',,moderate
+IDN_0127,mahasiswa_db,Berapa mahasiswa aktif prodi Desain Komunikasi Visual?,SELECT COUNT(*) FROM mahasiswa WHERE Status = 'AKTIF' AND Prodi = 'Desain Komunikasi Visual',"Tabel mahasiswa menyimpan data mahasiswa. Status menyimpan kondisi mahasiswa (AKTIF/Nonaktif), Prodi menyimpan program studi mahasiswa",moderate
+IDN_0128,mahasiswa_db,Nama mahasiswa aktif prodi Studi Islam?,SELECT Nama FROM mahasiswa WHERE Status = 'AKTIF' AND Prodi = 'Studi Islam',"Tabel mahasiswa menyimpan data mahasiswa. Nama menyimpan nama mahasiswa, Status menyimpan kondisi mahasiswa, Prodi menyimpan program studi mahasiswa",moderate
+IDN_0129,mahasiswa_db,NIM mahasiswa aktif prodi Pendidikan Bahasa Arab?,SELECT NIM FROM mahasiswa WHERE Status = 'AKTIF' AND Prodi = 'Pendidikan Bahasa Arab',"Tabel mahasiswa menyimpan data mahasiswa. NIM menyimpan nomor induk mahasiswa, Status menyimpan kondisi mahasiswa, Prodi menyimpan program studi mahasiswa",moderate
+IDN_0130,mahasiswa_db,Nama mahasiswa aktif prodi Desain Komunikasi Visual?,SELECT Nama FROM mahasiswa WHERE Status = 'AKTIF' AND Prodi = 'Desain Komunikasi Visual',"Tabel mahasiswa menyimpan data mahasiswa. Nama menyimpan nama mahasiswa, Status menyimpan kondisi mahasiswa, Prodi menyimpan program studi mahasiswa",moderate
+IDN_0131,mahasiswa_db,Berapa mahasiswa L aktif di prodi Studi Islam?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'L' AND Status = 'AKTIF' AND Prodi = 'Studi Islam',"Tabel mahasiswa menyimpan data mahasiswa. JK menyimpan jenis kelamin mahasiswa, Status menyimpan kondisi mahasiswa, Prodi menyimpan program studi mahasiswa",moderate
+IDN_0132,mahasiswa_db,Berapa mahasiswa P aktif di prodi Pendidikan Bahasa Arab?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'P' AND Status = 'AKTIF' AND Prodi = 'Pendidikan Bahasa Arab',"Tabel mahasiswa menyimpan data mahasiswa. JK menyimpan jenis kelamin mahasiswa, Status menyimpan kondisi mahasiswa, Prodi menyimpan program studi mahasiswa",moderate
+IDN_0133,mahasiswa_db,Nama mahasiswa L aktif dari prodi Desain Komunikasi Visual?,SELECT Nama FROM mahasiswa WHERE JK = 'L' AND Status = 'AKTIF' AND Prodi = 'Desain Komunikasi Visual',"Tabel mahasiswa menyimpan data mahasiswa. Nama menyimpan nama mahasiswa, JK menyimpan jenis kelamin mahasiswa, Status menyimpan kondisi mahasiswa, Prodi menyimpan program studi mahasiswa",moderate
+IDN_0134,mahasiswa_db,Nama mahasiswa NIM 2460100001?,SELECT Nama FROM mahasiswa WHERE NIM = 2460100001,"Tabel mahasiswa menyimpan data mahasiswa. Nama menyimpan nama mahasiswa, NIM menyimpan nomor induk mahasiswa",simple
+IDN_0135,mahasiswa_db,NIM milik BINCAR HALOMOAN SIREGAR?,SELECT NIM FROM mahasiswa WHERE Nama = 'BINCAR HALOMOAN SIREGAR',"Tabel mahasiswa menyimpan data mahasiswa. NIM menyimpan nomor induk mahasiswa, Nama menyimpan nama mahasiswa",simple
+IDN_0136,mahasiswa_db,Data lengkap ANWAR HABIBI SIREGAR?,SELECT * FROM mahasiswa WHERE Nama = 'ANWAR HABIBI SIREGAR',"Tabel mahasiswa menyimpan data mahasiswa. Semua atribut diseleksi, Nama digunakan untuk filter mahasiswa tertentu",simple
+IDN_0137,mahasiswa_db,Status mahasiswa NIM 2460100004?,SELECT Status FROM mahasiswa WHERE NIM = 2460100004,,simple
+IDN_0138,mahasiswa_db,Prodi mahasiswa NURHOTIA HARAHAP?,SELECT Prodi FROM mahasiswa WHERE Nama = 'NURHOTIA HARAHAP',,simple
+IDN_0139,mahasiswa_db,Total mahasiswa prodi Studi Islam?,SELECT COUNT(*) FROM mahasiswa WHERE Prodi = 'Studi Islam',,simple
+IDN_0140,mahasiswa_db,Total mahasiswa prodi Pendidikan Bahasa Arab?,SELECT COUNT(*) FROM mahasiswa WHERE Prodi = 'Pendidikan Bahasa Arab',,simple
+IDN_0141,mahasiswa_db,Total mahasiswa prodi Desain Komunikasi Visual?,SELECT COUNT(*) FROM mahasiswa WHERE Prodi = 'Desain Komunikasi Visual',,simple
+IDN_0142,mahasiswa_db,Total mahasiswa jenjang S3?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S3',,simple
+IDN_0143,mahasiswa_db,Total mahasiswa jenjang S1?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S1',,simple
+IDN_0144,mahasiswa_db,Total mahasiswa jenis kelamin L?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'L',,simple
+IDN_0145,mahasiswa_db,Total mahasiswa jenis kelamin P?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'P',,simple
+IDN_0146,mahasiswa_db,Total mahasiswa agama ISLAM?,SELECT COUNT(*) FROM mahasiswa WHERE AGAMA = 'ISLAM',,simple
+IDN_0147,mahasiswa_db,Total mahasiswa status AKTIF?,SELECT COUNT(*) FROM mahasiswa WHERE Status = 'AKTIF',Tabel mahasiswa menyimpan data mahasiswa. Status menyimpan kondisi mahasiswa (AKTIF/Nonaktif),simple
+IDN_0148,mahasiswa_db,Daftar nama mahasiswa prodi Studi Islam?,SELECT Nama FROM mahasiswa WHERE Prodi = 'Studi Islam',"Tabel mahasiswa menyimpan data mahasiswa. Nama menyimpan nama mahasiswa, Prodi menyimpan program studi mahasiswa",simple
+IDN_0149,mahasiswa_db,Daftar NIM mahasiswa prodi Pendidikan Bahasa Arab?,SELECT NIM FROM mahasiswa WHERE Prodi = 'Pendidikan Bahasa Arab',"Tabel mahasiswa menyimpan data mahasiswa. NIM menyimpan nomor induk mahasiswa, Prodi menyimpan program studi mahasiswa",simple
+IDN_0150,mahasiswa_db,Daftar nama mahasiswa prodi Desain Komunikasi Visual?,SELECT Nama FROM mahasiswa WHERE Prodi = 'Desain Komunikasi Visual',"Tabel mahasiswa menyimpan data mahasiswa. Nama menyimpan nama mahasiswa, Prodi menyimpan program studi mahasiswa",simple
+IDN_0151,mahasiswa_db,Daftar nama mahasiswa jenis kelamin L?,SELECT Nama FROM mahasiswa WHERE JK = 'L',Mahasiswa yang ditampilkan adalah mahasiswa berjenis kelamin laki-laki.,simple
+IDN_0152,mahasiswa_db,Daftar nama mahasiswa jenis kelamin P?,SELECT Nama FROM mahasiswa WHERE JK = 'P',Mahasiswa yang ditampilkan adalah mahasiswa berjenis kelamin perempuan.,simple
+IDN_0153,mahasiswa_db,Daftar nama mahasiswa agama ISLAM?,SELECT Nama FROM mahasiswa WHERE AGAMA = 'ISLAM',Mahasiswa yang ditampilkan adalah mahasiswa yang beragaam ISLAM,simple
+IDN_0154,mahasiswa_db,Total mahasiswa L di prodi Studi Islam?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'L' AND Prodi = 'Studi Islam',Mahasiswa yang dihitung adalah mahasiswa laki-laki pada program studi Studi Islam.,moderate
+IDN_0155,mahasiswa_db,Total mahasiswa P di prodi Pendidikan Bahasa Arab?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'P' AND Prodi = 'Pendidikan Bahasa Arab',Mahasiswa yang dihitung adalah mahasiswa perempuan pada program studi Pendidikan Bahasa Arab.,moderate
+IDN_0156,mahasiswa_db,Total mahasiswa L di prodi Desain Komunikasi Visual?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'L' AND Prodi = 'Desain Komunikasi Visual',Mahasiswa yang dihitung adalah mahasiswa laki-laki pada program studi Desain Komunikasi Visual.,moderate
+IDN_0157,mahasiswa_db,Total mahasiswa S3 di prodi Studi Islam?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S3' AND Prodi = 'Studi Islam',Mahasiswa yang dihitung adalah mahasiswa jenjang S3 pada program studi Studi Islam.,moderate
+IDN_0158,mahasiswa_db,Total mahasiswa S1 di prodi Pendidikan Bahasa Arab?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S1' AND Prodi = 'Pendidikan Bahasa Arab',Mahasiswa yang dihitung adalah mahasiswa pada program studi Pendidikan Bahasa Arab.,moderate
+IDN_0159,mahasiswa_db,Total mahasiswa S1 di prodi Desain Komunikasi Visual?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S1' AND Prodi = 'Desain Komunikasi Visual',Mahasiswa yang dihitung adalah mahasiswa pada program studi  Desain Komunikasi Visual?,moderate
+IDN_0160,mahasiswa_db,Daftar nama mahasiswa L dari prodi Studi Islam?,SELECT Nama FROM mahasiswa WHERE JK = 'L' AND Prodi = 'Studi Islam',Menampilkan mahasiswa laki-laki dari prodi Studi Islam.,moderate
+IDN_0161,mahasiswa_db,Daftar nama mahasiswa P dari prodi Pendidikan Bahasa Arab?,SELECT Nama FROM mahasiswa WHERE JK = 'P' AND Prodi = 'Pendidikan Bahasa Arab',Menampilkan mahasiswa perempuan dari prodi Pendidikan Bahasa Arab,moderate
+IDN_0162,mahasiswa_db,Daftar nama mahasiswa L dari prodi Desain Komunikasi Visual?,SELECT Nama FROM mahasiswa WHERE JK = 'L' AND Prodi = 'Desain Komunikasi Visual',Menampilkan mahasiswa laki-laki dari prodi  Desain Komunikasi Visual,moderate
+IDN_0163,mahasiswa_db,Daftar NIM mahasiswa S3 dari prodi Studi Islam?,SELECT NIM FROM mahasiswa WHERE Jenjang = 'S3' AND Prodi = 'Studi Islam',,moderate
+IDN_0164,mahasiswa_db,Daftar nama mahasiswa S1 jenis kelamin P?,SELECT Nama FROM mahasiswa WHERE Jenjang = 'S1' AND JK = 'P',,moderate
+IDN_0165,mahasiswa_db,Total mahasiswa S3 status AKTIF?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S3' AND Status = 'AKTIF',Menghitung jumlah mahasiswa S3 yang berstatus aktif.,moderate
+IDN_0166,mahasiswa_db,Total mahasiswa S1 agama ISLAM?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S1' AND AGAMA = 'ISLAM',Menghitung jumlah mahasiswa S1 yang beragama Islam.,moderate
+IDN_0167,mahasiswa_db,Daftar nama mahasiswa S3 jenis kelamin L?,SELECT Nama FROM mahasiswa WHERE Jenjang = 'S3' AND JK = 'L',,moderate
+IDN_0168,mahasiswa_db,Daftar prodi mahasiswa S1 jenis kelamin P?,SELECT DISTINCT Prodi FROM mahasiswa WHERE Jenjang = 'S1' AND JK = 'P',,moderate
+IDN_0169,mahasiswa_db,Total mahasiswa aktif prodi Studi Islam?,SELECT COUNT(*) FROM mahasiswa WHERE Status = 'AKTIF' AND Prodi = 'Studi Islam',Menghitung jumlah mahasiswa aktif pada prodi Studi Islam.,moderate
+IDN_0170,mahasiswa_db,Total mahasiswa aktif prodi Pendidikan Bahasa Arab?,SELECT COUNT(*) FROM mahasiswa WHERE Status = 'AKTIF' AND Prodi = 'Pendidikan Bahasa Arab',Menghitung jumlah mahasiswa aktif pada prodi Pendidikan Bahasa Arab.,moderate
+IDN_0171,mahasiswa_db,Total mahasiswa aktif prodi Desain Komunikasi Visual?,SELECT COUNT(*) FROM mahasiswa WHERE Status = 'AKTIF' AND Prodi = 'Desain Komunikasi Visual',Menghitung jumlah mahasiswa aktif pada prodi Desain Komunikasi Visual.,moderate
+IDN_0172,mahasiswa_db,Daftar nama mahasiswa aktif prodi Studi Islam?,SELECT Nama FROM mahasiswa WHERE Status = 'AKTIF' AND Prodi = 'Studi Islam',Menghitung jumlah mahasiswa aktif pada prodi Desain Komunikasi Visual,moderate
+IDN_0173,mahasiswa_db,Daftar NIM mahasiswa aktif prodi Pendidikan Bahasa Arab?,SELECT NIM FROM mahasiswa WHERE Status = 'AKTIF' AND Prodi = 'Pendidikan Bahasa Arab',Menyajikan nama mahasiswa aktif dari prodi Desain Komunikasi Visual.,moderate
+IDN_0174,mahasiswa_db,Daftar nama mahasiswa aktif prodi Desain Komunikasi Visual?,SELECT Nama FROM mahasiswa WHERE Status = 'AKTIF' AND Prodi = 'Desain Komunikasi Visual',Menyajikan nama mahasiswa aktif dari prodi Desain Komunikasi Visual.,moderate
+IDN_0175,mahasiswa_db,Total mahasiswa L aktif di prodi Studi Islam?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'L' AND Status = 'AKTIF' AND Prodi = 'Studi Islam',Menghitung jumlah mahasiswa laki-laki yang aktif di prodi Studi Islam.,moderate
+IDN_0176,mahasiswa_db,Total mahasiswa P aktif di prodi Pendidikan Bahasa Arab?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'P' AND Status = 'AKTIF' AND Prodi = 'Pendidikan Bahasa Arab',Menampilkan jumlah mahasiswa perempuan yang aktif di prodi Pendidikan Bahasa Arab.,moderate
+IDN_0177,mahasiswa_db,Daftar nama mahasiswa L aktif dari prodi Desain Komunikasi Visual?,SELECT Nama FROM mahasiswa WHERE JK = 'L' AND Status = 'AKTIF' AND Prodi = 'Desain Komunikasi Visual',Menampilkan nama mahasiswa laki-laki yang aktif di prodi Desain Komunikasi Visual.,moderate
+IDN_0178,mahasiswa_db,Cari mahasiswa dengan NIM 2460100001?,SELECT Nama FROM mahasiswa WHERE NIM = 2460100001,Menampilkan mahasiswa berdasarkan NIM 2460100001.,simple
+IDN_0179,mahasiswa_db,Cari NIM dari BINCAR HALOMOAN SIREGAR?,SELECT NIM FROM mahasiswa WHERE Nama = 'BINCAR HALOMOAN SIREGAR',Menampilkan NIM mahasiswa bernama BINCAR HALOMOAN SIREGAR.,simple
+IDN_0180,mahasiswa_db,Cari data ANWAR HABIBI SIREGAR?,SELECT * FROM mahasiswa WHERE Nama = 'ANWAR HABIBI SIREGAR',,simple
+IDN_0181,mahasiswa_db,Cek status dari NIM 2460100004?,SELECT Status FROM mahasiswa WHERE NIM = 2460100004,,simple
+IDN_0182,mahasiswa_db,Cek prodi dari NURHOTIA HARAHAP?,SELECT Prodi FROM mahasiswa WHERE Nama = 'NURHOTIA HARAHAP',Menampilkan program studi dari mahasiswa bernama NURHOTIA HARAHAP.,simple
+IDN_0183,mahasiswa_db,Berapa jumlah mahasiswa S3 beragama ISLAM?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S3' AND AGAMA = 'ISLAM',Menghitung jumlah mahasiswa jenjang S3 yang beragama Islam.,moderate
+IDN_0184,mahasiswa_db,Hitung mahasiswa S1 berjenis kelamin L.,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S1' AND JK = 'L',Menghitung jumlah mahasiswa S1 berjenis kelamin laki-laki.,moderate
+IDN_0185,mahasiswa_db,Ada berapa mahasiswi S1 beragama ISLAM?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S1' AND JK = 'P' AND AGAMA = 'ISLAM',Menghitung jumlah mahasiswi S1 yang beragama Islam.,moderate
+IDN_0186,mahasiswa_db,Daftar mahasiswa S1 prodi Desain Komunikasi Visual yang aktif.,SELECT Nama FROM mahasiswa WHERE Jenjang = 'S1' AND Prodi = 'Desain Komunikasi Visual' AND Status = 'AKTIF',Menampilkan nama mahasiswa S1 prodi Desain Komunikasi Visual yang aktif.,moderate
+IDN_0187,mahasiswa_db,Berapa jumlah mahasiswa aktif berjenis kelamin L di jenjang S3?,SELECT COUNT(*) FROM mahasiswa WHERE Status = 'AKTIF' AND JK = 'L' AND Jenjang = 'S3',Menghitung jumlah mahasiswa aktif laki-laki di jenjang S3.,moderate
+IDN_0188,mahasiswa_db,Hitung mahasiswi aktif jenjang S1 dari prodi Pendidikan Bahasa Arab.,SELECT COUNT(*) FROM mahasiswa WHERE Status = 'AKTIF' AND JK = 'P' AND Jenjang = 'S1' AND Prodi = 'Pendidikan Bahasa Arab',Menghitung jumlah mahasiswi aktif S1 dari prodi Pendidikan Bahasa Arab.,challenging
+IDN_0189,mahasiswa_db,Sebutkan semua mahasiswa dari prodi Studi Islam yang merupakan laki-laki dan aktif.,SELECT Nama FROM mahasiswa WHERE Prodi = 'Studi Islam' AND JK = 'L' AND Status = 'AKTIF',Menampilkan nama mahasiswa aktif laki-laki dari prodi Studi Islam.,moderate
+IDN_0190,mahasiswa_db,Daftar NIM mahasiswi S1 prodi Pendidikan Bahasa Arab yang aktif.,SELECT NIM FROM mahasiswa WHERE Jenjang = 'S1' AND JK = 'P' AND Prodi = 'Pendidikan Bahasa Arab' AND Status = 'AKTIF',,challenging
+IDN_0191,mahasiswa_db,Berapa mahasiswa S1 beragama ISLAM dari prodi Desain Komunikasi Visual?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S1' AND AGAMA = 'ISLAM' AND Prodi = 'Desain Komunikasi Visual',Menghitung jumlah mahasiswa S1 beragama Islam di prodi Desain Komunikasi Visual.,moderate
+IDN_0192,mahasiswa_db,Hitung jumlah mahasiswa aktif jenjang S3 prodi Studi Islam.,SELECT COUNT(*) FROM mahasiswa WHERE Status = 'AKTIF' AND Jenjang = 'S3' AND Prodi = 'Studi Islam',Menghitung jumlah mahasiswa aktif jenjang S3 dari prodi Studi Islam.,moderate
+IDN_0193,mahasiswa_db,Daftar mahasiswa laki-laki S1 prodi Desain Komunikasi Visual yang aktif.,SELECT Nama FROM mahasiswa WHERE JK = 'L' AND Jenjang = 'S1' AND Prodi = 'Desain Komunikasi Visual' AND Status = 'AKTIF',Menampilkan nama mahasiswa laki-laki S1 prodi Desain Komunikasi Visual yang aktif.,challenging
+IDN_0194,mahasiswa_db,Berapa mahasiswa S3 laki-laki yang aktif dan beragama ISLAM?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S3' AND JK = 'L' AND Status = 'AKTIF' AND AGAMA = 'ISLAM',Menghitung jumlah mahasiswa S3 laki-laki yang aktif dan beragama Islam.,challenging
+IDN_0195,mahasiswa_db,Hitung mahasiswa perempuan dari prodi Studi Islam jenjang S3.,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'P' AND Prodi = 'Studi Islam' AND Jenjang = 'S3',Mahasiswa perempuan yang berada di jenjang S3 dari prodi Studi Islam.,moderate
+IDN_0196,mahasiswa_db,Sebutkan nama mahasiswa aktif beragama ISLAM dari prodi Pendidikan Bahasa Arab.,SELECT Nama FROM mahasiswa WHERE Status = 'AKTIF' AND AGAMA = 'ISLAM' AND Prodi = 'Pendidikan Bahasa Arab',Nama mahasiswa yang aktif dan beragama Islam dari prodi Pendidikan Bahasa Arab.,moderate
+IDN_0197,mahasiswa_db,Daftar NIM mahasiswa laki-laki S1 yang aktif dari prodi Desain Komunikasi Visual.,SELECT NIM FROM mahasiswa WHERE JK = 'L' AND Jenjang = 'S1' AND Status = 'AKTIF' AND Prodi = 'Desain Komunikasi Visual',NIM mahasiswa laki-laki jenjang S1 yang berstatus aktif dari prodi Desain Komunikasi Visual.,challenging
+IDN_0198,mahasiswa_db,Berapa jumlah mahasiswa S1 dari prodi Studi Islam?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S1' AND Prodi = 'Studi Islam',Jumlah seluruh mahasiswa jenjang S1 dari prodi Studi Islam.,moderate
+IDN_0199,mahasiswa_db,Hitung mahasiswa S3 dari prodi Pendidikan Bahasa Arab.,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S3' AND Prodi = 'Pendidikan Bahasa Arab',Total mahasiswa yang berada di jenjang S3 dari prodi Pendidikan Bahasa Arab.,moderate
+IDN_0200,mahasiswa_db,Ada berapa mahasiswa S3 dari prodi Desain Komunikasi Visual?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S3' AND Prodi = 'Desain Komunikasi Visual',Jumlah mahasiswa jenjang S3 yang berasal dari prodi Desain Komunikasi Visual.,moderate
+IDN_0201,mahasiswa_db,Tampilkan nama mahasiswa S1 dari prodi Studi Islam.,SELECT Nama FROM mahasiswa WHERE Jenjang = 'S1' AND Prodi = 'Studi Islam',Nama mahasiswa jenjang S1 yang berasal dari prodi Studi Islam.,moderate
+IDN_0202,mahasiswa_db,Sebutkan NIM mahasiswa S3 di prodi Pendidikan Bahasa Arab.,SELECT NIM FROM mahasiswa WHERE Jenjang = 'S3' AND Prodi = 'Pendidikan Bahasa Arab',NIM mahasiswa jenjang S3 dari prodi Pendidikan Bahasa Arab.,moderate
+IDN_0203,mahasiswa_db,Daftar nama mahasiswa S3 dari prodi Desain Komunikasi Visual.,SELECT Nama FROM mahasiswa WHERE Jenjang = 'S3' AND Prodi = 'Desain Komunikasi Visual',Nama mahasiswa jenjang S3 dari prodi Desain Komunikasi Visual.,moderate
+IDN_0204,mahasiswa_db,Berapa jumlah mahasiswa perempuan di jenjang S3?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'P' AND Jenjang = 'S3',Jumlah mahasiswa perempuan yang berada di jenjang S3.,moderate
+IDN_0205,mahasiswa_db,Hitung mahasiswa laki-laki di jenjang S1.,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'L' AND Jenjang = 'S1',Total mahasiswa laki-laki pada jenjang pendidikan S1.,moderate
+IDN_0206,mahasiswa_db,Tampilkan nama mahasiswi S3.,SELECT Nama FROM mahasiswa WHERE JK = 'P' AND Jenjang = 'S3',Nama mahasiswa perempuan (mahasiswi) yang berada di jenjang S3,moderate
+IDN_0207,mahasiswa_db,Sebutkan nama mahasiswa laki-laki S1.,SELECT Nama FROM mahasiswa WHERE JK = 'L' AND Jenjang = 'S1',Nama mahasiswa laki-laki yang berada di jenjang S1,moderate
+IDN_0208,mahasiswa_db,Berapa mahasiswa beragama ISLAM di jenjang S3?,SELECT COUNT(*) FROM mahasiswa WHERE AGAMA = 'ISLAM' AND Jenjang = 'S3',Jumlah mahasiswa jenjang S3 yang beragama Islam,moderate
+IDN_0209,mahasiswa_db,Hitung mahasiswa beragama ISLAM di jenjang S1.,SELECT COUNT(*) FROM mahasiswa WHERE AGAMA = 'ISLAM' AND Jenjang = 'S1',Total mahasiswa jenjang S1 yang beragama Islam,moderate
+IDN_0210,mahasiswa_db,Tampilkan nama mahasiswa S3 yang beragama ISLAM.,SELECT Nama FROM mahasiswa WHERE AGAMA = 'ISLAM' AND Jenjang = 'S3',Nama mahasiswa jenjang S3 yang memiliki agama Islam,moderate
+IDN_0211,mahasiswa_db,Sebutkan NIM mahasiswa S1 yang beragama ISLAM.,SELECT NIM FROM mahasiswa WHERE AGAMA = 'ISLAM' AND Jenjang = 'S1',,moderate
+IDN_0212,mahasiswa_db,Berapa mahasiswa aktif di jenjang S3?,SELECT COUNT(*) FROM mahasiswa WHERE Status = 'AKTIF' AND Jenjang = 'S3',,moderate
+IDN_0213,mahasiswa_db,Hitung mahasiswa aktif di jenjang S1.,SELECT COUNT(*) FROM mahasiswa WHERE Status = 'AKTIF' AND Jenjang = 'S1',,moderate
+IDN_0214,mahasiswa_db,Tampilkan nama mahasiswa S3 yang aktif.,SELECT Nama FROM mahasiswa WHERE Status = 'AKTIF' AND Jenjang = 'S3',,moderate
+IDN_0215,mahasiswa_db,Sebutkan NIM mahasiswa S1 yang aktif.,SELECT NIM FROM mahasiswa WHERE Status = 'AKTIF' AND Jenjang = 'S1',NIM mahasiswa jenjang S1 yang berstatus aktif.,moderate
+IDN_0216,mahasiswa_db,Berapa mahasiswa perempuan di prodi Studi Islam?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'P' AND Prodi = 'Studi Islam',Jumlah mahasiswa perempuan yang berasal dari prodi Studi Islam.,moderate
+IDN_0217,mahasiswa_db,Hitung mahasiswa laki-laki di prodi Pendidikan Bahasa Arab.,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'L' AND Prodi = 'Pendidikan Bahasa Arab',Total mahasiswa laki-laki dari prodi Pendidikan Bahasa Arab.,moderate
+IDN_0218,mahasiswa_db,Ada berapa mahasiswi di prodi Desain Komunikasi Visual?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'P' AND Prodi = 'Desain Komunikasi Visual',Jumlah mahasiswi yang berasal dari prodi Desain Komunikasi Visual.,moderate
+IDN_0219,mahasiswa_db,Tampilkan nama mahasiswi dari prodi Studi Islam.,SELECT Nama FROM mahasiswa WHERE JK = 'P' AND Prodi = 'Studi Islam',Nama mahasiswi yang berasal dari prodi Studi Islam.,moderate
+IDN_0220,mahasiswa_db,Sebutkan NIM mahasiswa laki-laki di prodi Pendidikan Bahasa Arab.,SELECT NIM FROM mahasiswa WHERE JK = 'L' AND Prodi = 'Pendidikan Bahasa Arab',NIM mahasiswa laki-laki dari prodi Pendidikan Bahasa Arab.,moderate
+IDN_0221,mahasiswa_db,Daftar nama mahasiswi dari prodi Desain Komunikasi Visual.,SELECT Nama FROM mahasiswa WHERE JK = 'P' AND Prodi = 'Desain Komunikasi Visual',Daftar nama mahasiswi yang berasal dari prodi Desain Komunikasi Visual.,moderate
+IDN_0222,mahasiswa_db,Berapa mahasiswa beragama ISLAM di prodi Studi Islam?,SELECT COUNT(*) FROM mahasiswa WHERE AGAMA = 'ISLAM' AND Prodi = 'Studi Islam',Jumlah mahasiswa beragama Islam dari prodi Studi Islam.,moderate
+IDN_0223,mahasiswa_db,Hitung mahasiswa beragama ISLAM di prodi Pendidikan Bahasa Arab.,SELECT COUNT(*) FROM mahasiswa WHERE AGAMA = 'ISLAM' AND Prodi = 'Pendidikan Bahasa Arab',Total mahasiswa beragama Islam dari prodi Pendidikan Bahasa Arab.,moderate
+IDN_0224,mahasiswa_db,Ada berapa mahasiswa beragama ISLAM di prodi Desain Komunikasi Visual?,SELECT COUNT(*) FROM mahasiswa WHERE AGAMA = 'ISLAM' AND Prodi = 'Desain Komunikasi Visual',Jumlah mahasiswa beragama Islam yang berasal dari prodi Desain Komunikasi Visual.,moderate
+IDN_0225,mahasiswa_db,Tampilkan nama mahasiswa beragama ISLAM dari prodi Studi Islam.,SELECT Nama FROM mahasiswa WHERE AGAMA = 'ISLAM' AND Prodi = 'Studi Islam',Nama mahasiswa beragama Islam dari prodi Studi Islam.,moderate
+IDN_0226,mahasiswa_db,Sebutkan NIM mahasiswa beragama ISLAM di prodi Pendidikan Bahasa Arab.,SELECT NIM FROM mahasiswa WHERE AGAMA = 'ISLAM' AND Prodi = 'Pendidikan Bahasa Arab',NIM mahasiswa beragama Islam dari prodi Pendidikan Bahasa Arab.,moderate
+IDN_0227,mahasiswa_db,Daftar nama mahasiswa beragama ISLAM dari prodi Desain Komunikasi Visual.,SELECT Nama FROM mahasiswa WHERE AGAMA = 'ISLAM' AND Prodi = 'Desain Komunikasi Visual',Daftar nama mahasiswa beragama Islam dari prodi Desain Komunikasi Visual.,moderate
+IDN_0228,mahasiswa_db,Berapa mahasiswa laki-laki beragama ISLAM?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'L' AND AGAMA = 'ISLAM',Jumlah mahasiswa laki-laki yang beragama Islam.,moderate
+IDN_0229,mahasiswa_db,Hitung mahasiswi beragama ISLAM.,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'P' AND AGAMA = 'ISLAM',Total mahasiswi yang beragama Islam.,moderate
+IDN_0230,mahasiswa_db,Tampilkan nama mahasiswa laki-laki beragama ISLAM.,SELECT Nama FROM mahasiswa WHERE JK = 'L' AND AGAMA = 'ISLAM',Nama mahasiswa laki-laki yang beragama Islam.,moderate
+IDN_0231,mahasiswa_db,Sebutkan nama mahasiswi beragama ISLAM.,SELECT Nama FROM mahasiswa WHERE JK = 'P' AND AGAMA = 'ISLAM',Nama mahasiswi yang beragama Islam.,moderate
+IDN_0232,mahasiswa_db,Berapa mahasiswa laki-laki yang aktif?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'L' AND Status = 'AKTIF',Jumlah mahasiswa laki-laki yang berstatus aktif.,moderate
+IDN_0233,mahasiswa_db,Hitung mahasiswi yang aktif.,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'P' AND Status = 'AKTIF',Menghitung jumlah mahasiswi yang berstatus aktif,moderate
+IDN_0234,mahasiswa_db,Tampilkan nama mahasiswa laki-laki yang aktif.,SELECT Nama FROM mahasiswa WHERE JK = 'L' AND Status = 'AKTIF',,moderate
+IDN_0235,mahasiswa_db,Sebutkan nama mahasiswi yang aktif.,SELECT Nama FROM mahasiswa WHERE JK = 'P' AND Status = 'AKTIF',Data mahasiswi dipilih berdasarkan jenis kelamin perempuan,moderate
+IDN_0236,mahasiswa_db,Berapa mahasiswa aktif yang beragama ISLAM?,SELECT COUNT(*) FROM mahasiswa WHERE Status = 'AKTIF' AND AGAMA = 'ISLAM',,moderate
+IDN_0237,mahasiswa_db,Hitung mahasiswa aktif beragama ISLAM.,SELECT COUNT(*) FROM mahasiswa WHERE Status = 'AKTIF' AND AGAMA = 'ISLAM',,moderate
+IDN_0238,mahasiswa_db,Tampilkan nama mahasiswa aktif yang beragama ISLAM.,SELECT Nama FROM mahasiswa WHERE Status = 'AKTIF' AND AGAMA = 'ISLAM',,moderate
+IDN_0239,mahasiswa_db,Sebutkan NIM mahasiswa aktif yang beragama ISLAM.,SELECT NIM FROM mahasiswa WHERE Status = 'AKTIF' AND AGAMA = 'ISLAM',,moderate
+IDN_0240,mahasiswa_db,Tampilkan semua kolom untuk mahasiswa jenjang S3.,SELECT * FROM mahasiswa WHERE Jenjang = 'S3',,simple
+IDN_0241,mahasiswa_db,Lihat semua informasi mahasiswa S1.,SELECT * FROM mahasiswa WHERE Jenjang = 'S1',,simple
+IDN_0242,mahasiswa_db,Berikan semua data mahasiswa laki-laki.,SELECT * FROM mahasiswa WHERE JK = 'L',,simple
+IDN_0243,mahasiswa_db,Tunjukkan seluruh data mahasiswi perempuan.,SELECT * FROM mahasiswa WHERE JK = 'P',,simple
+IDN_0244,mahasiswa_db,Tampilkan semua data mahasiswa beragama ISLAM.,SELECT * FROM mahasiswa WHERE AGAMA = 'ISLAM',,simple
+IDN_0245,mahasiswa_db,Lihat semua informasi mahasiswa yang aktif.,SELECT * FROM mahasiswa WHERE Status = 'AKTIF',,simple
+IDN_0246,mahasiswa_db,Berikan semua data mahasiswa S3 dari prodi Studi Islam.,SELECT * FROM mahasiswa WHERE Jenjang = 'S3' AND Prodi = 'Studi Islam',,moderate
+IDN_0247,mahasiswa_db,Tunjukkan seluruh data mahasiswa S1 dari prodi Pendidikan Bahasa Arab.,SELECT * FROM mahasiswa WHERE Jenjang = 'S1' AND Prodi = 'Pendidikan Bahasa Arab',,moderate
+IDN_0248,mahasiswa_db,Tampilkan semua data mahasiswa S1 dari prodi Desain Komunikasi Visual.,SELECT * FROM mahasiswa WHERE Jenjang = 'S1' AND Prodi = 'Desain Komunikasi Visual',,moderate
+IDN_0249,mahasiswa_db,Lihat semua informasi mahasiswa laki-laki jenjang S1.,SELECT * FROM mahasiswa WHERE JK = 'L' AND Jenjang = 'S1',,moderate
+IDN_0250,mahasiswa_db,Berikan semua data mahasiswi S1 yang aktif.,SELECT * FROM mahasiswa WHERE JK = 'P' AND Jenjang = 'S1' AND Status = 'AKTIF',,moderate
+IDN_0251,mahasiswa_db,Tunjukkan seluruh data mahasiswa aktif beragama ISLAM dari prodi Studi Islam.,SELECT * FROM mahasiswa WHERE Status = 'AKTIF' AND AGAMA = 'ISLAM' AND Prodi = 'Studi Islam',,moderate
+IDN_0252,mahasiswa_db,Lihat Jenjang dan Status untuk semua mahasiswa.,SELECT Jenjang from mahasiswa,,simple
+IDN_0253,mahasiswa_db,Tunjukkan Nama dan Tahun Masuk mahasiswa.,SELECT Nama from mahasiswa,,simple
+IDN_0254,mahasiswa_db,Berikan daftar Prodi dan Jenjang mahasiswi perempuan.,SELECT Prodi from mahasiswa,,simple
+IDN_0255,mahasiswa_db,Hitung mahasiswa. Berapa totalnya?,SELECT COUNT(*) FROM mahasiswa,,simple
+IDN_0256,mahasiswa_db,Berapa total mahasiswa di database?,SELECT COUNT(*) FROM mahasiswa,,simple
+IDN_0257,mahasiswa_db,Berapa jumlah mahasiswa prodi Studi Islam?,SELECT COUNT(*) FROM mahasiswa,,simple
+IDN_0258,mahasiswa_db,Berapa jumlah mahasiswa prodi Pendidikan Bahasa Arab?,SELECT COUNT(*) FROM mahasiswa WHERE Prodi = 'Pendidikan Bahasa Arab',,simple
+IDN_0259,mahasiswa_db,Berapa jumlah mahasiswa prodi Desain Komunikasi Visual?,SELECT COUNT(*) FROM mahasiswa WHERE Prodi = 'Desain Komunikasi Visual',,simple
+IDN_0260,mahasiswa_db,Berapa jumlah mahasiswa jenjang S3?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S3',,simple
+IDN_0261,mahasiswa_db,Berapa jumlah mahasiswa jenjang S1?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S1',,simple
+IDN_0262,mahasiswa_db,Berapa jumlah mahasiswa berkelamin L?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'L',,simple
+IDN_0263,mahasiswa_db,Berapa jumlah mahasiswa berkelamin P?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'P',,simple
+IDN_0264,mahasiswa_db,Berapa jumlah mahasiswa agama ISLAM?,SELECT COUNT(*) FROM mahasiswa WHERE AGAMA = 'ISLAM',,simple
+IDN_0265,mahasiswa_db,Berapa jumlah mahasiswa status AKTIF?,SELECT COUNT(*) FROM mahasiswa WHERE Status = 'AKTIF',,simple
+IDN_0266,mahasiswa_db,Tampilkan nama-nama mahasiswa prodi Studi Islam.,SELECT Nama FROM mahasiswa WHERE Prodi = 'Studi Islam',,simple
+IDN_0267,mahasiswa_db,Tampilkan NIM-NIM mahasiswa prodi Pendidikan Bahasa Arab.,SELECT NIM FROM mahasiswa WHERE Prodi = 'Pendidikan Bahasa Arab',,simple
+IDN_0268,mahasiswa_db,Tampilkan nama-nama mahasiswa prodi Desain Komunikasi Visual.,SELECT Nama FROM mahasiswa WHERE Prodi = 'Desain Komunikasi Visual',,simple
+IDN_0269,mahasiswa_db,Tampilkan nama-nama mahasiswa berkelamin L.,SELECT Nama FROM mahasiswa WHERE JK = 'L',,simple
+IDN_0270,mahasiswa_db,Tampilkan nama-nama mahasiswa berkelamin P.,SELECT Nama FROM mahasiswa WHERE JK = 'P',,simple
+IDN_0271,mahasiswa_db,Tampilkan nama-nama mahasiswa agama ISLAM.,SELECT Nama FROM mahasiswa WHERE AGAMA = 'ISLAM',,simple
+IDN_0272,mahasiswa_db,Berapa jumlah mahasiswa L di prodi Studi Islam?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'L' AND Prodi = 'Studi Islam',,moderate
+IDN_0273,mahasiswa_db,Berapa jumlah mahasiswa P di prodi Pendidikan Bahasa Arab?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'P' AND Prodi = 'Pendidikan Bahasa Arab',,moderate
+IDN_0274,mahasiswa_db,Berapa jumlah mahasiswa L di prodi Desain Komunikasi Visual?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'L' AND Prodi = 'Desain Komunikasi Visual',,moderate
+IDN_0275,mahasiswa_db,Berapa jumlah mahasiswa S3 di prodi Studi Islam?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S3' AND Prodi = 'Studi Islam',,moderate
+IDN_0276,mahasiswa_db,Berapa jumlah mahasiswa S1 di prodi Pendidikan Bahasa Arab?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S1' AND Prodi = 'Pendidikan Bahasa Arab',,moderate
+IDN_0277,mahasiswa_db,Berapa jumlah mahasiswa S1 di prodi Desain Komunikasi Visual?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S1' AND Prodi = 'Desain Komunikasi Visual',,moderate
+IDN_0278,mahasiswa_db,Tampilkan nama-nama mahasiswa L dari prodi Studi Islam.,SELECT Nama FROM mahasiswa WHERE JK = 'L' AND Prodi = 'Studi Islam',,moderate
+IDN_0279,mahasiswa_db,Tampilkan nama-nama mahasiswa P dari prodi Pendidikan Bahasa Arab.,SELECT Nama FROM mahasiswa WHERE JK = 'P' AND Prodi = 'Pendidikan Bahasa Arab',,moderate
+IDN_0280,mahasiswa_db,Tampilkan nama-nama mahasiswa L dari prodi Desain Komunikasi Visual.,SELECT Nama FROM mahasiswa WHERE JK = 'L' AND Prodi = 'Desain Komunikasi Visual',,moderate
+IDN_0281,mahasiswa_db,Tampilkan NIM-NIM mahasiswa S3 dari prodi Studi Islam.,SELECT NIM FROM mahasiswa WHERE Jenjang = 'S3' AND Prodi = 'Studi Islam',,moderate
+IDN_0282,mahasiswa_db,Tampilkan nama-nama mahasiswa S1 berkelamin P.,SELECT Nama FROM mahasiswa WHERE Jenjang = 'S1' AND JK = 'P',,moderate
+IDN_0283,mahasiswa_db,Berapa jumlah mahasiswa S3 status AKTIF?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S3' AND Status = 'AKTIF',,moderate
+IDN_0284,mahasiswa_db,Berapa jumlah mahasiswa S1 agama ISLAM?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S1' AND AGAMA = 'ISLAM',,moderate
+IDN_0285,mahasiswa_db,Tampilkan nama-nama mahasiswa S3 berkelamin L.,SELECT Nama FROM mahasiswa WHERE Jenjang = 'S3' AND JK = 'L',Mahasiswa yang jenjang S3 berjenis kelamin laki-laki,moderate
+IDN_0286,mahasiswa_db,Tampilkan prodi-prodi mahasiswa S1 berkelamin P.,SELECT DISTINCT Prodi FROM mahasiswa WHERE Jenjang = 'S1' AND JK = 'P',Menampilkan program studi mahasiswa jenjang S3 berjenis kelamin perempuan,moderate
+IDN_0287,mahasiswa_db,Berapa jumlah mahasiswa aktif di prodi Studi Islam?,SELECT COUNT(*) FROM mahasiswa WHERE Status = 'AKTIF' AND Prodi = 'Studi Islam',Mahasiswa yang dihitung adalah mahasiswa aktif yang berasal dari program Studi Islam,moderate
+IDN_0288,mahasiswa_db,Berapa jumlah mahasiswa aktif di prodi Pendidikan Bahasa Arab?,SELECT COUNT(*) FROM mahasiswa WHERE Status = 'AKTIF' AND Prodi = 'Pendidikan Bahasa Arab',Mahasiswa aktif yang berasal dari program studi Pendidikan Bahasa Arab,moderate
+IDN_0289,mahasiswa_db,Berapa jumlah mahasiswa aktif di prodi Desain Komunikasi Visual?,SELECT COUNT(*) FROM mahasiswa WHERE Status = 'AKTIF' AND Prodi = 'Desain Komunikasi Visual',Mahasiswa yang dihitung adalah mahasiswa aktif yang berasal dari program studi Desain Komunikasi Visual,moderate
+IDN_0290,mahasiswa_db,Tampilkan nama-nama mahasiswa aktif di prodi Studi Islam.,SELECT Nama FROM mahasiswa WHERE Status = 'AKTIF' AND Prodi = 'Studi Islam',,moderate
+IDN_0291,mahasiswa_db,Tampilkan NIM-NIM mahasiswa aktif di prodi Pendidikan Bahasa Arab.,SELECT NIM FROM mahasiswa WHERE Status = 'AKTIF' AND Prodi = 'Pendidikan Bahasa Arab',,moderate
+IDN_0292,mahasiswa_db,Tampilkan nama-nama mahasiswa aktif di prodi Desain Komunikasi Visual.,SELECT Nama FROM mahasiswa WHERE Status = 'AKTIF' AND Prodi = 'Desain Komunikasi Visual',,moderate
+IDN_0293,mahasiswa_db,Berapa jumlah mahasiswa L aktif di prodi Studi Islam?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'L' AND Status = 'AKTIF' AND Prodi = 'Studi Islam',,moderate
+IDN_0294,mahasiswa_db,Berapa jumlah mahasiswa P aktif di prodi Pendidikan Bahasa Arab?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'P' AND Status = 'AKTIF' AND Prodi = 'Pendidikan Bahasa Arab',,moderate
+IDN_0295,mahasiswa_db,Tampilkan nama-nama mahasiswa L aktif dari prodi Desain Komunikasi Visual.,SELECT Nama FROM mahasiswa WHERE JK = 'L' AND Status = 'AKTIF' AND Prodi = 'Desain Komunikasi Visual',,moderate
+IDN_0296,mahasiswa_db,Siapakah nama mahasiswa dengan NIM 2460100001?,SELECT Nama FROM mahasiswa WHERE NIM = 2460100001,,simple
+IDN_0297,mahasiswa_db,Berapakah NIM milik BINCAR HALOMOAN SIREGAR?,SELECT NIM FROM mahasiswa WHERE Nama = 'BINCAR HALOMOAN SIREGAR',,simple
+IDN_0298,mahasiswa_db,Tampilkan data lengkap dari mahasiswa bernama ANWAR HABIBI SIREGAR.,SELECT * FROM mahasiswa WHERE Nama = 'ANWAR HABIBI SIREGAR',,simple
+IDN_0299,mahasiswa_db,Cek status dari mahasiswa dengan NIM 2460100004.,SELECT Status FROM mahasiswa WHERE NIM = 2460100004,,simple
+IDN_0300,mahasiswa_db,Apakah prodi dari mahasiswa bernama NURHOTIA HARAHAP?,SELECT Prodi FROM mahasiswa WHERE Nama = 'NURHOTIA HARAHAP',,simple
+IDN_0301,mahasiswa_db,Jumlah mahasiswa prodi Studi Islam?,SELECT COUNT(*) FROM mahasiswa WHERE Prodi = 'Studi Islam',,simple
+IDN_0302,mahasiswa_db,Jumlah mahasiswa prodi Pendidikan Bahasa Arab?,SELECT COUNT(*) FROM mahasiswa WHERE Prodi = 'Pendidikan Bahasa Arab',,simple
+IDN_0303,mahasiswa_db,Jumlah mahasiswa prodi Desain Komunikasi Visual?,SELECT COUNT(*) FROM mahasiswa WHERE Prodi = 'Desain Komunikasi Visual',,simple
+IDN_0304,mahasiswa_db,Jumlah mahasiswa jenjang S3?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S3',,simple
+IDN_0305,mahasiswa_db,Jumlah mahasiswa jenjang S1?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S1',,simple
+IDN_0306,mahasiswa_db,Jumlah mahasiswa berkelamin L?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'L',berkelamin maksudnya adalah jenis kelamin (JK) dari seseorang,simple
+IDN_0307,mahasiswa_db,Jumlah mahasiswa berkelamin P?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'P',berkelamin maksudnya adalah jenis kelamin (JK) dari seseorang,simple
+IDN_0308,mahasiswa_db,Jumlah mahasiswa agama ISLAM?,SELECT COUNT(*) FROM mahasiswa WHERE AGAMA = 'ISLAM',,simple
+IDN_0309,mahasiswa_db,Jumlah mahasiswa status AKTIF?,SELECT COUNT(*) FROM mahasiswa WHERE Status = 'AKTIF',,simple
+IDN_0310,mahasiswa_db,Daftar nama prodi Studi Islam?,SELECT Nama FROM mahasiswa WHERE Prodi = 'Studi Islam',nama yang dimaksud adalah nama mahasiswa,simple
+IDN_0311,mahasiswa_db,Daftar NIM prodi Pendidikan Bahasa Arab?,SELECT NIM FROM mahasiswa WHERE Prodi = 'Pendidikan Bahasa Arab',nim prodi yang dimaksud adalah nim mahasiswa,simple
+IDN_0312,mahasiswa_db,Daftar nama prodi Desain Komunikasi Visual?,SELECT Nama FROM mahasiswa WHERE Prodi = 'Desain Komunikasi Visual',nama prodi yang dimaksud adalah nama mahasiswa,simple
+IDN_0313,mahasiswa_db,Daftar nama berkelamin L?,SELECT Nama FROM mahasiswa WHERE JK = 'L',berkelamin maksudnya adalah jenis kelamin (JK) dari seseorang,simple
+IDN_0314,mahasiswa_db,Daftar nama berkelamin P?,SELECT Nama FROM mahasiswa WHERE JK = 'P',berkelamin maksudnya adalah jenis kelamin (JK) dari seseorang,simple
+IDN_0315,mahasiswa_db,Daftar nama agama ISLAM?,SELECT Nama FROM mahasiswa WHERE AGAMA = 'ISLAM',nama yang dimaksud adalah nama mahasiswa,simple
+IDN_0316,mahasiswa_db,Jumlah L di prodi Studi Islam?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'L' AND Prodi = 'Studi Islam',L adalah jenis kelamin (JK) dari seseorang,moderate
+IDN_0317,mahasiswa_db,Jumlah P di prodi Pendidikan Bahasa Arab?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'P' AND Prodi = 'Pendidikan Bahasa Arab',P adalah jenis kelamin (JK) dari seseorang,moderate
+IDN_0318,mahasiswa_db,Jumlah L di prodi Desain Komunikasi Visual?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'L' AND Prodi = 'Desain Komunikasi Visual',L adalah jenis kelamin (JK) dari seseorang,moderate
+IDN_0319,mahasiswa_db,Jumlah S3 di prodi Studi Islam?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S3' AND Prodi = 'Studi Islam',S3 adalah jenjang pendidikan,moderate
+IDN_0320,mahasiswa_db,Jumlah S1 di prodi Pendidikan Bahasa Arab?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S1' AND Prodi = 'Pendidikan Bahasa Arab',S1 adalah jenjang pendidikan,moderate
+IDN_0321,mahasiswa_db,Jumlah S1 di prodi Desain Komunikasi Visual?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S1' AND Prodi = 'Desain Komunikasi Visual',S1 adalah jenjang pendidikan,moderate
+IDN_0322,mahasiswa_db,Daftar nama L dari prodi Studi Islam?,SELECT Nama FROM mahasiswa WHERE JK = 'L' AND Prodi = 'Studi Islam',nama L adalah Nama mahasiswa yang berjenis kelamin L,moderate
+IDN_0323,mahasiswa_db,Daftar nama P dari prodi Pendidikan Bahasa Arab?,SELECT Nama FROM mahasiswa WHERE JK = 'P' AND Prodi = 'Pendidikan Bahasa Arab',nama P adalah Nama mahasiswa yang berjenis kelamin P,moderate
+IDN_0324,mahasiswa_db,Daftar nama L dari prodi Desain Komunikasi Visual?,SELECT Nama FROM mahasiswa WHERE JK = 'L' AND Prodi = 'Desain Komunikasi Visual',nama L adalah Nama mahasiswa yang berjenis kelamin L,moderate
+IDN_0325,mahasiswa_db,Daftar NIM S3 dari prodi Studi Islam?,SELECT NIM FROM mahasiswa WHERE Jenjang = 'S3' AND Prodi = 'Studi Islam',NIM S3 adalah NIM mahasiswa yang berjenjang pendidikan S3,moderate
+IDN_0326,mahasiswa_db,Daftar nama S1 berkelamin P?,SELECT Nama FROM mahasiswa WHERE Jenjang = 'S1' AND JK = 'P',nama S1 adalah Nama mahasiswa yang berjenjang pendidikan S1,moderate
+IDN_0327,mahasiswa_db,Jumlah S3 status AKTIF?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S3' AND Status = 'AKTIF',S3 adalah jenjang pendidikan,moderate
+IDN_0328,mahasiswa_db,Jumlah S1 agama ISLAM?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S1' AND AGAMA = 'ISLAM',S1 adalah jenjang pendidikan,moderate
+IDN_0329,mahasiswa_db,Daftar nama S3 berkelamin L?,SELECT Nama FROM mahasiswa WHERE Jenjang = 'S3' AND JK = 'L',nama S3 adalah Nama mahasiswa yang berjenjang pendidikan S3,moderate
+IDN_0330,mahasiswa_db,Daftar prodi S1 berkelamin P?,SELECT DISTINCT Prodi FROM mahasiswa WHERE Jenjang = 'S1' AND JK = 'P',nama S1 adalah Nama mahasiswa yang berjenjang pendidikan S1,moderate
+IDN_0331,mahasiswa_db,Jumlah aktif prodi Studi Islam?,SELECT COUNT(*) FROM mahasiswa WHERE Status = 'AKTIF' AND Prodi = 'Studi Islam',aktif adalah Status dari mahasiswa,moderate
+IDN_0332,mahasiswa_db,Jumlah aktif prodi Pendidikan Bahasa Arab?,SELECT COUNT(*) FROM mahasiswa WHERE Status = 'AKTIF' AND Prodi = 'Pendidikan Bahasa Arab',aktif adalah Status dari mahasiswa,moderate
+IDN_0333,mahasiswa_db,Jumlah aktif prodi Desain Komunikasi Visual?,SELECT COUNT(*) FROM mahasiswa WHERE Status = 'AKTIF' AND Prodi = 'Desain Komunikasi Visual',aktif adalah Status dari mahasiswa,moderate
+IDN_0334,mahasiswa_db,Daftar nama aktif prodi Studi Islam?,SELECT Nama FROM mahasiswa WHERE Status = 'AKTIF' AND Prodi = 'Studi Islam',nama aktif adalah Nama mahasiswa yang status nya AKTIF,moderate
+IDN_0335,mahasiswa_db,Daftar NIM aktif prodi Pendidikan Bahasa Arab?,SELECT NIM FROM mahasiswa WHERE Status = 'AKTIF' AND Prodi = 'Pendidikan Bahasa Arab',NIM aktif adalah NIM mahasiswa yang statusnya AKTIF,moderate
+IDN_0336,mahasiswa_db,Daftar nama aktif prodi Desain Komunikasi Visual?,SELECT Nama FROM mahasiswa WHERE Status = 'AKTIF' AND Prodi = 'Desain Komunikasi Visual',nama aktif adalah Nama mahasiswa yang status nya AKTIF,moderate
+IDN_0337,mahasiswa_db,Jumlah L aktif di prodi Studi Islam?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'L' AND Status = 'AKTIF' AND Prodi = 'Studi Islam',L aktif adalah mahasiswa berjenis kelamin L dengan status AKTIF,moderate
+IDN_0338,mahasiswa_db,Jumlah P aktif di prodi Pendidikan Bahasa Arab?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'P' AND Status = 'AKTIF' AND Prodi = 'Pendidikan Bahasa Arab',P aktif adalah mahasiswa berjenis kelamin P dengan status AKTIF,moderate
+IDN_0339,mahasiswa_db,Daftar nama L aktif dari prodi Desain Komunikasi Visual?,SELECT Nama FROM mahasiswa WHERE JK = 'L' AND Status = 'AKTIF' AND Prodi = 'Desain Komunikasi Visual',nama L aktif merujuk pada Nama mahasiswa yang berjenis kelamin L,moderate
+IDN_0340,mahasiswa_db,Cari mahasiswa NIM 2460100001?,SELECT Nama FROM mahasiswa WHERE NIM = 2460100001,,simple
+IDN_0341,mahasiswa_db,Cari NIM BINCAR HALOMOAN SIREGAR?,SELECT NIM FROM mahasiswa WHERE Nama = 'BINCAR HALOMOAN SIREGAR',BINCAR HALOMOAN SIREGAR' adalah Nama mahasiswa,simple
+IDN_0342,mahasiswa_db,Cari data ANWAR HABIBI SIREGAR?,SELECT * FROM mahasiswa WHERE Nama = 'ANWAR HABIBI SIREGAR',,simple
+IDN_0343,mahasiswa_db,Cek status NIM 2460100004?,SELECT Status FROM mahasiswa WHERE NIM = 2460100004,,simple
+IDN_0344,mahasiswa_db,Cek prodi NURHOTIA HARAHAP?,SELECT Prodi FROM mahasiswa WHERE Nama = 'NURHOTIA HARAHAP',,simple
+IDN_0345,mahasiswa_db,Total mahasiswa Studi Islam?,SELECT COUNT(*) FROM mahasiswa WHERE Prodi = 'Studi Islam',Studi Islam merujuk pada program studi mahasiswa,simple
+IDN_0346,mahasiswa_db,Total mahasiswa Pendidikan Bahasa Arab?,SELECT COUNT(*) FROM mahasiswa WHERE Prodi = 'Pendidikan Bahasa Arab',Pendidikan Bahasa Arab merujuk pada program studi mahasiswa,simple
+IDN_0347,mahasiswa_db,Total mahasiswa Desain Komunikasi Visual?,SELECT COUNT(*) FROM mahasiswa WHERE Prodi = 'Desain Komunikasi Visual',Desain Komunikasi Visuail merujuk pada program studi mahasiswa,simple
+IDN_0348,mahasiswa_db,Total mahasiswa S3?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S3',,simple
+IDN_0349,mahasiswa_db,Total mahasiswa S1?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S1',,simple
+IDN_0350,mahasiswa_db,Total mahasiswa L?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'L',,simple
+IDN_0351,mahasiswa_db,Total mahasiswa P?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'P',,simple
+IDN_0352,mahasiswa_db,Total mahasiswa ISLAM?,SELECT COUNT(*) FROM mahasiswa WHERE AGAMA = 'ISLAM',,simple
+IDN_0353,mahasiswa_db,Total mahasiswa AKTIF?,SELECT COUNT(*) FROM mahasiswa WHERE Status = 'AKTIF',,simple
+IDN_0354,mahasiswa_db,Daftar mahasiswa Studi Islam?,SELECT Nama FROM mahasiswa WHERE Prodi = 'Studi Islam',,simple
+IDN_0355,mahasiswa_db,Daftar mahasiswa Pendidikan Bahasa Arab?,SELECT NIM FROM mahasiswa WHERE Prodi = 'Pendidikan Bahasa Arab',,simple
+IDN_0356,mahasiswa_db,Daftar mahasiswa Desain Komunikasi Visual?,SELECT Nama FROM mahasiswa WHERE Prodi = 'Desain Komunikasi Visual',,simple
+IDN_0357,mahasiswa_db,Daftar mahasiswa L?,SELECT Nama FROM mahasiswa WHERE JK = 'L',L adalah jenis kelamin dari mahasiswa,simple
+IDN_0358,mahasiswa_db,Daftar mahasiswa P?,SELECT Nama FROM mahasiswa WHERE JK = 'P',P adalah jenis kelamin dari mahasiswa,simple
+IDN_0359,mahasiswa_db,Daftar mahasiswa ISLAM?,SELECT Nama FROM mahasiswa WHERE AGAMA = 'ISLAM',,simple
+IDN_0360,mahasiswa_db,Total L Studi Islam?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'L' AND Prodi = 'Studi Islam',L adalah jenis kelamin dari mahasiswa,moderate
+IDN_0361,mahasiswa_db,Total P Pendidikan Bahasa Arab?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'P' AND Prodi = 'Pendidikan Bahasa Arab',P adalah jenis kelamin dari mahasiswa,moderate
+IDN_0362,mahasiswa_db,Total L Desain Komunikasi Visual?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'L' AND Prodi = 'Desain Komunikasi Visual',L adalah jenis kelamin dari mahasiswa,moderate
+IDN_0363,mahasiswa_db,Total S3 Studi Islam?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S3' AND Prodi = 'Studi Islam',,moderate
+IDN_0364,mahasiswa_db,Total S1 Pendidikan Bahasa Arab?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S1' AND Prodi = 'Pendidikan Bahasa Arab',,moderate
+IDN_0365,mahasiswa_db,Total S1 Desain Komunikasi Visual?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S1' AND Prodi = 'Desain Komunikasi Visual',,moderate
+IDN_0366,mahasiswa_db,Daftar L Studi Islam?,SELECT Nama FROM mahasiswa WHERE JK = 'L' AND Prodi = 'Studi Islam',,moderate
+IDN_0367,mahasiswa_db,Daftar P Pendidikan Bahasa Arab?,SELECT Nama FROM mahasiswa WHERE JK = 'P' AND Prodi = 'Pendidikan Bahasa Arab',P adalah jenis kelamin dari mahasiwa,moderate
+IDN_0368,mahasiswa_db,Daftar L Desain Komunikasi Visual?,SELECT Nama FROM mahasiswa WHERE JK = 'L' AND Prodi = 'Desain Komunikasi Visual',L adalah jenis kelamin dari mahasiswa,moderate
+IDN_0369,mahasiswa_db,Daftar S3 Studi Islam?,SELECT NIM FROM mahasiswa WHERE Jenjang = 'S3' AND Prodi = 'Studi Islam',,moderate
+IDN_0370,mahasiswa_db,Daftar S1 P?,SELECT Nama FROM mahasiswa WHERE Jenjang = 'S1' AND JK = 'P',,moderate
+IDN_0371,mahasiswa_db,Total S3 AKTIF?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S3' AND Status = 'AKTIF',"S3 adalah jenjang pendidikan dari mahasiswa ",moderate
+IDN_0372,mahasiswa_db,Total S1 ISLAM?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S1' AND AGAMA = 'ISLAM',S1 adalah jenjang pendidikan dari mahasiswa,moderate
+IDN_0373,mahasiswa_db,Daftar S3 L?,SELECT Nama FROM mahasiswa WHERE Jenjang = 'S3' AND JK = 'L',"S3 adalah jenjang pendidikan dari mahasiswa ",moderate
+IDN_0374,mahasiswa_db,Daftar prodi S1 P?,SELECT DISTINCT Prodi FROM mahasiswa WHERE Jenjang = 'S1' AND JK = 'P',,moderate
+IDN_0375,mahasiswa_db,Total aktif Studi Islam?,SELECT COUNT(*) FROM mahasiswa WHERE Status = 'AKTIF' AND Prodi = 'Studi Islam',,moderate
+IDN_0376,mahasiswa_db,Total aktif Pendidikan Bahasa Arab?,SELECT COUNT(*) FROM mahasiswa WHERE Status = 'AKTIF' AND Prodi = 'Pendidikan Bahasa Arab',Total aktif adalah total seluruh mahasiswa yang statusnya AKTIF,moderate
+IDN_0377,mahasiswa_db,Total aktif Desain Komunikasi Visual?,SELECT COUNT(*) FROM mahasiswa WHERE Status = 'AKTIF' AND Prodi = 'Desain Komunikasi Visual',Total aktif adalah total seluruh mahasiswa yang statusnya AKTIF,moderate
+IDN_0378,mahasiswa_db,Daftar aktif Studi Islam?,SELECT Nama FROM mahasiswa WHERE Status = 'AKTIF' AND Prodi = 'Studi Islam',,moderate
+IDN_0379,mahasiswa_db,Daftar aktif Pendidikan Bahasa Arab?,SELECT NIM FROM mahasiswa WHERE Status = 'AKTIF' AND Prodi = 'Pendidikan Bahasa Arab',,moderate
+IDN_0380,mahasiswa_db,Daftar aktif Desain Komunikasi Visual?,SELECT Nama FROM mahasiswa WHERE Status = 'AKTIF' AND Prodi = 'Desain Komunikasi Visual',,moderate
+IDN_0381,mahasiswa_db,Total L aktif Studi Islam?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'L' AND Status = 'AKTIF' AND Prodi = 'Studi Islam',,moderate
+IDN_0382,mahasiswa_db,Total P aktif Pendidikan Bahasa Arab?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'P' AND Status = 'AKTIF' AND Prodi = 'Pendidikan Bahasa Arab',,moderate
+IDN_0383,mahasiswa_db,Daftar L aktif Desain Komunikasi Visual?,SELECT Nama FROM mahasiswa WHERE JK = 'L' AND Status = 'AKTIF' AND Prodi = 'Desain Komunikasi Visual',,moderate
+IDN_0384,mahasiswa_db,Mahasiswa NIM 2460100001?,SELECT Nama FROM mahasiswa WHERE NIM = 2460100001,,simple
+IDN_0385,mahasiswa_db,NIM BINCAR HALOMOAN SIREGAR?,SELECT NIM FROM mahasiswa WHERE Nama = 'BINCAR HALOMOAN SIREGAR',,simple
+IDN_0386,mahasiswa_db,Data ANWAR HABIBI SIREGAR?,SELECT * FROM mahasiswa WHERE Nama = 'ANWAR HABIBI SIREGAR',,simple
+IDN_0387,mahasiswa_db,Status NIM 2460100004?,SELECT Status FROM mahasiswa WHERE NIM = 2460100004,,simple
+IDN_0388,mahasiswa_db,Prodi NURHOTIA HARAHAP?,SELECT Prodi FROM mahasiswa WHERE Nama = 'NURHOTIA HARAHAP',,simple
+IDN_0389,mahasiswa_db,Berapa mahasiswa S3 ISLAM?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S3' AND AGAMA = 'ISLAM',,moderate
+IDN_0390,mahasiswa_db,Berapa mahasiswa S1 L?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S1' AND JK = 'L',,moderate
+IDN_0391,mahasiswa_db,Berapa mahasiswa S1 P ISLAM?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S1' AND JK = 'P' AND AGAMA = 'ISLAM',,moderate
+IDN_0392,mahasiswa_db,Daftar S1 Desain Komunikasi Visual aktif?,SELECT Nama FROM mahasiswa WHERE Jenjang = 'S1' AND Prodi = 'Desain Komunikasi Visual' AND Status = 'AKTIF',,moderate
+IDN_0393,mahasiswa_db,Berapa mahasiswa aktif L S3?,SELECT COUNT(*) FROM mahasiswa WHERE Status = 'AKTIF' AND JK = 'L' AND Jenjang = 'S3',,moderate
+IDN_0394,mahasiswa_db,Hitung P aktif S1 Pendidikan Bahasa Arab?,SELECT COUNT(*) FROM mahasiswa WHERE Status = 'AKTIF' AND JK = 'P' AND Jenjang = 'S1' AND Prodi = 'Pendidikan Bahasa Arab',,challenging
+IDN_0395,mahasiswa_db,Mahasiswa Studi Islam L aktif?,SELECT Nama FROM mahasiswa WHERE Prodi = 'Studi Islam' AND JK = 'L' AND Status = 'AKTIF',,moderate
+IDN_0396,mahasiswa_db,NIM P S1 Pendidikan Bahasa Arab aktif?,SELECT NIM FROM mahasiswa WHERE Jenjang = 'S1' AND JK = 'P' AND Prodi = 'Pendidikan Bahasa Arab' AND Status = 'AKTIF',,challenging
+IDN_0397,mahasiswa_db,Berapa S1 ISLAM Desain Komunikasi Visual?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S1' AND AGAMA = 'ISLAM' AND Prodi = 'Desain Komunikasi Visual',,moderate
+IDN_0398,mahasiswa_db,Hitung aktif S3 Studi Islam?,SELECT COUNT(*) FROM mahasiswa WHERE Status = 'AKTIF' AND Jenjang = 'S3' AND Prodi = 'Studi Islam',,moderate
+IDN_0399,mahasiswa_db,Daftar L S1 Desain Komunikasi Visual aktif?,SELECT Nama FROM mahasiswa WHERE JK = 'L' AND Jenjang = 'S1' AND Prodi = 'Desain Komunikasi Visual' AND Status = 'AKTIF',,challenging
+IDN_0400,mahasiswa_db,Berapa S3 L aktif ISLAM?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S3' AND JK = 'L' AND Status = 'AKTIF' AND AGAMA = 'ISLAM',,challenging
+IDN_0401,mahasiswa_db,Hitung P Studi Islam S3?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'P' AND Prodi = 'Studi Islam' AND Jenjang = 'S3',,moderate
+IDN_0402,mahasiswa_db,Nama aktif ISLAM Pendidikan Bahasa Arab?,SELECT Nama FROM mahasiswa WHERE Status = 'AKTIF' AND AGAMA = 'ISLAM' AND Prodi = 'Pendidikan Bahasa Arab',,moderate
+IDN_0403,mahasiswa_db,NIM L S1 aktif Desain Komunikasi Visual?,SELECT NIM FROM mahasiswa WHERE JK = 'L' AND Jenjang = 'S1' AND Status = 'AKTIF' AND Prodi = 'Desain Komunikasi Visual',,challenging
+IDN_0404,mahasiswa_db,Berapa S1 Studi Islam?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S1' AND Prodi = 'Studi Islam',S1 adalah jenjang studi pendidikan,moderate
+IDN_0405,mahasiswa_db,Berapa S3 Pendidikan Bahasa Arab?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S3' AND Prodi = 'Pendidikan Bahasa Arab',S3 adalah jenjang studi pendidikan,moderate
+IDN_0406,mahasiswa_db,Berapa S3 Desain Komunikasi Visual?,SELECT COUNT(*) FROM mahasiswa WHERE Jenjang = 'S3' AND Prodi = 'Desain Komunikasi Visual',S3 adalah jenjang studi pendidikan,moderate
+IDN_0407,mahasiswa_db,Nama S1 Studi Islam?,SELECT Nama FROM mahasiswa WHERE Jenjang = 'S1' AND Prodi = 'Studi Islam',Nama mahasiswa yang berjenjang studi S1,moderate
+IDN_0408,mahasiswa_db,NIM S3 Pendidikan Bahasa Arab?,SELECT NIM FROM mahasiswa WHERE Jenjang = 'S3' AND Prodi = 'Pendidikan Bahasa Arab',NIM mahaiswa yang berjenjang studi S3,moderate
+IDN_0409,mahasiswa_db,Nama S3 Desain Komunikasi Visual?,SELECT Nama FROM mahasiswa WHERE Jenjang = 'S3' AND Prodi = 'Desain Komunikasi Visual',Nama mahaiswa yang berjenjang studi S3,moderate
+IDN_0410,mahasiswa_db,Berapa P S3?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'P' AND Jenjang = 'S3',P adalah jenis kelamin mahasiswa,moderate
+IDN_0411,mahasiswa_db,Berapa L S1?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'L' AND Jenjang = 'S1',L adalah jenis kelamin mahasiswa,moderate
+IDN_0412,mahasiswa_db,Nama P S3?,SELECT Nama FROM mahasiswa WHERE JK = 'P' AND Jenjang = 'S3',P adalah jenis kelamin mahasiswa,moderate
+IDN_0413,mahasiswa_db,Nama L S1?,SELECT Nama FROM mahasiswa WHERE JK = 'L' AND Jenjang = 'S1',L adalah jenis kelamin mahasiswa,moderate
+IDN_0414,mahasiswa_db,Berapa ISLAM S3?,SELECT COUNT(*) FROM mahasiswa WHERE AGAMA = 'ISLAM' AND Jenjang = 'S3',,moderate
+IDN_0415,mahasiswa_db,Berapa ISLAM S1?,SELECT COUNT(*) FROM mahasiswa WHERE AGAMA = 'ISLAM' AND Jenjang = 'S1',,moderate
+IDN_0416,mahasiswa_db,Nama ISLAM S3?,SELECT Nama FROM mahasiswa WHERE AGAMA = 'ISLAM' AND Jenjang = 'S3',,moderate
+IDN_0417,mahasiswa_db,NIM ISLAM S1?,SELECT NIM FROM mahasiswa WHERE AGAMA = 'ISLAM' AND Jenjang = 'S1',,moderate
+IDN_0418,mahasiswa_db,Berapa aktif S3?,SELECT COUNT(*) FROM mahasiswa WHERE Status = 'AKTIF' AND Jenjang = 'S3',,moderate
+IDN_0419,mahasiswa_db,Berapa aktif S1?,SELECT COUNT(*) FROM mahasiswa WHERE Status = 'AKTIF' AND Jenjang = 'S1',,moderate
+IDN_0420,mahasiswa_db,Nama aktif S3?,SELECT Nama FROM mahasiswa WHERE Status = 'AKTIF' AND Jenjang = 'S3',,moderate
+IDN_0421,mahasiswa_db,NIM aktif S1?,SELECT NIM FROM mahasiswa WHERE Status = 'AKTIF' AND Jenjang = 'S1',,moderate
+IDN_0422,mahasiswa_db,Berapa P Studi Islam?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'P' AND Prodi = 'Studi Islam',,moderate
+IDN_0423,mahasiswa_db,Berapa L Pendidikan Bahasa Arab?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'L' AND Prodi = 'Pendidikan Bahasa Arab',,moderate
+IDN_0424,mahasiswa_db,Berapa P Desain Komunikasi Visual?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'P' AND Prodi = 'Desain Komunikasi Visual',,moderate
+IDN_0425,mahasiswa_db,Nama P Studi Islam?,SELECT Nama FROM mahasiswa WHERE JK = 'P' AND Prodi = 'Studi Islam',,moderate
+IDN_0426,mahasiswa_db,NIM L Pendidikan Bahasa Arab?,SELECT NIM FROM mahasiswa WHERE JK = 'L' AND Prodi = 'Pendidikan Bahasa Arab',,moderate
+IDN_0427,mahasiswa_db,Nama P Desain Komunikasi Visual?,SELECT Nama FROM mahasiswa WHERE JK = 'P' AND Prodi = 'Desain Komunikasi Visual',,moderate
+IDN_0428,mahasiswa_db,Berapa ISLAM Studi Islam?,SELECT COUNT(*) FROM mahasiswa WHERE AGAMA = 'ISLAM' AND Prodi = 'Studi Islam',,moderate
+IDN_0429,mahasiswa_db,Berapa ISLAM Pendidikan Bahasa Arab?,SELECT COUNT(*) FROM mahasiswa WHERE AGAMA = 'ISLAM' AND Prodi = 'Pendidikan Bahasa Arab',,moderate
+IDN_0430,mahasiswa_db,Berapa ISLAM Desain Komunikasi Visual?,SELECT COUNT(*) FROM mahasiswa WHERE AGAMA = 'ISLAM' AND Prodi = 'Desain Komunikasi Visual',,moderate
+IDN_0431,mahasiswa_db,Nama ISLAM Studi Islam?,SELECT Nama FROM mahasiswa WHERE AGAMA = 'ISLAM' AND Prodi = 'Studi Islam',Nama mahasiswa beragama ISLAM,moderate
+IDN_0432,mahasiswa_db,NIM ISLAM Pendidikan Bahasa Arab?,SELECT NIM FROM mahasiswa WHERE AGAMA = 'ISLAM' AND Prodi = 'Pendidikan Bahasa Arab',Nama mahasiswa beragama ISLAM,moderate
+IDN_0433,mahasiswa_db,Nama ISLAM Desain Komunikasi Visual?,SELECT Nama FROM mahasiswa WHERE AGAMA = 'ISLAM' AND Prodi = 'Desain Komunikasi Visual',Nama mahasiswa beragama ISLAM,moderate
+IDN_0434,mahasiswa_db,Berapa L ISLAM?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'L' AND AGAMA = 'ISLAM',L adalah jenis kelamin dari mahasiswa,moderate
+IDN_0435,mahasiswa_db,Berapa P ISLAM?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'P' AND AGAMA = 'ISLAM',P adalah jenis kelamin dari mahasiswa,moderate
+IDN_0436,mahasiswa_db,Nama L ISLAM?,SELECT Nama FROM mahasiswa WHERE JK = 'L' AND AGAMA = 'ISLAM',L adalah jenis kelamin dari mahasiswa,moderate
+IDN_0437,mahasiswa_db,Nama P ISLAM?,SELECT Nama FROM mahasiswa WHERE JK = 'P' AND AGAMA = 'ISLAM',P adalah jenis kelamin dari mahasiswa,moderate
+IDN_0438,mahasiswa_db,Berapa L aktif?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'L' AND Status = 'AKTIF',L menandakan jenis kelamin dari mahasiswa,moderate
+IDN_0439,mahasiswa_db,Berapa P aktif?,SELECT COUNT(*) FROM mahasiswa WHERE JK = 'P' AND Status = 'AKTIF',P menandakan jenis kelamin dari mahasiswa,moderate
+IDN_0440,mahasiswa_db,Nama L aktif?,SELECT Nama FROM mahasiswa WHERE JK = 'L' AND Status = 'AKTIF',L menandakan jenis kelamin dari mahasiswa,moderate
+IDN_0441,mahasiswa_db,Nama P aktif?,SELECT Nama FROM mahasiswa WHERE JK = 'P' AND Status = 'AKTIF',P menandakan jenis kelamin dari mahasiswa,moderate
+IDN_0442,mahasiswa_db,Berapa aktif ISLAM?,SELECT COUNT(*) FROM mahasiswa WHERE Status = 'AKTIF' AND AGAMA = 'ISLAM',Jumlah mahasiswa yang beragama ISLAM,moderate
+IDN_0443,mahasiswa_db,Hitung aktif ISLAM?,SELECT COUNT(*) FROM mahasiswa WHERE Status = 'AKTIF' AND AGAMA = 'ISLAM',Jumlah mahasiswa yang beragama ISLAM,moderate
+IDN_0444,mahasiswa_db,Nama aktif ISLAM?,SELECT Nama FROM mahasiswa WHERE Status = 'AKTIF' AND AGAMA = 'ISLAM',Nama mahasiswa yang statusnya AKTIF,moderate
+IDN_0445,mahasiswa_db,NIM aktif ISLAM?,SELECT NIM FROM mahasiswa WHERE Status = 'AKTIF' AND AGAMA = 'ISLAM',NIM mahasiswa yang statusnya AKTIF,moderate
+IDN_0446,mahasiswa_db,Data lengkap S3?,SELECT * FROM mahasiswa WHERE Jenjang = 'S3',,simple
+IDN_0447,mahasiswa_db,Data lengkap S1?,SELECT * FROM mahasiswa WHERE Jenjang = 'S1',,simple
+IDN_0448,mahasiswa_db,Data lengkap L?,SELECT * FROM mahasiswa WHERE JK = 'L',,simple
+IDN_0449,mahasiswa_db,Data lengkap P?,SELECT * FROM mahasiswa WHERE JK = 'P',,simple
+IDN_0450,mahasiswa_db,Data lengkap ISLAM?,SELECT * FROM mahasiswa WHERE AGAMA = 'ISLAM',ISLAM adalah agama dari mahasiswa,simple
+IDN_0451,mahasiswa_db,Data lengkap AKTIF?,SELECT * FROM mahasiswa WHERE Status = 'AKTIF',,simple
+IDN_0452,mahasiswa_db,Data lengkap S3 Studi Islam?,SELECT * FROM mahasiswa WHERE Jenjang = 'S3' AND Prodi = 'Studi Islam',,moderate
+IDN_0453,mahasiswa_db,Data lengkap S1 Pendidikan Bahasa Arab?,SELECT * FROM mahasiswa WHERE Jenjang = 'S1' AND Prodi = 'Pendidikan Bahasa Arab',,moderate
+IDN_0454,mahasiswa_db,Data lengkap S1 Desain Komunikasi Visual?,SELECT * FROM mahasiswa WHERE Jenjang = 'S1' AND Prodi = 'Desain Komunikasi Visual',,moderate
+IDN_0455,mahasiswa_db,Data lengkap L S1?,SELECT * FROM mahasiswa WHERE JK = 'L' AND Jenjang = 'S1',,moderate
+IDN_0456,mahasiswa_db,Data lengkap P S1 aktif?,SELECT * FROM mahasiswa WHERE JK = 'P' AND Jenjang = 'S1' AND Status = 'AKTIF',,moderate
+IDN_0457,mahasiswa_db,Data lengkap aktif ISLAM Studi Islam?,SELECT * FROM mahasiswa WHERE Status = 'AKTIF' AND AGAMA = 'ISLAM' AND Prodi = 'Studi Islam',,moderate

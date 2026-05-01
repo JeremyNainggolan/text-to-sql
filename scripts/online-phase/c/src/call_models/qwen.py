@@ -1,0 +1,118 @@
+# src/call_models/qwen.py
+import torch
+import re
+import tqdm
+from typing import Dict, List, Tuple, Optional
+from transformers import AutoModelForCausalLM, AutoTokenizer
+from src.prompts.for_infer import LLM_SYSTEM_PROMPT
+
+THINKING_CONFIG = {
+    "max_new_tokens": 8192,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 20,
+    "min_p": 0.0,
+    "repetition_penalty": 1.05,
+    "do_sample": True,
+}
+
+
+class LocalModelInference:
+    def __init__(
+        self,
+        model_path: str,
+        device: str = "cuda",
+        verbose: bool = True
+    ):
+        self.device = torch.device(
+            "cuda:0" if torch.cuda.is_available() else "cpu")
+        self.config = THINKING_CONFIG.copy()
+        self.verbose = verbose
+
+        if verbose:
+            print(f"[*] Loading local model: {model_path}")
+            print(f"[*] Device: {self.device}")
+            print(f"[*] Mode: THINKING")
+
+        self.tokenizer = AutoTokenizer.from_pretrained(
+            model_path,
+            trust_remote_code=True
+        )
+        self.model = AutoModelForCausalLM.from_pretrained(
+            model_path,
+            torch_dtype=torch.bfloat16,
+            device_map="auto",
+            trust_remote_code=True
+        )
+        self.model.eval()
+
+        if verbose:
+            print("Model loaded.\n")
+
+    def _extract_reasoning_and_content(self, raw_output: str) -> Tuple[str, str]:
+        think_match = re.search(r'<think>(.*?)</think>', raw_output, re.DOTALL)
+        reasoning = think_match.group(1).strip() if think_match else ""
+
+        if '</think>' in raw_output:
+            content = raw_output.split('</think>')[1].strip()
+        else:
+            content = raw_output
+
+        content = content.replace('<|im_end|>', '').strip()
+        return reasoning, content
+
+    def generate_data(
+        self,
+        prompt: str,
+    ) -> Tuple[str, str, Dict]:
+
+        messages = [
+            {
+                "role": "system",
+                "content": LLM_SYSTEM_PROMPT
+            },
+            {
+                "role": "user",
+                "content": prompt
+            }
+        ]
+
+        text = self.tokenizer.apply_chat_template(
+            messages,
+            tokenize=False,
+            add_generation_prompt=True,
+            enable_thinking=True
+        )
+
+        inputs = self.tokenizer(text, return_tensors="pt")
+        inputs = {k: v.to(self.device) for k, v in inputs.items()}
+        input_length = inputs["input_ids"].shape[1]
+
+        with torch.no_grad():
+            outputs = self.model.generate(
+                **inputs,
+                max_new_tokens=self.config["max_new_tokens"],
+                do_sample=self.config["do_sample"],
+                temperature=self.config["temperature"],
+                top_p=self.config["top_p"],
+                top_k=self.config["top_k"],
+                min_p=self.config["min_p"],
+                repetition_penalty=self.config["repetition_penalty"],
+                eos_token_id=self.tokenizer.eos_token_id,
+                pad_token_id=self.tokenizer.eos_token_id,
+            )
+
+        raw = self.tokenizer.decode(
+            outputs[0][input_length:],
+            skip_special_tokens=False
+        ).strip()
+
+        reasoning, content = self._extract_reasoning_and_content(raw)
+
+        token_usage = {
+            "prompt_tokens": input_length,
+            "completion_tokens": outputs[0].shape[0] - input_length,
+            "total_tokens": outputs[0].shape[0],
+        }
+
+        return reasoning, content, token_usage

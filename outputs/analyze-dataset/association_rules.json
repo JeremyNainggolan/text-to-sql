@@ -1,0 +1,20 @@
+[
+  {
+    "rule": "Question Type = count",
+    "conclusion": "Avg Complexity = 1.0",
+    "support": 0.4223194748358862,
+    "confidence": 0.25
+  },
+  {
+    "rule": "Question Type = detail",
+    "conclusion": "Avg Complexity = 1.0",
+    "support": 0.5010940919037199,
+    "confidence": 0.25
+  },
+  {
+    "rule": "Question Type = filtering",
+    "conclusion": "Avg Complexity = 1.0",
+    "support": 0.07658643326039387,
+    "confidence": 0.25
+  }
+]

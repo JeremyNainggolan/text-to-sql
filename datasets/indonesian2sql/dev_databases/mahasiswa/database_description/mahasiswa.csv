@@ -1,0 +1,9 @@
+original_column_name,column_name,column_description,data_format,value_decscription
+NIM,,"Unique identification number for each student ",text,"Unique string (e.g., '2460100001')"
+Nama,,Full name of the student,text,String representing individual identities
+Prodi,,Academic program or major where the student is enrolled,text,"Names of programs (e.g., 'Studi Islam')"
+Jenjang,,The student's current level of education,text,"S1, S2, or S3"
+JK,,"Gender of the student ",text,"L (Male) and P (Female) "
+AGAMA,,The religion of the student,text,"ISLAM, KRISTEN, KATOLIK, HINDU, BUDDHA"
+Status,,Current academic condition of the student,text,"AKTIF, TIDAK AKTIF, LULUS, or DROP OUT"
+Tahun_Masuk,,The year the student was first enrolled,integer,"Numeric years (e.g., 2020, 2021)"

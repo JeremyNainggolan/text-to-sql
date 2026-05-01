@@ -18,7 +18,7 @@ print("Memuat base model...")
 base_model = AutoModelForCausalLM.from_pretrained(
     base_model_id,
     return_dict=True,
-    torch_dtype=torch.bfloat16, 
+    torch_dtype=torch.bfloat16,
     device_map=DEVICE_MAP
 )
 
