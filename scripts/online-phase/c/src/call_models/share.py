@@ -194,7 +194,7 @@ class LOM(BaseModel):
         sr_content = self.re_keywords(
             sr_text, "SR") if "```SR" in sr_text else sr_text
         prompt = sr2sr_prompt.format(
-            schema_list=schema_text,
+            schema=schema_text,
             question=question,
             evidence=evidence,
             sr=sr_content,

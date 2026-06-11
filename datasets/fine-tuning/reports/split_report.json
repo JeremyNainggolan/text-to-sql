@@ -1,0 +1,29 @@
+[
+  {
+    "dataset": "bam_train_data_deduped.json",
+    "train": 9072,
+    "validation": 1134,
+    "test": 1134,
+    "train_path": "..\\..\\..\\datasets\\fine-tuning\\bam\\bam_train_data_deduped_train.json",
+    "validation_path": "..\\..\\..\\datasets\\fine-tuning\\bam\\bam_train_data_deduped_validation.json",
+    "test_path": "..\\..\\..\\datasets\\fine-tuning\\bam\\bam_train_data_deduped_test.json"
+  },
+  {
+    "dataset": "sam_train_data_deduped.json",
+    "train": 5735,
+    "validation": 717,
+    "test": 717,
+    "train_path": "..\\..\\..\\datasets\\fine-tuning\\sam\\sam_train_data_deduped_train.json",
+    "validation_path": "..\\..\\..\\datasets\\fine-tuning\\sam\\sam_train_data_deduped_validation.json",
+    "test_path": "..\\..\\..\\datasets\\fine-tuning\\sam\\sam_train_data_deduped_test.json"
+  },
+  {
+    "dataset": "lom_train_data_deduped.json",
+    "train": 4604,
+    "validation": 575,
+    "test": 576,
+    "train_path": "..\\..\\..\\datasets\\fine-tuning\\lom\\lom_train_data_deduped_train.json",
+    "validation_path": "..\\..\\..\\datasets\\fine-tuning\\lom\\lom_train_data_deduped_validation.json",
+    "test_path": "..\\..\\..\\datasets\\fine-tuning\\lom\\lom_train_data_deduped_test.json"
+  }
+]

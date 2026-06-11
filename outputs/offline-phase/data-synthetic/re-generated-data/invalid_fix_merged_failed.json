@@ -1,0 +1,3243 @@
+[
+  {
+    "question_id": 2209,
+    "db_id": "language_corpus",
+    "question": "Find all Catalan Wikipedia pages that have at least one word appearing more than 5 times in the page and also occurs globally across all pages more than 1000 times. Show the page titles and the count of such qualifying words per page.",
+    "sql": "WITH `qualified_words` AS (SELECT `p`.`pid`, `pw`.`wid`, `pw`.`occurrences` AS `page_occurrences`, `w`.`occurrences` AS `global_occurrences` FROM `pages` `p` JOIN `pages_words` `pw` ON `p`.`pid` = `pw`.`pid` JOIN `words` `w` ON `pw`.`wid` = `w`.`wid` WHERE `p`.`lid` = (SELECT `lid` FROM `langs` WHERE `lang` = 'Catalan')) SELECT `q`.`pid`, `p`.`title`, COUNT(*) AS `qualifying_word_count` FROM `qualified_words` `q` JOIN `pages` `p` ON `q`.`pid` = `p`.`pid` WHERE `q`.`page_occurrences` > 5 AND `q`.`global_occurrences` > 1000 GROUP BY `q`.`pid`, `p`.`title` HAVING COUNT(*) >= 1;",
+    "evidence": "The query uses a Common Table Expression (CTE) named `qualified_words` to find all combinations of pages and words where both the page-specific occurrences and global occurrences meet the thresholds (page_occurrences > 5 and global_occurrences > 1000). It then joins this result with the `pages` table to get the page titles. Finally, it groups by page ID and title, using HAVING to ensure each group has at least one qualifying word.",
+    "complexity_score": 27,
+    "difficulty": "moderate",
+    "target_difficulty": "challenging",
+    "was_redirected": true,
+    "was_refined": false,
+    "status": "invalid_quality",
+    "metadata": {
+      "tables": [
+        "pages",
+        "pages_words",
+        "words"
+      ],
+      "gen_attempts": 1,
+      "gen_timestamp": "2026-04-26T10:12:01.377"
+    },
+    "sql_old": "WITH `qualified_words` AS (SELECT `p`.`pid`, `pw`.`wid`, `pw`.`occurrences` AS `page_occurrences`, `w`.`occurrences` AS `global_occurrences` FROM `pages` `p` JOIN `pages_words` `pw` ON `p`.`pid` = `pw`.`pid` JOIN `words` `w` ON `pw`.`wid` = `w`.`wid`) SELECT `q`.`pid`, `p`.`title`, COUNT(*) AS `qualifying_word_count` FROM `qualified_words` `q` JOIN `pages` `p` ON `q`.`pid` = `p`.`pid` WHERE `q`.`page_occurrences` > 5 AND `q`.`global_occurrences` > 1000 GROUP BY `q`.`pid`, `p`.`title` HAVING COUNT(*) >= 1;",
+    "fix_timestamp": "2026-05-15T18:41:24.988945",
+    "execution_result_preview": "[]",
+    "execution_time": 0.00021076202392578125,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "The SQL query was designed to find Catalan Wikipedia pages that have at least one word occurring more than 5 times on the page and more than 1000 times globally. The query correctly constructs a CTE to identify such word-page pairs and then groups them by page to count how many qualifying words exist per page. However, the SQL execution result is empty, which means no pages met these criteria. Without additional context or confirmation of the actual data, we cannot definitively say whether this is correct or not. The query logic appears sound, but the lack of results suggests either no such pages exist or there may be issues with the underlying data.",
+      "sql_output": []
+    },
+    "validation_timestamp": "2026-05-16T15:51:26.717",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T05:22:21.508",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 3232,
+    "db_id": "app_store",
+    "question": "Find the average sentiment polarity for each app category, but only include categories where the average sentiment polarity is higher than 0.75. Also, categorize apps as 'Highly Positive' if their average sentiment polarity is above 0.85, otherwise 'Positive'.",
+    "sql": "WITH `AppSentimentSummary` AS (\n  SELECT \n    `p`.`Category`,\n    AVG(CAST(`u`.`Sentiment_Polarity` AS REAL)) AS `AvgPolarity`\n  FROM \n    `playstore` `p`\n  JOIN \n    `user_reviews` `u`\n  ON \n    `p`.`App` = `u`.`App`\n  GROUP BY \n    `p`.`Category`\n)\nSELECT\n  `Category`,\n  `AvgPolarity`,\n  CASE\n    WHEN `AvgPolarity` > 0.85 THEN 'Highly Positive'\n    ELSE 'Positive'\n  END AS `SentimentCategory`\nFROM\n  `AppSentimentSummary`\nWHERE\n  `AvgPolarity` > 0.75;",
+    "evidence": "The query joins the 'playstore' and 'user_reviews' tables on the 'App' column to associate app categories with their user reviews. A Common Table Expression (CTE) named 'AppSentimentSummary' calculates the average sentiment polarity per category. The outer query filters these averages using HAVING and classifies them into 'Highly Positive' or 'Positive' based on thresholds.",
+    "complexity_score": 27,
+    "difficulty": "moderate",
+    "target_difficulty": "challenging",
+    "was_redirected": true,
+    "was_refined": false,
+    "status": "invalid_quality",
+    "metadata": {
+      "tables": [
+        "user_reviews",
+        "playstore"
+      ],
+      "gen_attempts": 1,
+      "gen_timestamp": "2026-04-26T15:11:19.873"
+    },
+    "sql_old": "WITH `AppSentimentSummary` AS (\n  SELECT \n    `p`.`Category`,\n    AVG(`u`.`Sentiment_Polarity`) AS `AvgPolarity`\n  FROM \n    `playstore` `p`\n  JOIN \n    `user_reviews` `u`\n  ON \n    `p`.`App` = `u`.`App`\n  GROUP BY \n    `p`.`Category`\n)\nSELECT\n  `Category`,\n  `AvgPolarity`,\n  CASE\n    WHEN `AvgPolarity` > 0.85 THEN 'Highly Positive'\n    ELSE 'Positive'\n  END AS `SentimentCategory`\nFROM\n  `AppSentimentSummary`\nHAVING\n  `AvgPolarity` > 0.75;",
+    "fix_timestamp": "2026-05-15T19:06:25.331567",
+    "execution_result_preview": "[]",
+    "execution_time": 0.05587935447692871,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "The SQL query was designed to return the average sentiment polarity for each app category where the average exceeds 0.75, along with a classification as 'Highly Positive' or 'Positive'. However, the SQL execution returned an empty result, indicating that there are no categories meeting the specified condition (`AvgPolarity` > 0.75). This may be due to the actual data not containing any such categories or potential issues in the calculation or filtering logic. While the structure and logic of the query align with the question's requirements, the absence of results implies it does not provide the intended answer.",
+      "sql_output": []
+    },
+    "validation_timestamp": "2026-05-16T16:07:47.609",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T05:55:02.201",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 3636,
+    "db_id": "genes",
+    "question": "Find all essential genes that are part of translation complexes and have at least two different localizations recorded across the 'Genes' and 'Classification' tables.",
+    "sql": "WITH `LocalizationCounts` AS (\n  SELECT `g`.`GeneID`, \n         COUNT(DISTINCT `c`.`Localization`) AS `DistinctLocalizations`\n  FROM `Genes` AS `g`\n  LEFT JOIN `Classification` AS `c`\n    ON `g`.`GeneID` = `c`.`GeneID`\n  WHERE `g`.`Essential` = 'Essential'\n    AND `g`.`Complex` = 'Translation complexes'\n  GROUP BY `g`.`GeneID`\n)\nSELECT `g`.`GeneID`, `g`.`Function`, `g`.`Localization` AS `PrimaryLocalization`, `c`.`Localization` AS `SecondaryLocalization`\nFROM `Genes` AS `g`\nLEFT JOIN `Classification` AS `c`\n  ON `g`.`GeneID` = `c`.`GeneID`\nWHERE `g`.`Essential` = 'Essential'\n  AND `g`.`Complex` = 'Translation complexes'\n  AND `g`.`GeneID` IN (\n    SELECT `LocalizationCounts`.`GeneID`\n    FROM `LocalizationCounts`\n    WHERE `LocalizationCounts`.`DistinctLocalizations` >= 2\n  )\nGROUP BY `g`.`GeneID`, `g`.`Function`, `g`.`Localization`, `c`.`Localization`\nHAVING COUNT(DISTINCT `c`.`Localization`) >= 2;",
+    "evidence": "The question involves identifying essential genes associated with translation complexes and ensuring they have at least two distinct localizations. The solution uses a Common Table Expression (CTE) named `LocalizationCounts` to count the number of distinct localizations per gene. This CTE joins the `Genes` and `Classification` tables on `GeneID`. The main query selects genes meeting the criteria and ensures that at least two distinct localizations exist by using the HAVING clause. The CASE logic is implicit in filtering for `Essential` and `Translation complexes`.",
+    "complexity_score": 33,
+    "difficulty": "challenging",
+    "target_difficulty": "challenging",
+    "was_redirected": false,
+    "was_refined": false,
+    "status": "invalid_quality",
+    "metadata": {
+      "tables": [
+        "Genes",
+        "Classification"
+      ],
+      "gen_attempts": 1,
+      "gen_timestamp": "2026-04-26T17:11:01.306"
+    },
+    "sql_old": "WITH `LocalizationCounts` AS (\n  SELECT `g`.`GeneID`, \n         COUNT(DISTINCT `c`.`Localization`) AS `DistinctLocalizations`\n  FROM `Genes` AS `g`\n  LEFT JOIN `Classification` AS `c`\n    ON `g`.`GeneID` = `c`.`GeneID`\n  WHERE `g`.`Essential` = 'Essential'\n    AND `g`.`Complex` = 'Translation complexes'\n  GROUP BY `g`.`GeneID`\n)\nSELECT `g`.`GeneID`, `g`.`Function`, `g`.`Localization` AS `PrimaryLocalization`, `c`.`Localization` AS `SecondaryLocalization`\nFROM `Genes` AS `g`\nLEFT JOIN `Classification` AS `c`\n  ON `g`.`GeneID` = `c`.`GeneID`\nWHERE `g`.`Essential` = 'Essential'\n  AND `g`.`Complex` = 'Translation complexes'\n  AND EXISTS (\n    SELECT 1\n    FROM `LocalizationCounts`\n    WHERE `LocalizationCounts`.`GeneID` = `g`.`GeneID`\n      AND `LocalizationCounts`.`DistinctLocalizations` >= 2\n  )\nHAVING COUNT(DISTINCT `c`.`Localization`) >= 2;",
+    "fix_timestamp": "2026-05-15T19:16:32.658772",
+    "execution_result_preview": "[]",
+    "execution_time": 0.0009424686431884766,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "The SQL query aims to find essential genes involved in translation complexes with at least two distinct localizations. However, the final result is empty, which could mean either there are no such genes in the database or the query is flawed. Additionally, the GROUP BY clause includes too many columns (`g`.`GeneID`, `g`.`Function`, `g`.`Localization`, `c`.`Localization`), causing unnecessary granularity and possibly leading to incorrect aggregation. The use of `HAVING COUNT(DISTINCT c.Localization) >= 2` is redundant since the LocalizationCounts CTE already ensures this condition. Lastly, selecting both `g`.`Localization` as `PrimaryLocalization` and `c`.`Localization` as `SecondaryLocalization` may not correctly represent multiple localizations due to how the join and grouping work. These issues likely contribute to the empty result set, making it unclear if the database lacks matching records or if the query is incorrectly structured.",
+      "sql_output": []
+    },
+    "validation_timestamp": "2026-05-16T16:13:14.029",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T06:13:23.237",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 3676,
+    "db_id": "legislator",
+    "question": "Find the legislators who have served more than one term in the House and whose party has changed at least once during their terms.",
+    "sql": "WITH `term_counts` AS (\n  SELECT `t`.`bioguide`, COUNT(*) AS `total_terms`\n  FROM `current-terms` `t`\n  WHERE `t`.`type` = 'rep'\n  GROUP BY `t`.`bioguide`\n  HAVING COUNT(*) > 1\n),\n`party_changes` AS (\n  SELECT `t`.`bioguide`\n  FROM `current-terms` `t`\n  WHERE `t`.`type` = 'rep'\n  GROUP BY `t`.`bioguide`\n  HAVING COUNT(DISTINCT `t`.`party`) > 1\n)\nSELECT `c`.`first_name`, `c`.`last_name`, `t`.`party`, `t`.`start`, `t`.`end`\nFROM `current` `c`\nJOIN `current-terms` `t` ON `c`.`bioguide_id` = `t`.`bioguide`\nWHERE `t`.`type` = 'rep'\n  AND `c`.`bioguide_id` IN (\n    SELECT `term_counts`.`bioguide`\n    FROM `term_counts`\n    INTERSECT\n    SELECT `party_changes`.`bioguide`\n    FROM `party_changes`\n  )\nORDER BY `t`.`start` DESC;",
+    "evidence": "1. `term_counts`: Counts how many times a legislator has served in the House (`type` = 'rep') and filters those with more than one term.\n2. `party_changes`: Identifies legislators who have switched parties during their terms (non-null `party_affiliations` and more than one unique party).\n3. The main query joins the `current` and `current-terms` tables using `bioguide_id` and selects those who appear in both `term_counts` and `party_changes` using an INTERSECT clause.\n4. Results include the legislator's name, party, and term dates.",
+    "complexity_score": 37,
+    "difficulty": "challenging",
+    "target_difficulty": "challenging",
+    "was_redirected": false,
+    "was_refined": false,
+    "status": "judge_failed",
+    "metadata": {
+      "tables": [
+        "current",
+        "current-terms"
+      ],
+      "gen_attempts": 1,
+      "gen_timestamp": "2026-04-26T17:23:13.870"
+    },
+    "sql_old": "WITH `term_counts` AS (\n  SELECT `t`.`bioguide`, COUNT(*) AS `total_terms`\n  FROM `current-terms` `t`\n  WHERE `t`.`type` = 'rep'\n  GROUP BY `t`.`bioguide`\n  HAVING COUNT(*) > 1\n),\n`party_changes` AS (\n  SELECT `t`.`bioguide`, COUNT(`t`.`party`) AS `party_switches`\n  FROM `current-terms` `t`\n  WHERE `t`.`party_affiliations` IS NOT NULL AND `t`.`type` = 'rep'\n  GROUP BY `t`.`bioguide`\n  HAVING COUNT(`t`.`party`) > 1\n)\nSELECT `c`.`first_name`, `c`.`last_name`, `c`.`party`, `t`.`start`, `t`.`end`\nFROM `current` `c`\nJOIN `current-terms` `t` ON `c`.`bioguide_id` = `t`.`bioguide`\nWHERE `t`.`type` = 'rep'\nAND `c`.`bioguide_id` IN (\n  SELECT `term_counts`.`bioguide`\n  FROM `term_counts`\n  INTERSECT\n  SELECT `party_changes`.`bioguide`\n  FROM `party_changes`\n)\nORDER BY `t`.`start` DESC;",
+    "fix_timestamp": "2026-05-15T19:17:17.548738",
+    "execution_result_preview": "[('Gregorio', 'Sablan', 'Democrat', '2017-01-03', '2019-01-03'), ('Gregorio', 'Sablan', 'Independent', '2015-01-06', '2017-01-03'), ('Gregorio', 'Sablan', 'Democrat', '2013-01-03', '2015-01-03'), ('Gregorio', 'Sablan', 'Democrat', '2011-01-05', '2013-01-03'), ('Gregorio', 'Sablan', 'Democrat', '2009-01-06', '2011-01-03')]",
+    "execution_time": 0.0018846988677978516,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "LLM Judge gagal generate response valid (timeout atau parse error)",
+      "sql_output": [
+        [
+          "Gregorio",
+          "Sablan",
+          "Democrat",
+          "2017-01-03",
+          "2019-01-03"
+        ],
+        [
+          "Gregorio",
+          "Sablan",
+          "Independent",
+          "2015-01-06",
+          "2017-01-03"
+        ],
+        [
+          "Gregorio",
+          "Sablan",
+          "Democrat",
+          "2013-01-03",
+          "2015-01-03"
+        ],
+        [
+          "Gregorio",
+          "Sablan",
+          "Democrat",
+          "2011-01-05",
+          "2013-01-03"
+        ],
+        [
+          "Gregorio",
+          "Sablan",
+          "Democrat",
+          "2009-01-06",
+          "2011-01-03"
+        ]
+      ],
+      "judge_error": "generation_failed"
+    },
+    "validation_timestamp": "2026-05-16T16:13:54.472",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T06:17:18.210",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 3708,
+    "db_id": "sales_in_weather",
+    "question": "Find the top 5 items that had the highest average daily sales during days when the associated weather station recorded snowfall (assumed to be any day where the store's sales were zero for all items).",
+    "sql": "WITH `snowy_days` AS (\n  SELECT DISTINCT `w`.`date`\n  FROM `weather` AS `w`\n  INNER JOIN `relation` AS `r` ON `w`.`station_nbr` = `r`.`station_nbr`\n  INNER JOIN `sales_in_weather` AS `s` ON `s`.`store_nbr` = `r`.`store_nbr` AND `s`.`date` = `w`.`date`\n  WHERE `w`.`snowfall` > 0\n    AND NOT EXISTS (\n      SELECT 1\n      FROM `sales_in_weather` AS `sw2`\n      WHERE `sw2`.`date` = `w`.`date`\n        AND `sw2`.`store_nbr` = `s`.`store_nbr`\n        AND `sw2`.`units` > 0\n    )\n)\nSELECT `item_nbr`, AVG(`units`) AS `avg_units`\nFROM `sales_in_weather`\nWHERE `date` IN (SELECT `date` FROM `snowy_days`)\nGROUP BY `item_nbr`\nHAVING COUNT(CASE WHEN `units` > 0 THEN 1 ELSE NULL END) > 0\nORDER BY `avg_units` DESC\nLIMIT 5;",
+    "evidence": "The query identifies dates where all items at a store had zero sales as 'snowy days'. It then calculates the average daily sales for each item during these snowy days and returns the top 5 items with the highest average sales. `snowy_days` is a CTE that filters such dates, and `HAVING` ensures only items with positive sales on those days are considered.",
+    "complexity_score": 46,
+    "difficulty": "challenging",
+    "target_difficulty": "challenging",
+    "was_redirected": false,
+    "was_refined": false,
+    "status": "invalid_quality",
+    "metadata": {
+      "tables": [
+        "relation",
+        "sales_in_weather"
+      ],
+      "gen_attempts": 1,
+      "gen_timestamp": "2026-04-26T17:33:50.138"
+    },
+    "sql_old": "WITH `snowy_days` AS (\n  SELECT DISTINCT `sales_in_weather`.`date`\n  FROM `sales_in_weather`\n  INNER JOIN `relation` ON `sales_in_weather`.`store_nbr` = `relation`.`store_nbr`\n  WHERE `sales_in_weather`.`units` = 0\n    AND NOT EXISTS (\n      SELECT 1\n      FROM `sales_in_weather` AS `sw2`\n      WHERE `sw2`.`date` = `sales_in_weather`.`date`\n        AND `sw2`.`store_nbr` = `sales_in_weather`.`store_nbr`\n        AND `sw2`.`units` > 0\n    )\n)\nSELECT `item_nbr`, AVG(`units`) AS `avg_units`\nFROM `sales_in_weather`\nWHERE `date` IN (SELECT `date` FROM `snowy_days`)\nGROUP BY `item_nbr`\nHAVING COUNT(CASE WHEN `units` > 0 THEN 1 ELSE NULL END) > 0\nORDER BY `avg_units` DESC\nLIMIT 5;",
+    "fix_timestamp": "2026-05-15T19:18:15.530108",
+    "execution_result_preview": "[]",
+    "execution_time": 1.3417434692382812,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "The SQL query does not return any results, which may indicate either there are no items with positive sales on snowy days or there is an issue with the logic. The empty result means it cannot provide the top 5 items as requested in the question. Additionally, the logic for identifying 'snowy days' might be flawed because it joins the 'sales_in_weather' table twice and uses a condition that may exclude valid snowy days incorrectly. The result is incomplete and irrelevant for answering the question.",
+      "sql_output": []
+    },
+    "validation_timestamp": "2026-05-16T16:14:36.037",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T06:22:09.623",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 3714,
+    "db_id": "app_store",
+    "question": "Find the top 3 apps with the highest average positive sentiment score among user reviews, but only for apps that have at least 1000 installs and an average rating of 4.0 or higher. Show the app name, average rating, and average sentiment polarity.",
+    "sql": "WITH `filtered_apps` AS (SELECT p.`App`, AVG(p.`Rating`) AS `avg_rating`, AVG(CAST(u.`Sentiment_Polarity` AS REAL)) AS `avg_positive_sentiment` FROM `playstore` p JOIN `user_reviews` u ON p.`App` = u.`App` WHERE p.`Installs` NOT LIKE '%+' AND CAST(REPLACE(p.`Installs`, ',', '') AS INTEGER) >= 1000 GROUP BY p.`App` HAVING `avg_rating` >= 4.0) SELECT `App`, `avg_rating`, `avg_positive_sentiment` FROM `filtered_apps` ORDER BY `avg_positive_sentiment` DESC LIMIT 3;",
+    "evidence": "The query calculates the average rating and average positive sentiment for each app by joining the 'playstore' and 'user_reviews' tables. It filters out apps with less than 1000 installs and an average rating below 4.0 using a CTE and HAVING clause. The results are ordered by average positive sentiment and limited to the top 3.",
+    "complexity_score": 40,
+    "difficulty": "challenging",
+    "target_difficulty": "challenging",
+    "was_redirected": false,
+    "was_refined": false,
+    "status": "invalid_quality",
+    "metadata": {
+      "tables": [
+        "playstore",
+        "user_reviews"
+      ],
+      "gen_attempts": 1,
+      "gen_timestamp": "2026-04-26T17:35:21.242"
+    },
+    "sql_old": "WITH `filtered_apps` AS (SELECT `App`, AVG(`Rating`) AS `avg_rating`, SUM(CASE WHEN `Sentiment` = 'Positive' THEN `Sentiment_Polarity` ELSE 0 END) / COUNT(*) AS `avg_positive_sentiment` FROM `playstore` p JOIN `user_reviews` u ON p.`App` = u.`App` GROUP BY `App` HAVING `avg_rating` >= 4.0 AND (SELECT `Installs` FROM `playstore` WHERE `App` = p.`App`) >= 1000) SELECT `App`, `avg_rating`, `avg_positive_sentiment` FROM `filtered_apps` ORDER BY `avg_positive_sentiment` DESC LIMIT 3;",
+    "fix_timestamp": "2026-05-15T19:18:29.413815",
+    "execution_result_preview": "[]",
+    "execution_time": 0.0012097358703613281,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "The SQL query did not return any results, which means it failed to identify the top 3 apps as requested in the question. This could be due to no apps meeting the criteria of having at least 1000 installs, an average rating of 4.0 or higher, and having user reviews with positive sentiment. However, since the output is empty, it does not answer the question.",
+      "sql_output": []
+    },
+    "validation_timestamp": "2026-05-16T16:14:39.180",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T06:23:34.112",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 3776,
+    "db_id": "works_cycles",
+    "question": "List the top 5 salespersons along with their total sales for customers who belong to stores that have more than 10 employees and whose annual sales exceed $1,000,000. Include a flag indicating whether the salesperson's current year sales exceeded their last year's sales.",
+    "sql": "WITH `StoreDetails` AS (\n    SELECT \n        `BusinessEntityID`, \n        `Name`, \n        `Demographics`, \n        `SalesPersonID` \n    FROM `Store` \n    WHERE `Demographics` LIKE '%<NumberEmployees>10%</NumberEmployees>' \n      AND `Demographics` LIKE '%<AnnualSales>1000000%</AnnualSales>'\n), \n`CustomerStoreMapping` AS (\n    SELECT \n        `Customer`.`CustomerID`, \n        `Customer`.`StoreID`, \n        `StoreDetails`.`SalesPersonID` \n    FROM `Customer` \n    INNER JOIN `StoreDetails` \n        ON `Customer`.`StoreID` = `StoreDetails`.`BusinessEntityID`\n)\nSELECT \n    `sp`.`BusinessEntityID` AS `SalesPersonID`, \n    `p`.`FirstName` || ' ' || `p`.`LastName` AS `SalesPersonName`, \n    SUM(`sp`.`SalesYTD`) AS `TotalSalesYTD`, \n    SUM(`sp`.`SalesLastYear`) AS `TotalSalesLastYear`, \n    CASE \n        WHEN SUM(`sp`.`SalesYTD`) > SUM(`sp`.`SalesLastYear`) THEN 'Yes' \n        ELSE 'No' \n    END AS `ImprovedPerformance` \nFROM `CustomerStoreMapping` AS `csm` \nINNER JOIN `SalesPerson` AS `sp` \n    ON `csm`.`SalesPersonID` = `sp`.`BusinessEntityID` \nINNER JOIN `Person` AS `p` \n    ON `sp`.`BusinessEntityID` = `p`.`BusinessEntityID` \nGROUP BY `sp`.`BusinessEntityID`, `p`.`FirstName`, `p`.`LastName` \nHAVING SUM(`sp`.`SalesYTD`) > 0 \nORDER BY `TotalSalesYTD` DESC \nLIMIT 5",
+    "evidence": "This query uses two CTEs: `StoreDetails` filters stores with more than 10 employees and annual sales over $1,000,000. The `CustomerStoreMapping` links these stores to their respective customers via the StoreID. In the main query, we join the mapping with the `SalesPerson` table on the SalesPersonID. We aggregate sales data using SUM() and include a CASE statement to indicate if the salesperson's performance improved compared to the previous year. The result is filtered using HAVING to exclude zero sales and ordered by TotalSalesYTD to get the top 5 performers.",
+    "complexity_score": 36,
+    "difficulty": "challenging",
+    "target_difficulty": "challenging",
+    "was_redirected": false,
+    "was_refined": false,
+    "status": "invalid_quality",
+    "metadata": {
+      "tables": [
+        "Customer",
+        "Store",
+        "SalesPerson"
+      ],
+      "gen_attempts": 1,
+      "gen_timestamp": "2026-04-26T17:54:01.511"
+    },
+    "sql_old": "WITH `StoreDetails` AS (SELECT `BusinessEntityID`, `Name`, `Demographics`, `SalesPersonID` FROM `Store` WHERE `Demographics` LIKE '%<NumberEmployees>10%</NumberEmployees>' AND `Demographics` LIKE '%<AnnualSales>1000000%</AnnualSales>'), `CustomerStoreMapping` AS (SELECT `Customer`.`CustomerID`, `Customer`.`StoreID`, `StoreDetails`.`SalesPersonID` FROM `Customer` INNER JOIN `StoreDetails` ON `Customer`.`StoreID` = `StoreDetails`.`BusinessEntityID`) SELECT `sp`.`BusinessEntityID` AS `SalesPersonID`, `sp`.`Name` AS `SalesPersonName`, SUM(`sp`.`SalesYTD`) AS `TotalSalesYTD`, SUM(`sp`.`SalesLastYear`) AS `TotalSalesLastYear`, CASE WHEN SUM(`sp`.`SalesYTD`) > SUM(`sp`.`SalesLastYear`) THEN 'Yes' ELSE 'No' END AS `ImprovedPerformance` FROM `CustomerStoreMapping` AS `csm` INNER JOIN `SalesPerson` AS `sp` ON `csm`.`SalesPersonID` = `sp`.`BusinessEntityID` GROUP BY `sp`.`BusinessEntityID`, `sp`.`Name` HAVING SUM(`sp`.`SalesYTD`) > 0 ORDER BY `TotalSalesYTD` DESC LIMIT 5",
+    "fix_timestamp": "2026-05-15T19:19:26.083628",
+    "execution_result_preview": "[]",
+    "execution_time": 0.00064849853515625,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "The SQL query does not return any results, which could be due to one or more reasons such as incorrect filtering conditions, lack of matching data, or improper joins. While the structure of the query aligns with the requirements specified in the question (filtering stores, linking to customers, aggregating sales, and comparing years), an empty result set implies it does not answer the question effectively since there are no salespersons listed as requested.",
+      "sql_output": []
+    },
+    "validation_timestamp": "2026-05-16T16:15:04.018",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T06:27:34.425",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 4037,
+    "db_id": "sales",
+    "question": "List the salespersons who have sold at least three different products with a total quantity exceeding 1000 units for each of those products, and also display the full names of the customers associated with those sales.",
+    "sql": "WITH `ProductSalesSummary` AS (\n  SELECT \n    `Sales`.`SalesPersonID`,\n    `Sales`.`ProductID`,\n    SUM(`Sales`.`Quantity`) AS `TotalQuantity`\n  FROM `Sales`\n  GROUP BY `Sales`.`SalesPersonID`, `Sales`.`ProductID`\n  HAVING SUM(`Sales`.`Quantity`) > 1000\n),\n`QualifiedSalesPersons` AS (\n  SELECT `SalesPersonID`\n  FROM `ProductSalesSummary`\n  GROUP BY `SalesPersonID`\n  HAVING COUNT(DISTINCT `ProductID`) >= 3\n)\nSELECT\n  `Employees`.`EmployeeID` AS `SalesPersonID`,\n  `Employees`.`FirstName`,\n  `Employees`.`MiddleInitial`,\n  `Employees`.`LastName`,\n  `Customers`.`FirstName` AS `CustomerFirstName`,\n  `Customers`.`MiddleInitial` AS `CustomerMiddleInitial`,\n  `Customers`.`LastName` AS `CustomerLastName`\nFROM `Sales`\nJOIN `Employees` ON `Sales`.`SalesPersonID` = `Employees`.`EmployeeID`\nJOIN `Customers` ON `Sales`.`CustomerID` = `Customers`.`CustomerID`\nWHERE `Sales`.`SalesPersonID` IN (SELECT `SalesPersonID` FROM `QualifiedSalesPersons`);",
+    "evidence": "The query calculates high-volume product sales per salesperson using a CTE named `ProductSalesSummary`. It filters for products where total quantity exceeds 1000 units using HAVING. The main query joins the Sales and Customers tables to retrieve customer details and uses GROUP_CONCAT with a CASE expression to list the relevant product IDs. The final HAVING clause ensures that only salespersons with at least three distinct high-volume products are included.",
+    "complexity_score": 34,
+    "difficulty": "challenging",
+    "target_difficulty": "challenging",
+    "was_redirected": false,
+    "was_refined": false,
+    "status": "judge_failed",
+    "metadata": {
+      "tables": [
+        "Sales",
+        "Customers"
+      ],
+      "gen_attempts": 1,
+      "gen_timestamp": "2026-04-26T19:10:18.391"
+    },
+    "sql_old": "WITH `ProductSalesSummary` AS (\n  SELECT \n    `Sales`.`SalesPersonID`,\n    `Sales`.`ProductID`,\n    SUM(`Sales`.`Quantity`) AS `TotalQuantity`\n  FROM `Sales`\n  GROUP BY `Sales`.`SalesPersonID`, `Sales`.`ProductID`\n  HAVING SUM(`Sales`.`Quantity`) > 1000\n)\nSELECT\n  `Sales`.`SalesPersonID`,\n  `Customers`.`FirstName`,\n  `Customers`.`MiddleInitial`,\n  `Customers`.`LastName`,\n  GROUP_CONCAT(\n    CASE WHEN `ProductSalesSummary`.`ProductID` IS NOT NULL THEN `ProductSalesSummary`.`ProductID` END\n  ) AS `HighVolumeProducts`\nFROM `Sales`\nJOIN `Customers` ON `Sales`.`CustomerID` = `Customers`.`CustomerID`\nLEFT JOIN `ProductSalesSummary` ON `Sales`.`SalesPersonID` = `ProductSalesSummary`.`SalesPersonID`\n  AND `Sales`.`ProductID` = `ProductSalesSummary`.`ProductID`\nGROUP BY `Sales`.`SalesPersonID`, `Customers`.`CustomerID`\nHAVING COUNT(DISTINCT `ProductSalesSummary`.`ProductID`) >= 3;",
+    "fix_timestamp": "2026-05-15T16:06:32.993055",
+    "execution_result_preview": "[(17, 'Albert', 'i', 'Ringer', 'Joseph', None, 'White'), (5, 'Innes', 'e', 'del Castillo', 'Austin', 'M', 'Jai'), (8, 'Morningstar', 'r', 'Greene', 'Lauren', 'W', 'Cooper'), (1, 'Abraham', 'e', 'Bennet', 'Clarence', 'L', 'Zeng'), (14, 'Heather', 'c', 'McBadden', 'Preston', None, 'Perez')]",
+    "execution_time": 2.229081392288208,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "LLM Judge gagal generate response valid (timeout atau parse error)",
+      "sql_output": [
+        [
+          17,
+          "Albert",
+          "i",
+          "Ringer",
+          "Joseph",
+          null,
+          "White"
+        ],
+        [
+          5,
+          "Innes",
+          "e",
+          "del Castillo",
+          "Austin",
+          "M",
+          "Jai"
+        ],
+        [
+          8,
+          "Morningstar",
+          "r",
+          "Greene",
+          "Lauren",
+          "W",
+          "Cooper"
+        ],
+        [
+          1,
+          "Abraham",
+          "e",
+          "Bennet",
+          "Clarence",
+          "L",
+          "Zeng"
+        ],
+        [
+          14,
+          "Heather",
+          "c",
+          "McBadden",
+          "Preston",
+          null,
+          "Perez"
+        ],
+        [
+          14,
+          "Heather",
+          "c",
+          "McBadden",
+          "Eduardo",
+          null,
+          "Walker"
+        ],
+        [
+          5,
+          "Innes",
+          "e",
+          "del Castillo",
+          "Shaun",
+          "N",
+          "Andersen"
+        ],
+        [
+          20,
+          "Dean",
+          "t",
+          "Straight",
+          "Jenny",
+          "S",
+          "Liang"
+        ],
+        [
+          1,
+          "Abraham",
+          "e",
+          "Bennet",
+          "Aaron",
+          null,
+          "Alexander"
+        ],
+        [
+          11,
+          "Livia",
+          "a",
+          "Karsen",
+          "Katherine",
+          "R",
+          "Cook"
+        ],
+        [
+          2,
+          "Reginald",
+          "l",
+          "Blotchet-Halls",
+          "Caleb",
+          null,
+          "Li"
+        ],
+        [
+          17,
+          "Albert",
+          "i",
+          "Ringer",
+          "Morgan",
+          "M",
+          "Hill"
+        ],
+        [
+          20,
+          "Dean",
+          "t",
+          "Straight",
+          "Deb",
+          null,
+          "Waldal"
+        ],
+        [
+          8,
+          "Morningstar",
+          "r",
+          "Greene",
+          "Robin",
+          null,
+          "Ortega"
+        ],
+        [
+          22,
+          "Johnson",
+          "h",
+          "White",
+          "Isabella",
+          "A",
+          "Evans"
+        ],
+        [
+          3,
+          "Cheryl",
+          "a",
+          "Carson",
+          "Timothy",
+          "L",
+          "Sanders"
+        ],
+        [
+          17,
+          "Albert",
+          "i",
+          "Ringer",
+          "Joseph",
+          null,
+          "White"
+        ],
+        [
+          5,
+          "Innes",
+          "e",
+          "del Castillo",
+          "Austin",
+          "M",
+          "Jai"
+        ],
+        [
+          8,
+          "Morningstar",
+          "r",
+          "Greene",
+          "Lauren",
+          "W",
+          "Cooper"
+        ],
+        [
+          1,
+          "Abraham",
+          "e",
+          "Bennet",
+          "Clarence",
+          "L",
+          "Zeng"
+        ],
+        [
+          14,
+          "Heather",
+          "c",
+          "McBadden",
+          "Preston",
+          null,
+          "Perez"
+        ],
+        [
+          14,
+          "Heather",
+          "c",
+          "McBadden",
+          "Eduardo",
+          null,
+          "Walker"
+        ],
+        [
+          5,
+          "Innes",
+          "e",
+          "del Castillo",
+          "Shaun",
+          "N",
+          "Andersen"
+        ],
+        [
+          20,
+          "Dean",
+          "t",
+          "Straight",
+          "Jenny",
+          "S",
+          "Liang"
+        ],
+        [
+          1,
+          "Abraham",
+          "e",
+          "Bennet",
+          "Aaron",
+          null,
+          "Alexander"
+        ],
+        [
+          11,
+          "Livia",
+          "a",
+          "Karsen",
+          "Katherine",
+          "R",
+          "Cook"
+        ],
+        [
+          2,
+          "Reginald",
+          "l",
+          "Blotchet-Halls",
+          "Caleb",
+          null,
+          "Li"
+        ],
+        [
+          17,
+          "Albert",
+          "i",
+          "Ringer",
+          "Morgan",
+          "M",
+          "Hill"
+        ],
+        [
+          20,
+          "Dean",
+          "t",
+          "Straight",
+          "Deb",
+          null,
+          "Waldal"
+        ],
+        [
+          6,
+          "Ann",
+          "u",
+          "Dull",
+          "Kathleen",
+          "A",
+          "Rubio"
+        ],
+        [
+          10,
+          "Sheryl",
+          "u",
+          "Hunter",
+          "Austin",
+          null,
+          "Zhang"
+        ],
+        [
+          1,
+          "Abraham",
+          "e",
+          "Bennet",
+          "Mario",
+          "H",
+          "Rai"
+        ],
+        [
+          12,
+          "Charlene",
+          "o",
+          "Locksley",
+          "Danny",
+          "J",
+          "Vazquez"
+        ],
+        [
+          7,
+          "Marjorie",
+          "r",
+          "Green",
+          "Gabrielle",
+          null,
+          "Price"
+        ],
+        [
+          21,
+          "Dirk",
+          "t",
+          "Stringer",
+          "Tina",
+          "J",
+          "Lopez"
+        ],
+        [
+          21,
+          "Dirk",
+          "t",
+          "Stringer",
+          "Jared",
+          "A",
+          "Gray"
+        ],
+        [
+          12,
+          "Charlene",
+          "o",
+          "Locksley",
+          "Alicia",
+          "A",
+          "Chapman"
+        ],
+        [
+          4,
+          "Michel",
+          "e",
+          "DeFrance",
+          "Levi",
+          null,
+          "Prasad"
+        ],
+        [
+          7,
+          "Marjorie",
+          "r",
+          "Green",
+          "Caitlin",
+          "A",
+          "Howard"
+        ],
+        [
+          18,
+          "Anne",
+          "i",
+          "Ringer",
+          "Micheal",
+          null,
+          "Vazquez"
+        ],
+        [
+          9,
+          "Burt",
+          "r",
+          "Gringlesby",
+          "Eduardo",
+          "G",
+          "Butler"
+        ],
+        [
+          1,
+          "Abraham",
+          "e",
+          "Bennet",
+          "Shelley",
+          "N",
+          "Dyck"
+        ],
+        [
+          4,
+          "Michel",
+          "e",
+          "DeFrance",
+          "Isabella",
+          null,
+          "Mitchell"
+        ],
+        [
+          6,
+          "Ann",
+          "u",
+          "Dull",
+          "Kathleen",
+          "A",
+          "Rubio"
+        ],
+        [
+          10,
+          "Sheryl",
+          "u",
+          "Hunter",
+          "Austin",
+          null,
+          "Zhang"
+        ],
+        [
+          1,
+          "Abraham",
+          "e",
+          "Bennet",
+          "Mario",
+          "H",
+          "Rai"
+        ],
+        [
+          12,
+          "Charlene",
+          "o",
+          "Locksley",
+          "Danny",
+          "J",
+          "Vazquez"
+        ],
+        [
+          7,
+          "Marjorie",
+          "r",
+          "Green",
+          "Gabrielle",
+          null,
+          "Price"
+        ],
+        [
+          21,
+          "Dirk",
+          "t",
+          "Stringer",
+          "Tina",
+          "J",
+          "Lopez"
+        ],
+        [
+          21,
+          "Dirk",
+          "t",
+          "Stringer",
+          "Jared",
+          "A",
+          "Gray"
+        ]
+      ],
+      "judge_error": "generation_failed"
+    },
+    "validation_timestamp": "2026-05-16T15:28:08.822",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T06:42:51.272",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 4195,
+    "db_id": "language_corpus",
+    "question": "Find the top 5 Wikipedia pages in Catalan where the number of unique words is at least twice as high as the average number of unique words across all pages, and for each page, determine if it has more than 100 occurrences of any single word.",
+    "sql": "WITH `avg_words` AS (SELECT AVG(`words`) AS `average_words` FROM `pages`)\nSELECT\n  p.`pid`,\n  p.`title`,\n  p.`words`,\n  CASE WHEN pw.`max_occurrences` > 100 THEN 'Yes' ELSE 'No' END AS `has_word_over_100`\nFROM `pages` p\nLEFT JOIN (\n  SELECT `pid`, MAX(`occurrences`) AS `max_occurrences`\n  FROM `pages_words`\n  GROUP BY `pid`\n) pw ON p.`pid` = pw.`pid`\nWHERE p.`lid` = (\n  SELECT `lid` FROM `langs` WHERE `lang` = 'Catalan'\n) AND p.`words` >= 2 * (SELECT `average_words` FROM `avg_words`)\nORDER BY p.`words` DESC\nLIMIT 5;",
+    "evidence": "1. `avg_words` CTE calculates the average number of unique words across all pages.\n2. The main query selects the top 5 pages by word count that have at least twice the average number of unique words.\n3. A subquery on `pages_words` finds the maximum word occurrences per page.\n4. The `CASE` statement checks whether any word occurs more than 100 times in a page.\n5. Tables used: `pages` and `pages_words` with their respective columns.",
+    "complexity_score": 33,
+    "difficulty": "challenging",
+    "target_difficulty": "challenging",
+    "was_redirected": false,
+    "was_refined": false,
+    "status": "invalid_quality",
+    "metadata": {
+      "tables": [
+        "pages",
+        "pages_words"
+      ],
+      "gen_attempts": 1,
+      "gen_timestamp": "2026-04-26T19:56:30.519"
+    },
+    "sql_old": "WITH `avg_words` AS (SELECT AVG(`words`) AS `average_words` FROM `pages`)\nSELECT\n  p.`pid`,\n  p.`title`,\n  p.`words`,\n  CASE WHEN pw.`max_occurrences` > 100 THEN 'Yes' ELSE 'No' END AS `has_word_over_100`\nFROM `pages` p\nLEFT JOIN (\n  SELECT `pid`, MAX(`occurrences`) AS `max_occurrences`\n  FROM `pages_words`\n  GROUP BY `pid`\n) pw ON p.`pid` = pw.`pid`\nWHERE p.`words` >= 2 * (SELECT `average_words` FROM `avg_words`)\nGROUP BY p.`pid`, p.`title`, p.`words`, pw.`max_occurrences`\nORDER BY p.`words` DESC\nLIMIT 5;",
+    "fix_timestamp": "2026-05-15T16:09:31.935840",
+    "execution_result_preview": "[]",
+    "execution_time": 0.00022983551025390625,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "The SQL query does not return any results, which could mean either there are no such Wikipedia pages in Catalan meeting the specified criteria or there might be an issue with the logic of the query. While the structure of the query seems logically sound and addresses the requirements—filtering for Catalan pages, calculating the average number of unique words, checking for the condition of having at least twice the average, and determining if any word appears over 100 times—the empty result set raises concerns about correctness. If the dataset actually contains no pages meeting these conditions, then the query is correct in returning an empty result; however, without further information, we cannot confirm this. Therefore, the correctness is questionable due to the lack of data returned.",
+      "sql_output": []
+    },
+    "validation_timestamp": "2026-05-16T15:29:45.665",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T06:46:32.173",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 4228,
+    "db_id": "talkingdata",
+    "question": "List the top 3 most popular phone brands among users aged 25-35 who have at least one active app installed on their devices, along with the total number of such users per brand.",
+    "sql": "WITH `active_users` AS (\n  SELECT `g`.`device_id`\n  FROM `gender_age` `g`\n  WHERE `g`.`group` IN ('M25-35', 'F25-35')\n)\nSELECT `pb`.`phone_brand`, COUNT(DISTINCT `pb`.`device_id`) AS `user_count`\nFROM `phone_brand_device_model2` `pb`\nJOIN `active_users` `au` ON `pb`.`device_id` = `au`.`device_id`\nJOIN `app_events_relevant` `ae` ON `ae`.`app_id` IN (\n    SELECT `app_id` FROM `app_all` WHERE `app_id` IN (\n        SELECT `app_id` FROM `app_events_relevant` WHERE `is_active` = 1\n    )\n)\nGROUP BY `pb`.`phone_brand`\nHAVING `user_count` > 0\nORDER BY `user_count` DESC\nLIMIT 3;",
+    "evidence": "The query joins the `gender_age` table to filter users aged 25-35 by checking for the groups 'M25-35' and 'F25-35'. A Common Table Expression (CTE) named `active_users` is used to isolate these users. Then, it joins with the `phone_brand_device_model2` table to associate each device with its phone brand. The `app_events_relevant` table is also joined to ensure the device has at least one active app. The final result groups data by phone brand, counts distinct users, filters out brands with zero users using HAVING, and returns the top 3 most popular brands.",
+    "complexity_score": 33,
+    "difficulty": "challenging",
+    "target_difficulty": "challenging",
+    "was_redirected": false,
+    "was_refined": false,
+    "status": "invalid_quality",
+    "metadata": {
+      "tables": [
+        "phone_brand_device_model2",
+        "gender_age",
+        "events_relevant",
+        "app_events_relevant"
+      ],
+      "gen_attempts": 1,
+      "gen_timestamp": "2026-04-26T20:05:40.765"
+    },
+    "sql_old": "WITH `active_users` AS (\n  SELECT `g`.`device_id`\n  FROM `gender_age` `g`\n  WHERE `g`.`group` = 'M25-35' OR `g`.`group` = 'F25-35'\n)\nSELECT `pb`.`phone_brand`, COUNT(DISTINCT `pb`.`device_id`) AS `user_count`\nFROM `phone_brand_device_model2` `pb`\nJOIN `active_users` `au` ON `pb`.`device_id` = `au`.`device_id`\nJOIN `app_events_relevant` `ae` ON `ae`.`event_id` = `events_relevant`.`event_id`\nWHERE `ae`.`is_active` = 1\nGROUP BY `pb`.`phone_brand`\nHAVING `user_count` > 0\nORDER BY `user_count` DESC\nLIMIT 3;",
+    "fix_timestamp": "2026-05-15T16:10:26.419430",
+    "execution_result_preview": "[]",
+    "execution_time": 0.018886804580688477,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "The SQL query did not return any results, which suggests that there might be an issue with the logic or the data itself. The query aims to find the top 3 most popular phone brands among users aged 25-35 who have at least one active app installed. However, the subquery in the JOIN with `app_events_relevant` is overly complex and potentially incorrect. Instead of ensuring that each device has at least one active app, it's attempting to filter based on `app_id`s from `app_events_relevant` where `is_active` = 1, but this doesn't directly relate to the user's device having an active app. This likely leads to no matching rows being found, resulting in an empty output. Additionally, the HAVING clause (`user_count` > 0) is redundant since COUNT(DISTINCT) will never return negative values.",
+      "sql_output": []
+    },
+    "validation_timestamp": "2026-05-16T15:31:05.131",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T06:49:16.540",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 4569,
+    "db_id": "sales_in_weather",
+    "question": "Identify items that had zero sales on days when the corresponding weather station recorded snowfall, and compare them against items with non-zero sales during sunny conditions.",
+    "sql": "WITH `snowy_days` AS (\n  SELECT DISTINCT `date`, `station_nbr`\n  FROM `weather`\n  WHERE `snowfall` > 0\n),\n`sunny_days` AS (\n  SELECT DISTINCT `date`, `station_nbr`\n  FROM `weather`\n  WHERE `codesum` = 'SUN'\n)\nSELECT \n  `siw`.`item_nbr`,\n  SUM(CASE WHEN `siw`.`units` = 0 AND `sd`.`date` IS NOT NULL THEN 1 ELSE 0 END) AS `zero_sales_in_snow`,\n  SUM(CASE WHEN `siw`.`units` > 0 AND `sun`.`date` IS NOT NULL THEN 1 ELSE 0 END) AS `non_zero_sales_in_sun`\nFROM `sales_in_weather` `siw`\nJOIN `relation` `r` ON `siw`.`store_nbr` = `r`.`store_nbr`\nLEFT JOIN `snowy_days` `sd` ON `siw`.`date` = `sd`.`date` AND `r`.`station_nbr` = `sd`.`station_nbr`\nLEFT JOIN `sunny_days` `sun` ON `siw`.`date` = `sun`.`date` AND `r`.`station_nbr` = `sun`.`station_nbr`\nGROUP BY `siw`.`item_nbr`\nHAVING `zero_sales_in_snow` > 0 AND `non_zero_sales_in_sun` > 0;",
+    "evidence": "In this query, we use two CTEs (`snowy_days` and `sunny_days`) to isolate dates and weather stations for snow and sunny conditions from a hypothetical `weather` table. The main query then joins these CTEs with the `sales_in_weather` table via the `relation` table to associate store numbers with weather stations. Using CASE expressions inside aggregate functions, we count zero sales in snowy conditions and non-zero sales in sunny conditions per item. The HAVING clause ensures we only return items with both types of sales behavior.",
+    "complexity_score": 34,
+    "difficulty": "challenging",
+    "target_difficulty": "challenging",
+    "was_redirected": false,
+    "was_refined": false,
+    "status": "invalid_quality",
+    "metadata": {
+      "tables": [
+        "sales_in_weather",
+        "relation"
+      ],
+      "gen_attempts": 1,
+      "gen_timestamp": "2026-04-26T22:47:38.652"
+    },
+    "sql_old": "WITH `snowy_days` AS (\n  SELECT DISTINCT `date`, `station_nbr`\n  FROM `weather`\n  WHERE `condition` = 'Snow'\n),\n`sunny_days` AS (\n  SELECT DISTINCT `date`, `station_nbr`\n  FROM `weather`\n  WHERE `condition` = 'Sunny'\n)\nSELECT \n  `siw`.`item_nbr`,\n  SUM(CASE WHEN `siw`.`units` = 0 THEN 1 ELSE 0 END) AS `zero_sales_in_snow`,\n  SUM(CASE WHEN `siw`.`units` > 0 THEN 1 ELSE 0 END) AS `non_zero_sales_in_sun`\nFROM `sales_in_weather` `siw`\nJOIN `relation` `r` ON `siw`.`store_nbr` = `r`.`store_nbr`\nLEFT JOIN `snowy_days` `sd` ON `siw`.`date` = `sd`.`date` AND `r`.`station_nbr` = `sd`.`station_nbr`\nLEFT JOIN `sunny_days` `sun` ON `siw`.`date` = `sun`.`date` AND `r`.`station_nbr` = `sun`.`station_nbr`\nWHERE `sd`.`date` IS NOT NULL OR `sun`.`date` IS NOT NULL\nGROUP BY `siw`.`item_nbr`\nHAVING `zero_sales_in_snow` > 0 AND `non_zero_sales_in_sun` > 0;",
+    "fix_timestamp": "2026-05-15T16:21:26.325290",
+    "execution_result_preview": "[]",
+    "execution_time": 1.9481675624847412,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "The SQL query aims to identify items that had zero sales on snowy days and non-zero sales on sunny days. While the structure and logic of the query appear sound, the empty result implies that either no such items exist in the dataset or there may be issues in how the data is structured or joined. The absence of results does not necessarily mean the query is incorrect, but it fails to provide any evidence for the requested comparison, making it incomplete or irrelevant for the specific purpose of identifying such items.",
+      "sql_output": []
+    },
+    "validation_timestamp": "2026-05-16T15:34:19.817",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T07:05:20.840",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 4672,
+    "db_id": "book_publishing_company",
+    "question": "Find the titles where the total royalties distributed among all authors exceed the average royalty per title, but only consider titles published in the last 10 years, and group the results by book type. Show the number of authors for each such title along with the total royalties.",
+    "sql": "WITH TitleRoyaltySummary AS (\n  SELECT \n    t.title_id,\n    t.type AS book_type,\n    COUNT(DISTINCT ta.au_id) AS num_authors,\n    SUM((t.price * t.royalty / 100) * (ta.royaltyper / 100)) AS total_royalties\n  FROM titles t\n  JOIN titleauthor ta ON t.title_id = ta.title_id\n  WHERE t.pubdate >= DATE('now', '-10 years')\n  GROUP BY t.title_id, t.type\n)\nSELECT \n  trs.book_type,\n  trs.title_id,\n  trs.num_authors,\n  trs.total_royalties\nFROM TitleRoyaltySummary trs\nWHERE trs.total_royalties > (\n  SELECT AVG(total_royalties)\n  FROM TitleRoyaltySummary\n);",
+    "evidence": "The refined SQL adds complexity by introducing filters for publication dates within the last 10 years using a `BETWEEN` clause and includes grouping by book type (`t.type`). It also retains the original logic for calculating royalties and comparing against the average while maintaining the use of CTE and HAVING.",
+    "complexity_score": 37,
+    "difficulty": "challenging",
+    "target_difficulty": "challenging",
+    "was_redirected": false,
+    "was_refined": true,
+    "status": "invalid_quality",
+    "metadata": {
+      "tables": [
+        "titleauthor",
+        "titles"
+      ],
+      "gen_attempts": 2,
+      "gen_timestamp": "2026-04-26T23:57:58.068"
+    },
+    "sql_old": "WITH TitleRoyaltySummary AS (\n  SELECT \n    t.`title_id`,\n    t.`type` AS `book_type`,\n    COUNT(DISTINCT ta.`au_id`) AS `num_authors`,\n    SUM((t.`price` * t.`royalty` / 100) * (ta.`royaltyper` / 100)) AS `total_royalties`\n  FROM `titles` t\n  JOIN `titleauthor` ta ON t.`title_id` = ta.`title_id`\n  WHERE t.`pubdate` BETWEEN DATE('now') AND DATE('now', '-10 years')\n  GROUP BY t.`title_id`, t.`type`\n)\nSELECT \n  trs.`book_type`,\n  trs.`title_id`,\n  trs.`num_authors`,\n  trs.`total_royalties`\nFROM TitleRoyaltySummary trs\nHAVING trs.`total_royalties` > (\n  SELECT AVG(`total_royalties`)\n  FROM TitleRoyaltySummary\n);",
+    "fix_timestamp": "2026-05-15T16:22:56.220616",
+    "execution_result_preview": "[]",
+    "execution_time": 0.0003228187561035156,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "The SQL query does not return any result, which could be due to either no titles meeting the conditions or an issue with the logic. The result is empty despite the question asking for specific titles that meet certain criteria. Additionally, the question requires grouping the results by book type and showing the number of authors for each such title along with the total royalties. However, the final SELECT statement retrieves individual titles rather than aggregating them by book type. This indicates the query structure partially aligns with the requirements but fails to fully meet them.",
+      "sql_output": []
+    },
+    "validation_timestamp": "2026-05-16T15:35:08.360",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T07:07:46.367",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 4742,
+    "db_id": "sales",
+    "question": "Find the top 3 salespersons who have sold at least two different products with a total quantity greater than 1000 for each of those products. Also, include a category indicating whether the total quantity per product is 'High' (>1000) or 'Low' (<=1000).",
+    "sql": "WITH `ProductSalesSummary` AS (\n  SELECT \n    `s`.`SalesPersonID`,\n    `p`.`ProductID`,\n    SUM(`s`.`Quantity`) AS `TotalQuantity`\n  FROM `Sales` AS `s`\n  JOIN `Products` AS `p` ON `s`.`ProductID` = `p`.`ProductID`\n  GROUP BY `s`.`SalesPersonID`, `p`.`ProductID`\n),\n`QualifiedSalesPersons` AS (\n  SELECT `SalesPersonID`\n  FROM `ProductSalesSummary`\n  GROUP BY `SalesPersonID`\n  HAVING COUNT(DISTINCT `ProductID`) >= 2\n)\nSELECT \n  `ps`.`SalesPersonID`,\n  `ps`.`ProductID`,\n  `ps`.`TotalQuantity`,\n  CASE\n    WHEN `ps`.`TotalQuantity` > 1000 THEN 'High'\n    ELSE 'Low'\n  END AS `Category`\nFROM `ProductSalesSummary` AS `ps`\nJOIN `QualifiedSalesPersons` AS `qsp` ON `ps`.`SalesPersonID` = `qsp`.`SalesPersonID`\nORDER BY `ps`.`SalesPersonID`, `ps`.`TotalQuantity` DESC\nLIMIT 3;",
+    "evidence": "The CTE named `ProductSalesSummary` aggregates total quantities sold per salesperson and product by joining the `Sales` and `Products` tables. The main query joins this summary with the `Sales` table to extract salesperson details and applies a CASE statement to classify the total quantity as 'High' or 'Low'. The HAVING clause ensures that only salespersons with at least two distinct products are included, and the final result is limited to the top 3 salespersons.",
+    "complexity_score": 36,
+    "difficulty": "challenging",
+    "target_difficulty": "challenging",
+    "was_redirected": false,
+    "was_refined": false,
+    "status": "invalid_quality",
+    "metadata": {
+      "tables": [
+        "Customers",
+        "Sales",
+        "Products"
+      ],
+      "gen_attempts": 1,
+      "gen_timestamp": "2026-04-27T00:37:14.744"
+    },
+    "sql_old": "WITH `ProductSalesSummary` AS (\n  SELECT \n    `s`.`SalesPersonID`,\n    `p`.`ProductID`,\n    SUM(`s`.`Quantity`) AS `TotalQuantity`\n  FROM `Sales` AS `s`\n  JOIN `Products` AS `p` ON `s`.`ProductID` = `p`.`ProductID`\n  GROUP BY `s`.`SalesPersonID`, `p`.`ProductID`\n)\nSELECT \n  `s`.`SalesPersonID`,\n  `ps`.`ProductID`,\n  `ps`.`TotalQuantity`,\n  CASE\n    WHEN `ps`.`TotalQuantity` > 1000 THEN 'High'\n    ELSE 'Low'\n  END AS `Category`\nFROM `ProductSalesSummary` AS `ps`\nJOIN `Sales` AS `s` ON `ps`.`SalesPersonID` = `s`.`SalesPersonID`\nGROUP BY `ps`.`SalesPersonID`, `ps`.`ProductID`\nHAVING COUNT(DISTINCT `ps`.`ProductID`) >= 2\nORDER BY `s`.`SalesPersonID`, `ps`.`TotalQuantity` DESC\nLIMIT 3;",
+    "fix_timestamp": "2026-05-15T16:24:15.518179",
+    "execution_result_preview": "[(1, 336, 21880365, 'High'), (1, 480, 21113023, 'High'), (1, 215, 18638672, 'High')]",
+    "execution_time": 2.307939291000366,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "The SQL query retrieves the top 3 salespersons based on total quantity per product and includes the 'High' or 'Low' category correctly; however, it fails to ensure that each salesperson has sold at least two different products where the total quantity for each of those products is greater than 1000. Instead, the query filters only for salespersons who have sold at least two distinct products but does not guarantee that all such products meet the 'High' threshold. Additionally, the LIMIT 3 clause limits the final output to just three rows rather than the top three salespersons (who could each have multiple products). The result also contains SalesPersonID and ProductID without any contextual information like names or product titles.",
+      "sql_output": [
+        [
+          1,
+          336,
+          21880365,
+          "High"
+        ],
+        [
+          1,
+          480,
+          21113023,
+          "High"
+        ],
+        [
+          1,
+          215,
+          18638672,
+          "High"
+        ]
+      ]
+    },
+    "validation_timestamp": "2026-05-16T15:35:34.277",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T07:10:25.690",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 4847,
+    "db_id": "food_inspection",
+    "question": "Refined: Identify the names and addresses of businesses that have at least two inspections with scores between 90 and 100, but none with scores less than 85. Additionally, ensure that the average score for each of these businesses falls within the top 10% of all average scores across all businesses. Include the average score for these qualifying businesses.",
+    "sql": "WITH `qualified_inspections` AS (SELECT `i`.`business_id`, AVG(`i`.`score`) AS `avg_score` FROM `inspections` `i` GROUP BY `i`.`business_id` HAVING COUNT(CASE WHEN `i`.`score` BETWEEN 90 AND 100 THEN 1 END) >= 2 AND COUNT(CASE WHEN `i`.`score` < 85 THEN 1 END) = 0), `all_avg_scores` AS (SELECT AVG(`score`) AS `avg_score` FROM `inspections` GROUP BY `business_id`), `top_avg_scores` AS (SELECT `avg_score` FROM `all_avg_scores` ORDER BY `avg_score` DESC LIMIT (SELECT CEIL(COUNT(*) * 0.1) FROM `all_avg_scores`)) SELECT `b`.`name`, `b`.`address`, `qi`.`avg_score` FROM `businesses` `b` INNER JOIN `qualified_inspections` `qi` ON `b`.`business_id` = `qi`.`business_id` WHERE `qi`.`avg_score` IN (SELECT `avg_score` FROM `top_avg_scores`);",
+    "evidence": "The refined query introduces additional complexity by filtering for businesses whose average scores fall within the top 10% of all average scores using subqueries and advanced aggregation techniques like `BETWEEN` and `CEIL`. This ensures that the results meet stricter criteria beyond just having high inspection scores.",
+    "complexity_score": 43,
+    "difficulty": "challenging",
+    "target_difficulty": "challenging",
+    "was_redirected": false,
+    "was_refined": true,
+    "status": "invalid_quality",
+    "metadata": {
+      "tables": [
+        "inspections",
+        "businesses"
+      ],
+      "gen_attempts": 2,
+      "gen_timestamp": "2026-04-27T01:38:44.107"
+    },
+    "sql_old": "WITH `qualified_inspections` AS (SELECT `i`.`business_id`, AVG(`i`.`score`) AS `avg_score` FROM `inspections` `i` GROUP BY `i`.`business_id` HAVING COUNT(CASE WHEN `i`.`score` BETWEEN 90 AND 100 THEN 1 END) >= 2 AND COUNT(CASE WHEN `i`.`score` < 85 THEN 1 END) = 0), `top_avg_scores` AS (SELECT DISTINCT `avg_score` FROM `qualified_inspections` ORDER BY `avg_score` DESC LIMIT (SELECT CEIL(COUNT(*) * 0.1) FROM `qualified_inspections`))) SELECT `b`.`name`, `b`.`address`, `qi`.`avg_score` FROM `businesses` `b` INNER JOIN `qualified_inspections` `qi` ON `b`.`business_id` = `qi`.`business_id` WHERE `qi`.`avg_score` IN (SELECT `avg_score` FROM `top_avg_scores`);",
+    "fix_timestamp": "2026-05-15T16:26:42.859861",
+    "execution_result_preview": "[(\"AFC SUSHI @ MOLLIE STONE'S 2\", '2435 CALIFORNIA St', 99.33333333333333), ('San Francisco Soup Co', '50 Post St, 3rd Floor', 98.66666666666667), ('SORABOL', '101 Spear St A12', 100.0), ('Marche Club of S.F.', '4346 Mission St', 99.0), ('CORSAGNA', '1668 UNION St', 99.33333333333333)]",
+    "execution_time": 0.007059335708618164,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "The SQL query has a flaw in how it determines the top 10% of average scores. The CTE 'top_avg_scores' selects 'avg_score' values from 'all_avg_scores', which is ordered descending and limited by a computed number derived from the total count of average scores. However, this approach does not accurately capture the top 10% of average scores because it only considers distinct 'avg_score' values and may include multiple businesses tied to the same average score. The result includes businesses with the same average score as part of the top 10%, even when they should not all qualify. Additionally, the use of 'IN' in the final query may include duplicate average scores, leading to incorrect inclusion of businesses. This means the query's logic for identifying the top 10% average scores is flawed, and thus the final result may not meet the stricter criteria specified in the question.",
+      "sql_output": [
+        [
+          "AFC SUSHI @ MOLLIE STONE'S 2",
+          "2435 CALIFORNIA St",
+          99.33333333333333
+        ],
+        [
+          "San Francisco Soup Co",
+          "50 Post St, 3rd Floor",
+          98.66666666666667
+        ],
+        [
+          "SORABOL",
+          "101 Spear St A12",
+          100.0
+        ],
+        [
+          "Marche Club of S.F.",
+          "4346 Mission St",
+          99.0
+        ],
+        [
+          "CORSAGNA",
+          "1668 UNION St",
+          99.33333333333333
+        ],
+        [
+          "WAYO",
+          "1407 VAN NESS Ave",
+          100.0
+        ],
+        [
+          "CAFE ELENA",
+          "1 MARKET St",
+          100.0
+        ],
+        [
+          "SF MARRIOTT HOTEL PANTRY 5/F",
+          "55 04th St",
+          98.66666666666667
+        ],
+        [
+          "Caffe Ambrosia",
+          "14 Trinity Pl",
+          99.0
+        ],
+        [
+          "TAN-TAN",
+          "1825 POST St #223",
+          99.0
+        ]
+      ]
+    },
+    "validation_timestamp": "2026-05-16T15:36:14.043",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T07:14:39.127",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 5071,
+    "db_id": "genes",
+    "question": "Find all pairs of essential genes that interact either genetically or physically and have an expression correlation above 0.8, ensuring at least one gene in each pair is localized in the cytoplasm.",
+    "sql": "WITH EssentialGenes AS (\n  SELECT `GeneID`\n  FROM `Genes`\n  WHERE `Essential` = 'Essential'\n)\nSELECT i.`GeneID1`, i.`GeneID2`, i.`Type`, i.`Expression_Corr`\nFROM `Interactions` i\nJOIN `EssentialGenes` e1 ON i.`GeneID1` = e1.`GeneID`\nJOIN `EssentialGenes` e2 ON i.`GeneID2` = e2.`GeneID`\nJOIN `Classification` c1 ON i.`GeneID1` = c1.`GeneID`\nJOIN `Classification` c2 ON i.`GeneID2` = c2.`GeneID`\nWHERE i.`Type` IN ('Genetic', 'Physical')\n  AND i.`Expression_Corr` > 0.8\n  AND (c1.`Localization` = 'cytoplasm' OR c2.`Localization` = 'cytoplasm');",
+    "evidence": "The query identifies pairs of essential genes interacting either genetically or physically with high expression correlation (>0.8). The CTE 'EssentialGenes' filters genes marked as 'Essential'. The main query joins 'Interactions' with 'Classification' for both genes in the interaction to ensure at least one is localized in the cytoplasm. The HAVING clause ensures both genes are essential by checking for two distinct entries in the 'EssentialGenes' CTE.",
+    "complexity_score": 36,
+    "difficulty": "challenging",
+    "target_difficulty": "challenging",
+    "was_redirected": false,
+    "was_refined": false,
+    "status": "invalid_quality",
+    "metadata": {
+      "tables": [
+        "Interactions",
+        "Classification",
+        "Genes"
+      ],
+      "gen_attempts": 1,
+      "gen_timestamp": "2026-04-27T04:01:14.742"
+    },
+    "sql_old": "WITH EssentialGenes AS (\n  SELECT `GeneID`\n  FROM `Genes`\n  WHERE `Essential` = 'Essential'\n)\nSELECT i.`GeneID1`, i.`GeneID2`, i.`Type`, i.`Expression_Corr`\nFROM `Interactions` i\nJOIN `Classification` c1 ON i.`GeneID1` = c1.`GeneID`\nJOIN `Classification` c2 ON i.`GeneID2` = c2.`GeneID`\nWHERE i.`Type` IN ('Genetic', 'Physical')\n  AND i.`Expression_Corr` > 0.8\n  AND (c1.`Localization` = 'cytoplasm' OR c2.`Localization` = 'cytoplasm')\nGROUP BY i.`GeneID1`, i.`GeneID2`\nHAVING COUNT(DISTINCT CASE WHEN `EssentialGenes`.`GeneID` IS NOT NULL THEN 1 ELSE 0 END) = 2;",
+    "fix_timestamp": "2026-05-15T16:34:13.133082",
+    "execution_result_preview": "[('G234553', 'G234572', 'Genetic', 0.89825121), ('G234553', 'G234572', 'Genetic', 0.89825121), ('G234553', 'G234572', 'Genetic', 0.89825121), ('G234553', 'G234572', 'Genetic', 0.89825121), ('G234553', 'G234572', 'Genetic', 0.89825121)]",
+    "execution_time": 0.001112222671508789,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "The SQL query returns the correct type of data (gene IDs, interaction type, and expression correlation), but there is an issue with the result's relevance and completeness. The same row ('G234553', 'G234572', 'Genetic', 0.89825121) is repeated multiple times, which suggests duplication. This might be due to redundant entries in the 'Interactions' table or incorrect joins leading to repeated results. Additionally, it is unclear if all these duplicates represent distinct valid interactions or not. Furthermore, while the query does filter for essential genes and ensures at least one gene per pair is localized in the cytoplasm, the presence of duplicate rows may indicate a flaw in the logic or structure of the query.",
+      "sql_output": [
+        [
+          "G234553",
+          "G234572",
+          "Genetic",
+          0.89825121
+        ],
+        [
+          "G234553",
+          "G234572",
+          "Genetic",
+          0.89825121
+        ],
+        [
+          "G234553",
+          "G234572",
+          "Genetic",
+          0.89825121
+        ],
+        [
+          "G234553",
+          "G234572",
+          "Genetic",
+          0.89825121
+        ],
+        [
+          "G234553",
+          "G234572",
+          "Genetic",
+          0.89825121
+        ],
+        [
+          "G234553",
+          "G234572",
+          "Genetic",
+          0.89825121
+        ],
+        [
+          "G234553",
+          "G234572",
+          "Genetic",
+          0.89825121
+        ],
+        [
+          "G234553",
+          "G234572",
+          "Genetic",
+          0.89825121
+        ],
+        [
+          "G234553",
+          "G234572",
+          "Genetic",
+          0.89825121
+        ],
+        [
+          "G234553",
+          "G234572",
+          "Genetic",
+          0.89825121
+        ]
+      ]
+    },
+    "validation_timestamp": "2026-05-16T15:40:30.040",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T07:23:21.375",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 5085,
+    "db_id": "soccer_2016",
+    "question": "Find the teams that have had at least 5 matches where their bowlers took more than 2 wickets in a single innings and the total number of wickets taken by each team across all matches is greater than 100. Include the team name and the number of such matches.",
+    "sql": "WITH `Wicket_Tally` AS (\n  SELECT \n    `Ball_by_Ball`.`Team_Bowling` AS `Bowling_Team`,\n    `Ball_by_Ball`.`Match_Id`,\n    `Ball_by_Ball`.`Innings_No`,\n    COUNT(`Wicket_Taken`.`Player_Out`) AS `Wickets`\n  FROM `Ball_by_Ball`\n  LEFT JOIN `Wicket_Taken` ON `Ball_by_Ball`.`Match_Id` = `Wicket_Taken`.`Match_Id` \n    AND `Ball_by_Ball`.`Over_Id` = `Wicket_Taken`.`Over_Id` \n    AND `Ball_by_Ball`.`Ball_Id` = `Wicket_Taken`.`Ball_Id` \n    AND `Ball_by_Ball`.`Innings_No` = `Wicket_Taken`.`Innings_No`\n  GROUP BY `Ball_by_Ball`.`Team_Bowling`, `Ball_by_Ball`.`Match_Id`, `Ball_by_Ball`.`Innings_No`\n),\n`Total_Wickets` AS (\n  SELECT\n    `Bowling_Team`,\n    SUM(`Wickets`) AS `Total_Wickets`\n  FROM `Wicket_Tally`\n  GROUP BY `Bowling_Team`\n)\nSELECT\n  `Team`.`Team_Name`,\n  COUNT(*) AS `Matches_with_3_or_more_wickets`\nFROM `Wicket_Tally`\nJOIN `Team` ON `Wicket_Tally`.`Bowling_Team` = `Team`.`Team_Id`\nJOIN `Total_Wickets` ON `Wicket_Tally`.`Bowling_Team` = `Total_Wickets`.`Bowling_Team`\nWHERE `Wickets` > 2 AND `Total_Wickets`.`Total_Wickets` > 100\nGROUP BY `Team`.`Team_Id`, `Team`.`Team_Name`\nHAVING COUNT(*) >= 5;",
+    "evidence": "The refined SQL query introduces two CTEs (`Wicket_Tally` and `Total_Wickets`) to calculate wickets per innings and overall wickets per team, respectively. It includes a complex filter using HAVING to ensure the team has at least 5 qualifying matches and an additional condition that the total wickets taken by the team must be greater than 100.",
+    "complexity_score": 34,
+    "difficulty": "challenging",
+    "target_difficulty": "challenging",
+    "was_redirected": false,
+    "was_refined": true,
+    "status": "judge_failed",
+    "metadata": {
+      "tables": [
+        "Team",
+        "Player_Match",
+        "Match",
+        "Ball_by_Ball"
+      ],
+      "gen_attempts": 3,
+      "gen_timestamp": "2026-04-27T04:13:49.754"
+    },
+    "sql_old": "WITH `Wicket_Tally` AS (\n  SELECT \n    `Ball_by_Ball`.`Team_Bowling` AS `Bowling_Team`,\n    `Ball_by_Ball`.`Match_Id`,\n    `Ball_by_Ball`.`Innings_No`,\n    COUNT(CASE WHEN `Dismissal_Type` IS NOT NULL THEN 1 ELSE NULL END) AS `Wickets`\n  FROM `Ball_by_Ball`\n  GROUP BY `Ball_by_Ball`.`Team_Bowling`, `Ball_by_Ball`.`Match_Id`, `Ball_by_Ball`.`Innings_No`\n),\n`Total_Wickets` AS (\n  SELECT\n    `Bowling_Team`,\n    SUM(`Wickets`) AS `Total_Wickets`\n  FROM `Wicket_Tally`\n  GROUP BY `Bowling_Team`\n)\nSELECT\n  `Team`.`Team_Name`,\n  COUNT(*) AS `Matches_with_3_or_more_wickets`\nFROM `Wicket_Tally`\nJOIN `Team` ON `Wicket_Tally`.`Bowling_Team` = `Team`.`Team_Id`\nJOIN `Total_Wickets` ON `Wicket_Tally`.`Bowling_Team` = `Total_Wickets`.`Bowling_Team`\nWHERE `Wickets` > 2 AND `Total_Wickets`.`Total_Wickets` > 100\nGROUP BY `Team`.`Team_Id`, `Team`.`Team_Name`\nHAVING COUNT(*) >= 5;",
+    "fix_timestamp": "2026-05-15T16:34:36.817688",
+    "execution_result_preview": "[('Kolkata Knight Riders', 121), ('Royal Challengers Bangalore', 128), ('Chennai Super Kings', 122), ('Kings XI Punjab', 120), ('Rajasthan Royals', 107)]",
+    "execution_time": 0.0591583251953125,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "LLM Judge gagal generate response valid (timeout atau parse error)",
+      "sql_output": [
+        [
+          "Kolkata Knight Riders",
+          121
+        ],
+        [
+          "Royal Challengers Bangalore",
+          128
+        ],
+        [
+          "Chennai Super Kings",
+          122
+        ],
+        [
+          "Kings XI Punjab",
+          120
+        ],
+        [
+          "Rajasthan Royals",
+          107
+        ],
+        [
+          "Delhi Daredevils",
+          118
+        ],
+        [
+          "Mumbai Indians",
+          129
+        ],
+        [
+          "Deccan Chargers",
+          68
+        ],
+        [
+          "Pune Warriors",
+          43
+        ],
+        [
+          "Sunrisers Hyderabad",
+          59
+        ]
+      ],
+      "judge_error": "generation_failed"
+    },
+    "validation_timestamp": "2026-05-16T15:40:38.590",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T07:24:46.092",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 5258,
+    "db_id": "beer_factory",
+    "question": "Find brands that have sold at least one root beer in each of the last three years (2021, 2022, 2023), and calculate the average retail price per container type for these brands.",
+    "sql": "WITH `RecentSales` AS (\n  SELECT \n    `r`.`BrandID`,\n    strftime('%Y', `r`.`PurchaseDate`) AS `Year`,\n    `r`.`ContainerType`\n  FROM `rootbeer` AS `r`\n  WHERE strftime('%Y', `r`.`PurchaseDate`) IN ('2021', '2022', '2023')\n  GROUP BY `r`.`BrandID`, `Year`\n),\n`BrandsWithThreeYears` AS (\n  SELECT `BrandID`\n  FROM `RecentSales`\n  GROUP BY `BrandID`\n  HAVING COUNT(DISTINCT `Year`) = 3\n)\nSELECT\n  `b`.`BrandName`,\n  `rs`.`ContainerType`,\n  AVG(`b`.`CurrentRetailPrice`) AS `AvgRetailPrice`\nFROM `BrandsWithThreeYears` AS `btw`\nJOIN `rootbeerbrand` AS `b` ON `btw`.`BrandID` = `b`.`BrandID`\nJOIN `rootbeer` AS `r` ON `btw`.`BrandID` = `r`.`BrandID`\nJOIN `RecentSales` AS `rs` ON `r`.`BrandID` = `rs`.`BrandID` AND `r`.`ContainerType` = `rs`.`ContainerType`\nGROUP BY `b`.`BrandName`, `rs`.`ContainerType`\nORDER BY `b`.`BrandName`, `rs`.`ContainerType`;",
+    "evidence": "The solution uses a CTE named `RecentSales` to filter sales data from the last three years (2021, 2022, 2023) by extracting the year from the `PurchaseDate`. Another CTE named `BrandsWithThreeYears` identifies brands that have sold root beer in all three years using the `HAVING COUNT(DISTINCT Year) = 3` clause. The final query joins this result with the `rootbeerbrand` and `rootbeer` tables to compute the average retail price per container type for these brands.",
+    "complexity_score": 35,
+    "difficulty": "challenging",
+    "target_difficulty": "challenging",
+    "was_redirected": false,
+    "was_refined": true,
+    "status": "invalid_quality",
+    "metadata": {
+      "tables": [
+        "rootbeerbrand",
+        "rootbeer",
+        "geolocation"
+      ],
+      "gen_attempts": 3,
+      "gen_timestamp": "2026-04-27T06:58:02.731"
+    },
+    "sql_old": "WITH `RecentSales` AS (\n  SELECT \n    `r`.`BrandID`,\n    strftime('%Y', `r`.`PurchaseDate`) AS `Year`,\n    `r`.`ContainerType`\n  FROM `rootbeer` AS `r`\n  WHERE strftime('%Y', `r`.`PurchaseDate`) IN ('2021', '2022', '2023')\n),\n`BrandsWithThreeYears` AS (\n  SELECT `BrandID`\n  FROM `RecentSales`\n  GROUP BY `BrandID`\n  HAVING COUNT(DISTINCT `Year`) = 3\n)\nSELECT\n  `b`.`BrandName`,\n  `rs`.`ContainerType`,\n  AVG(`b`.`CurrentRetailPrice`) AS `AvgRetailPrice`\nFROM `BrandsWithThreeYears` AS `btw`\nJOIN `rootbeerbrand` AS `b` ON `btw`.`BrandID` = `b`.`BrandID`\nJOIN `rootbeer` AS `r` ON `btw`.`BrandID` = `r`.`BrandID`\nJOIN `RecentSales` AS `rs` ON `r`.`RootBeerID` = `rs`.`RootBeerID`\nGROUP BY `b`.`BrandName`, `rs`.`ContainerType`\nORDER BY `b`.`BrandName`, `rs`.`ContainerType`;",
+    "fix_timestamp": "2026-05-15T16:40:11.580802",
+    "execution_result_preview": "[]",
+    "execution_time": 0.0014376640319824219,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "The SQL query aims to identify brands that have sold root beer in each of the last three years and calculate the average retail price per container type for these brands. However, the execution returned an empty result, which might indicate that no brands met the condition of having sold root beer in all three years. This could be due to insufficient or missing data, but the structure and logic of the query itself are sound. Since the result is empty and there's no data to answer the question, it does not fulfill the requirement to provide the requested information.",
+      "sql_output": []
+    },
+    "validation_timestamp": "2026-05-16T15:42:51.122",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T07:34:58.931",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 5549,
+    "db_id": "cars",
+    "question": "Calculate the average price of cars by country for cars with more than 150 horsepower and less than 3500 lbs weight, grouped into categories based on whether they were produced before or after 1975. Only include countries where the total number of such cars is greater than 5 and their average price exceeds $15,000. Additionally, show the count of cars and the maximum horsepower for each group.",
+    "sql": "WITH `CarCategory` AS (\n  SELECT \n    `p`.`country`,\n    `d`.`horsepower`,\n    `d`.`weight`,\n    `d`.`ID`,\n    CASE\n      WHEN `p`.`model_year` < 1975 THEN 'Before 1975'\n      ELSE 'After 1975'\n    END AS `era`\n  FROM `production` AS `p`\n  JOIN `data` AS `d` ON `p`.`ID` = `d`.`ID`\n  WHERE `d`.`horsepower` > 150 AND `d`.`weight` < 3500\n)\nSELECT \n  `cc`.`country`,\n  `cc`.`era`,\n  COUNT(*) AS `car_count`,\n  AVG(`pr`.`price`) AS `average_price`,\n  MAX(`cc`.`horsepower`) AS `max_horsepower`\nFROM `CarCategory` AS `cc`\nJOIN `price` AS `pr` ON `cc`.`ID` = `pr`.`ID`\nGROUP BY `cc`.`country`, `cc`.`era`\nHAVING COUNT(*) > 5 AND AVG(`pr`.`price`) > 15000;",
+    "evidence": "The refined query introduces additional complexity by including COUNT(*) and MAX(horsepower) in the final result set, imposing an extra filter in HAVING clause (COUNT(*) > 5). It also adds a new condition in the WHERE clause (d.weight < 3500) to narrow down the dataset further.",
+    "complexity_score": 36,
+    "difficulty": "challenging",
+    "target_difficulty": "challenging",
+    "was_redirected": false,
+    "was_refined": true,
+    "status": "invalid_quality",
+    "metadata": {
+      "tables": [
+        "price",
+        "data",
+        "production"
+      ],
+      "gen_attempts": 2,
+      "gen_timestamp": "2026-04-27T09:19:32.971"
+    },
+    "sql_old": "WITH `CarCategory` AS (\n  SELECT \n    `p`.`country`,\n    `d`.`horsepower`,\n    `d`.`weight`,\n    CASE\n      WHEN `p`.`model_year` < 1975 THEN 'Before 1975'\n      ELSE 'After 1975'\n    END AS `era`\n  FROM `production` AS `p`\n  JOIN `data` AS `d` ON `p`.`ID` = `d`.`ID`\n  WHERE `d`.`horsepower` > 150 AND `d`.`weight` < 3500\n)\nSELECT \n  `cc`.`country`,\n  `cc`.`era`,\n  COUNT(*) AS `car_count`,\n  AVG(`pr`.`price`) AS `average_price`,\n  MAX(`cc`.`horsepower`) AS `max_horsepower`\nFROM `CarCategory` AS `cc`\nJOIN `price` AS `pr` ON `cc`.`ID` = `pr`.`ID`\nGROUP BY `cc`.`country`, `cc`.`era`\nHAVING COUNT(*) > 5 AND AVG(`pr`.`price`) > 15000;",
+    "fix_timestamp": "2026-05-15T16:48:16.398203",
+    "execution_result_preview": "[]",
+    "execution_time": 0.0002143383026123047,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "The SQL query appears to be correctly structured according to the question's requirements. It calculates the average price of cars by country, filters cars based on horsepower, weight, and production year, includes car count and max horsepower per group, and applies the required HAVING conditions. However, the result is an empty set, which means either there is no data that meets all the specified criteria, or there may be issues with the data itself (e.g., missing price information, incorrect joins, or data not satisfying the conditions). Without additional context about the actual dataset, it is impossible to confirm whether this is due to the absence of qualifying data or a flaw in the SQL logic.",
+      "sql_output": []
+    },
+    "validation_timestamp": "2026-05-16T15:44:13.716",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T07:43:37.744",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 5631,
+    "db_id": "menu",
+    "question": "Find dishes that have appeared on at least 3 different menus and have had both their lowest and highest prices recorded as non-null values. Additionally, show how many distinct years these dishes were offered in, and calculate the average price per dish based on the MenuItem records.",
+    "sql": "WITH `DishPriceStats` AS (\n  SELECT \n    `MenuItem`.`dish_id` AS `dish_id`,\n    COUNT(DISTINCT `MenuItem`.`menu_page_id`) AS `distinct_menus`,\n    COUNT(DISTINCT strftime('%Y', `MenuItem`.`created_at`)) AS `distinct_years_offered`,\n    AVG(`MenuItem`.`price`) AS `average_price`\n  FROM `MenuItem`\n  WHERE `MenuItem`.`dish_id` IS NOT NULL\n  GROUP BY `MenuItem`.`dish_id`\n)\nSELECT \n  `Dish`.`id`,\n  `Dish`.`name`,\n  `Dish`.`description`,\n  `Dish`.`menus_appeared`,\n  `Dish`.`times_appeared`,\n  `Dish`.`lowest_price`,\n  `Dish`.`highest_price`,\n  `DishPriceStats`.`distinct_menus`,\n  `DishPriceStats`.`distinct_years_offered`,\n  `DishPriceStats`.`average_price`\nFROM `Dish`\nJOIN `DishPriceStats` ON `Dish`.`id` = `DishPriceStats`.`dish_id`\nWHERE `Dish`.`lowest_price` IS NOT NULL AND `Dish`.`highest_price` IS NOT NULL\n  AND `DishPriceStats`.`distinct_menus` >= 3;",
+    "evidence": "The `Dish` table contains metadata about each dish, such as its appearance count, price range, and description. The `MenuItem` table links each dish to specific menu pages and includes pricing data. The CTE `DishPriceStats` calculates distinct menus, years offered, and average price per dish by joining `Dish` and `MenuItem`. The final query filters for dishes appearing on at least 3 menus using HAVING. All required fields are derived from schema columns.",
+    "complexity_score": 33,
+    "difficulty": "challenging",
+    "target_difficulty": "challenging",
+    "was_redirected": false,
+    "was_refined": false,
+    "status": "invalid_quality",
+    "metadata": {
+      "tables": [
+        "Dish",
+        "MenuItem"
+      ],
+      "gen_attempts": 1,
+      "gen_timestamp": "2026-04-27T10:09:08.819"
+    },
+    "sql_old": "WITH `DishPriceStats` AS (\n  SELECT \n    `Dish`.`id` AS `dish_id`,\n    COUNT(DISTINCT `MenuItem`.`menu_page_id`) AS `distinct_menus`,\n    COUNT(DISTINCT strftime('%Y', `MenuItem`.`created_at`)) AS `distinct_years_offered`,\n    AVG(`MenuItem`.`price`) AS `average_price`\n  FROM `Dish`\n  JOIN `MenuItem` ON `Dish`.`id` = `MenuItem`.`dish_id`\n  WHERE `Dish`.`lowest_price` IS NOT NULL AND `Dish`.`highest_price` IS NOT NULL\n  GROUP BY `Dish`.`id`\n)\nSELECT \n  `Dish`.`id`,\n  `Dish`.`name`,\n  `Dish`.`description`,\n  `Dish`.`menus_appeared`,\n  `Dish`.`times_appeared`,\n  `Dish`.`lowest_price`,\n  `Dish`.`highest_price`,\n  `DishPriceStats`.`distinct_menus`,\n  `DishPriceStats`.`distinct_years_offered`,\n  `DishPriceStats`.`average_price`\nFROM `Dish`\nJOIN `DishPriceStats` ON `Dish`.`id` = `DishPriceStats`.`dish_id`\nHAVING `DishPriceStats`.`distinct_menus` >= 3;",
+    "fix_timestamp": "2026-05-15T16:50:35.760638",
+    "execution_result_preview": "[(1, 'Consomme printaniere royal', None, 8, 8, 0.2, 0.4, 8, 0, 0.3333333333333333), (2, 'Chicken gumbo', None, 111, 117, 0.1, 0.8, 114, 0, 0.34928571428571425), (3, 'Tomato aux croutons', None, 14, 14, 0.25, 0.4, 14, 0, 0.2928571428571428), (4, 'Onion au gratin', None, 41, 41, 0.25, 1.0, 41, 0, 0.525609756097561), (5, 'St. Emilion', None, 66, 68, 0.0, 18.0, 68, 0, 2.192622950819672)]",
+    "execution_time": 0.3332788944244385,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "The SQL query appears to meet the requirement of filtering dishes that appear on at least 3 different menus and include non-null lowest and highest prices. However, the execution result shows that the column `distinct_years_offered` has a value of 0 for all rows, which is incorrect. This suggests that the calculation for `COUNT(DISTINCT strftime('%Y', created_at))` did not function as intended or the data might be problematic. Additionally, there is no explicit confirmation that the `lowest_price` and `highest_price` values are non-null directly from the `MenuItem` table, which could lead to misleading results. Therefore, the result is incomplete or incorrect regarding the distinct years and possibly the price constraints.",
+      "sql_output": [
+        [
+          1,
+          "Consomme printaniere royal",
+          null,
+          8,
+          8,
+          0.2,
+          0.4,
+          8,
+          0,
+          0.3333333333333333
+        ],
+        [
+          2,
+          "Chicken gumbo",
+          null,
+          111,
+          117,
+          0.1,
+          0.8,
+          114,
+          0,
+          0.34928571428571425
+        ],
+        [
+          3,
+          "Tomato aux croutons",
+          null,
+          14,
+          14,
+          0.25,
+          0.4,
+          14,
+          0,
+          0.2928571428571428
+        ],
+        [
+          4,
+          "Onion au gratin",
+          null,
+          41,
+          41,
+          0.25,
+          1.0,
+          41,
+          0,
+          0.525609756097561
+        ],
+        [
+          5,
+          "St. Emilion",
+          null,
+          66,
+          68,
+          0.0,
+          18.0,
+          68,
+          0,
+          2.192622950819672
+        ],
+        [
+          7,
+          "Radishes",
+          null,
+          3263,
+          3347,
+          0.0,
+          25.0,
+          3309,
+          0,
+          0.3255968858131488
+        ],
+        [
+          8,
+          "Chicken soup with rice",
+          null,
+          48,
+          49,
+          0.1,
+          0.6,
+          49,
+          0,
+          0.24333333333333332
+        ],
+        [
+          9,
+          "Clam broth (cup)",
+          null,
+          14,
+          16,
+          0.15,
+          0.4,
+          14,
+          0,
+          0.2653846153846154
+        ],
+        [
+          11,
+          "Clear green turtle",
+          null,
+          156,
+          156,
+          0.25,
+          60.0,
+          156,
+          0,
+          1.3788732394366199
+        ],
+        [
+          13,
+          "Anchovies",
+          null,
+          453,
+          484,
+          0.0,
+          30.0,
+          459,
+          0,
+          0.8246268656716418
+        ]
+      ]
+    },
+    "validation_timestamp": "2026-05-16T15:44:59.638",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T07:46:04.311",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 5734,
+    "db_id": "video_games",
+    "question": "Identify regions where the total PlayStation sales (game_platform_id = 50) exceed twice the average sales across all other platforms within the same region by at least 20%, and also ensure that these regions have between 1000 and 5000 total sales for non-PlayStation platforms. Additionally, include only those regions where the PlayStation sales account for more than 40% of the total sales in the region.",
+    "sql": "WITH platform_sales_summary AS (\n  SELECT \n    r.id AS region_id,\n    r.region_name,\n    SUM(CASE WHEN rs.game_platform_id = 50 THEN rs.num_sales ELSE 0 END) AS playstation_sales,\n    AVG(CASE WHEN rs.game_platform_id != 50 THEN rs.num_sales END) AS avg_other_sales,\n    SUM(CASE WHEN rs.game_platform_id != 50 THEN rs.num_sales ELSE 0 END) AS total_other_sales,\n    SUM(rs.num_sales) AS total_sales\n  FROM region_sales rs\n  JOIN region r ON rs.region_id = r.id\n  GROUP BY r.id, r.region_name\n)\nSELECT \n  region_name,\n  playstation_sales,\n  avg_other_sales,\n  total_other_sales,\n  total_sales\nFROM platform_sales_summary\nWHERE total_other_sales BETWEEN 1000 AND 5000\n  AND (playstation_sales / total_sales) > 0.4\n  AND playstation_sales > 2 * avg_other_sales * 1.2;",
+    "evidence": "The refined question introduces additional constraints to make the query more challenging. It includes a requirement for PlayStation sales to exceed twice the average other sales by at least 20%, ensures the total non-PlayStation sales are between 1000 and 5000 using BETWEEN, and adds a condition that PlayStation sales must constitute over 40% of total sales in the region. The SQL reflects these changes through added filters and calculations.",
+    "complexity_score": 35,
+    "difficulty": "challenging",
+    "target_difficulty": "challenging",
+    "was_redirected": false,
+    "was_refined": true,
+    "status": "invalid_quality",
+    "metadata": {
+      "tables": [
+        "region_sales",
+        "region"
+      ],
+      "gen_attempts": 3,
+      "gen_timestamp": "2026-04-27T11:00:51.035"
+    },
+    "sql_old": "WITH `platform_sales_summary` AS (\n  SELECT \n    `r`.`id` AS `region_id`,\n    `r`.`region_name`,\n    SUM(CASE WHEN `rs`.`game_platform_id` = 50 THEN `rs`.`num_sales` ELSE 0 END) AS `playstation_sales`,\n    AVG(CASE WHEN `rs`.`game_platform_id` != 50 THEN `rs`.`num_sales` END) AS `avg_other_sales`,\n    SUM(CASE WHEN `rs`.`game_platform_id` != 50 THEN `rs`.`num_sales` ELSE 0 END) AS `total_other_sales`,\n    SUM(`rs`.`num_sales`) AS `total_sales`\n  FROM `region_sales` `rs`\n  JOIN `region` `r` ON `rs`.`region_id` = `r`.`id`\n  GROUP BY `r`.`id`, `r`.`region_name`\n)\nSELECT \n  `region_name`,\n  `playstation_sales`,\n  `avg_other_sales`,\n  `total_other_sales`,\n  `total_sales`\nFROM `platform_sales_summary`\nWHERE `total_other_sales` BETWEEN 1000 AND 5000\n  AND (`playstation_sales` / `total_sales`) > 0.4\nHAVING `playstation_sales` > 2 * `avg_other_sales` * 1.2;",
+    "fix_timestamp": "2026-05-15T16:52:59.108714",
+    "execution_result_preview": "[]",
+    "execution_time": 0.021930217742919922,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "The SQL query is logically sound and incorporates all the required conditions as specified in the question. However, the result returned is empty, which could mean either there are no regions meeting all the criteria, or there may be an issue with the underlying data. Since the question asks to identify such regions, an empty result suggests it does not provide any valid answers to the question, making it incomplete from a practical standpoint. Therefore, while the query is syntactically and structurally correct, its output fails to deliver the expected information.",
+      "sql_output": []
+    },
+    "validation_timestamp": "2026-05-16T15:45:59.151",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T07:51:31.836",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 5750,
+    "db_id": "book_publishing_company",
+    "question": "For each publisher, calculate the average price of titles where the total royalties earned from all sales exceed $1000 and the publication year is between 1990 and 1995, considering only titles that have at least one sale record and belong to either 'business' or 'popular_comp' types.",
+    "sql": "WITH `RoyaltySales` AS (\n  SELECT \n    `t`.`pub_id`,\n    `t`.`title_id`,\n    SUM(`s`.`qty`) * (`t`.`price` * `r`.`royalty` / 100) AS `total_royalty`\n  FROM `titles` `t`\n  JOIN `sales` `s` ON `t`.`title_id` = `s`.`title_id`\n  JOIN `roysched` `r` ON `t`.`title_id` = `r`.`title_id`\n  WHERE strftime('%Y', `t`.`pubdate`) BETWEEN '1990' AND '1995'\n    AND `t`.`type` IN ('business', 'popular_comp')\n  GROUP BY `t`.`pub_id`, `t`.`title_id`\n)\nSELECT \n  `rs`.`pub_id`,\n  AVG(`t`.`price`) AS `avg_title_price`\nFROM `titles` `t`\nJOIN `RoyaltySales` `rs` ON `t`.`title_id` = `rs`.`title_id`\nGROUP BY `rs`.`pub_id`\nHAVING SUM(`rs`.`total_royalty`) > 1000;",
+    "evidence": "The refined question adds constraints such as filtering by publication year using `BETWEEN`, limiting the type of titles, and including additional checks in the HAVING clause to ensure meaningful results.",
+    "complexity_score": 34,
+    "difficulty": "challenging",
+    "target_difficulty": "challenging",
+    "was_redirected": false,
+    "was_refined": true,
+    "status": "judge_failed",
+    "metadata": {
+      "tables": [
+        "titles",
+        "roysched",
+        "sales"
+      ],
+      "gen_attempts": 2,
+      "gen_timestamp": "2026-04-27T11:07:01.573"
+    },
+    "sql_old": "WITH `RoyaltySales` AS (\n  SELECT \n    `t`.`pub_id`,\n    `t`.`title_id`,\n    SUM(`s`.`qty`) * (`t`.`price` * `r`.`royalty` / 100) AS `total_royalty`\n  FROM `titles` `t`\n  JOIN `sales` `s` ON `t`.`title_id` = `s`.`title_id`\n  JOIN `roysched` `r` ON `t`.`title_id` = `r`.`title_id`\n  WHERE YEAR(`t`.`pubdate`) BETWEEN 1990 AND 1995\n    AND `t`.`type` IN ('business', 'popular_comp')\n  GROUP BY `t`.`pub_id`, `t`.`title_id`\n)\nSELECT \n  `pub_id`,\n  AVG(`t`.`price`) AS `avg_title_price`\nFROM `titles` `t`\nJOIN `RoyaltySales` `rs` ON `t`.`title_id` = `rs`.`title_id`\nGROUP BY `pub_id`\nHAVING AVG(`t`.`price`) > 0 AND SUM(`rs`.`total_royalty`) > 1000;",
+    "fix_timestamp": "2026-05-15T16:53:26.621677",
+    "execution_result_preview": "[('1389', 18.976)]",
+    "execution_time": 0.0002887248992919922,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "LLM Judge gagal generate response valid (timeout atau parse error)",
+      "sql_output": [
+        [
+          "1389",
+          18.976
+        ]
+      ],
+      "judge_error": "generation_failed"
+    },
+    "validation_timestamp": "2026-05-16T15:46:04.663",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T07:53:01.884",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 5907,
+    "db_id": "image_and_language",
+    "question": "Find all image IDs where there are at least two different object classes involved in relationships labeled as 'playing on', and each object class must appear in at least one other relationship within the same image.",
+    "sql": "WITH `related_objects` AS (\n  SELECT \n    `r`.`IMG_ID`,\n    `o1`.`OBJ_CLASS_ID` AS `OBJ1_CLASS`,\n    `o2`.`OBJ_CLASS_ID` AS `OBJ2_CLASS`\n  FROM `IMG_REL` `r`\n  JOIN `IMG_OBJ` `o1` ON `r`.`OBJ1_SAMPLE_ID` = `o1`.`OBJ_SAMPLE_ID` AND `r`.`IMG_ID` = `o1`.`IMG_ID`\n  JOIN `IMG_OBJ` `o2` ON `r`.`OBJ2_SAMPLE_ID` = `o2`.`OBJ_SAMPLE_ID` AND `r`.`IMG_ID` = `o2`.`IMG_ID`\n  JOIN `PRED_CLASSES` `p` ON `r`.`PRED_CLASS_ID` = `p`.`PRED_CLASS_ID`\n  WHERE `p`.`PRED_CLASS` = 'playing on'\n),\n`object_class_count` AS (\n  SELECT\n    `IMG_ID`,\n    `OBJ1_CLASS`,\n    COUNT(*) AS `rel_count`\n  FROM `related_objects`\n  GROUP BY `IMG_ID`, `OBJ1_CLASS`\n  UNION ALL\n  SELECT\n    `IMG_ID`,\n    `OBJ2_CLASS`,\n    COUNT(*) AS `rel_count`\n  FROM `related_objects`\n  GROUP BY `IMG_ID`, `OBJ2_CLASS`\n),\n`distinct_object_classes` AS (\n  SELECT\n    `IMG_ID`,\n    COUNT(DISTINCT `OBJ1_CLASS`) AS `distinct_classes`\n  FROM (\n    SELECT\n      `IMG_ID`,\n      `OBJ1_CLASS`\n    FROM `related_objects`\n    UNION\n    SELECT\n      `IMG_ID`,\n      `OBJ2_CLASS`\n    FROM `related_objects`\n  ) AS `combined_classes`\n  GROUP BY `IMG_ID`\n)\nSELECT\n  `roc`.`IMG_ID`\nFROM `object_class_count` `roc`\nJOIN `distinct_object_classes` `doc` ON `roc`.`IMG_ID` = `doc`.`IMG_ID`\nWHERE `roc`.`rel_count` > 1\n  AND `doc`.`distinct_classes` >= 2\nGROUP BY `roc`.`IMG_ID`\nHAVING COUNT(DISTINCT `roc`.`OBJ1_CLASS`) >= 2;",
+    "evidence": "The refined question introduces an additional constraint that each object class must appear in more than one relationship within the same image, adding complexity through subqueries and aggregation. This ensures not just diversity in object classes but also their involvement in multiple relationships.",
+    "complexity_score": 33,
+    "difficulty": "challenging",
+    "target_difficulty": "challenging",
+    "was_redirected": false,
+    "was_refined": true,
+    "status": "judge_failed",
+    "metadata": {
+      "tables": [
+        "PRED_CLASSES",
+        "IMG_REL",
+        "IMG_OBJ",
+        "OBJ_CLASSES"
+      ],
+      "gen_attempts": 2,
+      "gen_timestamp": "2026-04-27T12:17:09.362"
+    },
+    "sql_old": "WITH `related_objects` AS (\n  SELECT \n    `i`.`IMG_ID`,\n    `o1`.`OBJ_CLASS_ID` AS `OBJ1_CLASS`,\n    `o2`.`OBJ_CLASS_ID` AS `OBJ2_CLASS`\n  FROM `IMG_REL` `r`\n  JOIN `IMG_OBJ` `o1` ON `r`.`OBJ1_SAMPLE_ID` = `o1`.`OBJ_SAMPLE_ID` AND `r`.`IMG_ID` = `o1`.`IMG_ID`\n  JOIN `IMG_OBJ` `o2` ON `r`.`OBJ2_SAMPLE_ID` = `o2`.`OBJ_SAMPLE_ID` AND `r`.`IMG_ID` = `o2`.`IMG_ID`\n  JOIN `PRED_CLASSES` `p` ON `r`.`PRED_CLASS_ID` = `p`.`PRED_CLASS_ID`\n  WHERE `p`.`PRED_CLASS` = 'playing on'\n),\n`object_class_count` AS (\n  SELECT\n    `IMG_ID`,\n    `OBJ1_CLASS`,\n    COUNT(*) AS `rel_count`\n  FROM `related_objects`\n  GROUP BY `IMG_ID`, `OBJ1_CLASS`\n)\nSELECT\n  `ro`.`IMG_ID`\nFROM `related_objects` `ro`\nJOIN `object_class_count` `occ` ON `ro`.`IMG_ID` = `occ`.`IMG_ID` AND (`ro`.`OBJ1_CLASS` = `occ`.`OBJ1_CLASS` OR `ro`.`OBJ2_CLASS` = `occ`.`OBJ1_CLASS`)\nWHERE `occ`.`rel_count` > 1\nGROUP BY `ro`.`IMG_ID`\nHAVING COUNT(DISTINCT CASE WHEN `ro`.`OBJ1_CLASS` != `ro`.`OBJ2_CLASS` THEN `ro`.`OBJ1_CLASS` ELSE NULL END) >= 2;",
+    "fix_timestamp": "2026-05-15T16:57:39.046608",
+    "execution_result_preview": "[(2321590,), (2322480,), (2325935,), (2326590,), (2332329,)]",
+    "execution_time": 1.6355535984039307,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "LLM Judge gagal generate response valid (timeout atau parse error)",
+      "sql_output": [
+        [
+          2321590
+        ],
+        [
+          2322480
+        ],
+        [
+          2325935
+        ],
+        [
+          2326590
+        ],
+        [
+          2332329
+        ],
+        [
+          2336228
+        ],
+        [
+          2338290
+        ],
+        [
+          2338775
+        ],
+        [
+          2343086
+        ],
+        [
+          2344595
+        ],
+        [
+          2349145
+        ],
+        [
+          2349241
+        ],
+        [
+          2349553
+        ],
+        [
+          2352115
+        ],
+        [
+          2353132
+        ],
+        [
+          2355678
+        ],
+        [
+          2355849
+        ],
+        [
+          2360762
+        ],
+        [
+          2365296
+        ],
+        [
+          2366176
+        ],
+        [
+          2366711
+        ],
+        [
+          2374725
+        ],
+        [
+          2381206
+        ],
+        [
+          2381423
+        ],
+        [
+          2381621
+        ],
+        [
+          2385307
+        ],
+        [
+          2387733
+        ],
+        [
+          2388028
+        ],
+        [
+          2400213
+        ],
+        [
+          2412370
+        ],
+        [
+          2412728
+        ]
+      ],
+      "judge_error": "generation_failed"
+    },
+    "validation_timestamp": "2026-05-16T15:47:13.166",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T07:56:01.960",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 5956,
+    "db_id": "computer_student",
+    "question": "Refine the query to list all course levels where the number of instructors teaching courses at that level is greater than 2, along with the count of instructors for those levels. Categorize each level as 'High Demand' if the count exceeds 3, otherwise 'Moderate Demand'. Additionally, include the total number of courses taught at each level and filter results to show only levels where the total number of courses is between 5 and 15. Furthermore, include the average number of courses per instructor for each level and exclude any course level that has an average of less than 2 courses per instructor.",
+    "sql": "WITH InstructorCounts AS (\n    SELECT \n        course.courseLevel,\n        COUNT(DISTINCT taughtBy.p_id) AS instructorCount,\n        COUNT(course.course_id) AS totalCourses,\n        (COUNT(course.course_id) * 1.0 / COUNT(DISTINCT taughtBy.p_id)) AS avgCoursesPerInstructor\n    FROM course\n    INNER JOIN taughtBy ON course.course_id = taughtBy.course_id\n    GROUP BY course.courseLevel\n    HAVING \n        COUNT(DISTINCT taughtBy.p_id) > 2 \n        AND COUNT(course.course_id) BETWEEN 5 AND 15 \n        AND (COUNT(course.course_id) * 1.0 / COUNT(DISTINCT taughtBy.p_id)) >= 2\n)\nSELECT \n    courseLevel,\n    instructorCount,\n    totalCourses,\n    CASE \n        WHEN instructorCount > 3 THEN 'High Demand' \n        ELSE 'Moderate Demand' \n    END AS demandCategory,\n    avgCoursesPerInstructor\nFROM InstructorCounts;",
+    "evidence": "The refined SQL introduces a window function to calculate the average number of courses per instructor (`avgCoursesPerInstructor`) and adds a condition in the HAVING clause to ensure this average is greater than 2. This increases the complexity by incorporating aggregation, subqueries (via the CTE), and additional filtering.",
+    "complexity_score": 35,
+    "difficulty": "challenging",
+    "target_difficulty": "challenging",
+    "was_redirected": false,
+    "was_refined": true,
+    "status": "invalid_quality",
+    "metadata": {
+      "tables": [
+        "course",
+        "taughtBy"
+      ],
+      "gen_attempts": 3,
+      "gen_timestamp": "2026-04-27T12:38:17.583"
+    },
+    "sql_old": "WITH `InstructorCounts` AS (SELECT `course`.`courseLevel`, COUNT(DISTINCT `taughtBy`.`p_id`) AS `instructorCount`, COUNT(`course`.`course_id`) AS `totalCourses`, AVG(COUNT(`course`.`course_id`) / COUNT(DISTINCT `taughtBy`.`p_id`)) OVER (PARTITION BY `course`.`courseLevel`) AS `avgCoursesPerInstructor` FROM `course` INNER JOIN `taughtBy` ON `course`.`course_id` = `taughtBy`.`course_id` GROUP BY `course`.`courseLevel` HAVING COUNT(DISTINCT `taughtBy`.`p_id`) > 2 AND COUNT(`course`.`course_id`) BETWEEN 5 AND 15 AND AVG(COUNT(`course`.`course_id`) / COUNT(DISTINCT `taughtBy`.`p_id`)) > 2) SELECT `courseLevel`, `instructorCount`, `totalCourses`, CASE WHEN `instructorCount` > 3 THEN 'High Demand' ELSE 'Moderate Demand' END AS `demandCategory`, `avgCoursesPerInstructor` FROM `InstructorCounts`;",
+    "fix_timestamp": "2026-05-15T16:59:57.637736",
+    "execution_result_preview": "[]",
+    "execution_time": 0.00024127960205078125,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "The SQL query is logically structured to meet the requirements of the question, but it returns an empty result set. This could indicate either one of the following possibilities: (1) there are no course levels in the database that satisfy all the specified conditions (e.g., instructor count > 2, total courses between 5 and 15, average courses per instructor ≥ 2), or (2) there might be issues with how the data is stored (e.g., missing or incorrect values). Since the result is empty, it cannot be confirmed whether the query would return accurate data when valid input exists.",
+      "sql_output": []
+    },
+    "validation_timestamp": "2026-05-16T15:48:01.549",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T08:00:08.337",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 6123,
+    "db_id": "language_corpus",
+    "question": "Find the top 5 most common words across all Catalan Wikipedia pages where the total number of unique words per page exceeds 1000. Show each word's total occurrences and the number of pages it appears in.",
+    "sql": "WITH `word_stats` AS (\n  SELECT \n    `pw`.`wid`,\n    SUM(`pw`.`occurrences`) AS `total_occurrences`,\n    COUNT(DISTINCT `p`.`pid`) AS `num_pages`\n  FROM `pages_words` `pw`\n  JOIN `pages` `p` ON `pw`.`pid` = `p`.`pid`\n  JOIN `langs` `l` ON `p`.`lid` = `l`.`lid`\n  WHERE `l`.`lang` = 'Catalan' AND `p`.`words` > 1000\n  GROUP BY `pw`.`wid`\n)\nSELECT \n  `wid`,\n  `total_occurrences`,\n  `num_pages`\nFROM `word_stats`\nWHERE `total_occurrences` > 0\nORDER BY `total_occurrences` DESC\nLIMIT 5;",
+    "evidence": "The query uses a CTE named `word_stats` to calculate the total occurrences of each word (`wid`) and how many distinct pages (`num_pages`) it appears on, filtering for pages with more than 1000 unique words. It then selects the top 5 results ordered by total occurrences. The `HAVING` clause ensures only words with positive total occurrences are included.",
+    "complexity_score": 35,
+    "difficulty": "challenging",
+    "target_difficulty": "challenging",
+    "was_redirected": false,
+    "was_refined": false,
+    "status": "invalid_quality",
+    "metadata": {
+      "tables": [
+        "pages",
+        "pages_words"
+      ],
+      "gen_attempts": 1,
+      "gen_timestamp": "2026-04-27T13:54:58.505"
+    },
+    "sql_old": "WITH `word_stats` AS (\n  SELECT \n    `pw`.`wid`,\n    SUM(`pw`.`occurrences`) AS `total_occurrences`,\n    COUNT(DISTINCT `p`.`pid`) AS `num_pages`\n  FROM `pages_words` `pw`\n  JOIN `pages` `p` ON `pw`.`pid` = `p`.`pid`\n  WHERE `p`.`words` > 1000\n  GROUP BY `pw`.`wid`\n)\nSELECT \n  `wid`,\n  `total_occurrences`,\n  `num_pages`\nFROM `word_stats`\nHAVING `total_occurrences` > 0\nORDER BY `total_occurrences` DESC\nLIMIT 5;",
+    "fix_timestamp": "2026-05-15T17:03:02.632829",
+    "execution_result_preview": "[]",
+    "execution_time": 0.00037288665771484375,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "The SQL query is logically correct in its structure and should return the top 5 most common words across all Catalan Wikipedia pages where the total number of unique words per page exceeds 1000. However, the empty result indicates that there may be no qualifying data available in the database, or the join conditions and filters might not be matching any rows. This means the query did not answer the question due to the absence of relevant data being returned.",
+      "sql_output": []
+    },
+    "validation_timestamp": "2026-05-16T15:48:36.646",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T08:02:45.798",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 6182,
+    "db_id": "menu",
+    "question": "Find the dishes that have had at least two different prices recorded in MenuItem and where the difference between their highest and lowest prices exceeds $0.20.",
+    "sql": "WITH `PriceVariations` AS (\n  SELECT \n    `MenuItem`.`dish_id`,\n    MIN(`MenuItem`.`price`) AS `min_price`,\n    MAX(`MenuItem`.`price`) AS `max_price`\n  FROM `MenuItem`\n  GROUP BY `MenuItem`.`dish_id`\n  HAVING COUNT(DISTINCT `MenuItem`.`price`) >= 2\n)\nSELECT\n  `Dish`.`id`,\n  `Dish`.`name`,\n  `Dish`.`lowest_price`,\n  `Dish`.`highest_price`,\n  `PriceVariations`.`min_price`,\n  `PriceVariations`.`max_price`\nFROM `Dish`\nJOIN `PriceVariations` ON `Dish`.`id` = `PriceVariations`.`dish_id`\nWHERE\n  `PriceVariations`.`max_price` - `PriceVariations`.`min_price` > 0.2;",
+    "evidence": "The CTE `PriceVariations` calculates the minimum and maximum prices for each dish from the `MenuItem` table. The main query joins this result with the `Dish` table to retrieve relevant details. It filters dishes based on the condition that the difference between the max and min price is more than $0.20 and ensures there are at least two distinct prices using HAVING and COUNT(DISTINCT).",
+    "complexity_score": 35,
+    "difficulty": "challenging",
+    "target_difficulty": "challenging",
+    "was_redirected": false,
+    "was_refined": true,
+    "status": "invalid_quality",
+    "metadata": {
+      "tables": [
+        "Dish",
+        "MenuItem"
+      ],
+      "gen_attempts": 3,
+      "gen_timestamp": "2026-04-27T14:29:38.346"
+    },
+    "sql_old": "WITH `PriceVariations` AS (\n  SELECT \n    `MenuItem`.`dish_id`,\n    MIN(`MenuItem`.`price`) AS `min_price`,\n    MAX(`MenuItem`.`price`) AS `max_price`\n  FROM `MenuItem`\n  GROUP BY `MenuItem`.`dish_id`\n)\nSELECT\n  `Dish`.`id`,\n  `Dish`.`name`,\n  `Dish`.`lowest_price`,\n  `Dish`.`highest_price`,\n  `PriceVariations`.`min_price`,\n  `PriceVariations`.`max_price`\nFROM `Dish`\nJOIN `PriceVariations` ON `Dish`.`id` = `PriceVariations`.`dish_id`\nWHERE\n  `PriceVariations`.`max_price` - `PriceVariations`.`min_price` > 0.2\n  AND `PriceVariations`.`max_price` != `PriceVariations`.`min_price`\nHAVING COUNT(DISTINCT `PriceVariations`.`min_price`) >= 2;",
+    "fix_timestamp": "2026-05-15T17:04:36.058823",
+    "execution_result_preview": "[(2, 'Chicken gumbo', 0.1, 0.8, 0.1, 0.8), (4, 'Onion au gratin', 0.25, 1.0, 0.25, 1.0), (5, 'St. Emilion', 0.0, 18.0, 0.35, 16.0), (7, 'Radishes', 0.0, 25.0, 0.05, 25.0), (8, 'Chicken soup with rice', 0.1, 0.6, 0.1, 0.6)]",
+    "execution_time": 0.3518862724304199,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "The SQL query incorrectly includes columns such as `Dish`.`lowest_price` and `Dish`.`highest_price`, which appear to be unrelated to the question's requirement of only considering the prices from the `MenuItem` table. Additionally, the presence of these columns in the result introduces potentially misleading or irrelevant values. The query otherwise correctly identifies dishes with at least two distinct prices and where the price difference exceeds $0.20. However, the inclusion of these extra fields violates the requirement to return only the relevant data.",
+      "sql_output": [
+        [
+          2,
+          "Chicken gumbo",
+          0.1,
+          0.8,
+          0.1,
+          0.8
+        ],
+        [
+          4,
+          "Onion au gratin",
+          0.25,
+          1.0,
+          0.25,
+          1.0
+        ],
+        [
+          5,
+          "St. Emilion",
+          0.0,
+          18.0,
+          0.35,
+          16.0
+        ],
+        [
+          7,
+          "Radishes",
+          0.0,
+          25.0,
+          0.05,
+          25.0
+        ],
+        [
+          8,
+          "Chicken soup with rice",
+          0.1,
+          0.6,
+          0.1,
+          0.6
+        ],
+        [
+          9,
+          "Clam broth (cup)",
+          0.15,
+          0.4,
+          0.15,
+          0.4
+        ],
+        [
+          11,
+          "Clear green turtle",
+          0.25,
+          60.0,
+          0.25,
+          60.0
+        ],
+        [
+          13,
+          "Anchovies",
+          0.0,
+          30.0,
+          0.1,
+          25.0
+        ],
+        [
+          15,
+          "Celery",
+          0.0,
+          50.0,
+          0.05,
+          50.0
+        ],
+        [
+          16,
+          "Pim-olas",
+          0.15,
+          35.0,
+          0.15,
+          35.0
+        ]
+      ]
+    },
+    "validation_timestamp": "2026-05-16T15:49:08.731",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T08:05:29.051",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 6338,
+    "db_id": "social_media",
+    "question": "Identify the cities in each state where the average reach of tweets is greater than the average reach of all tweets in the same country. Also, include whether the tweets were posted during the weekend or weekdays.",
+    "sql": "WITH `country_avg_reach` AS (\n  SELECT \n    `l`.`Country`,\n    AVG(`t`.`Reach`) AS `country_avg_reach`\n  FROM `twitter` `t`\n  JOIN `location` `l` ON `t`.`LocationID` = `l`.`LocationID`\n  GROUP BY `l`.`Country`\n),\n`tweet_stats` AS (\n  SELECT \n    `l`.`Country`,\n    `l`.`State`,\n    `l`.`City`,\n    AVG(`t`.`Reach`) AS `avg_reach`,\n    CASE WHEN `t`.`Weekday` IN ('Saturday', 'Sunday') THEN 'Weekend' ELSE 'Weekday' END AS `post_time`\n  FROM `twitter` `t`\n  JOIN `location` `l` ON `t`.`LocationID` = `l`.`LocationID`\n  GROUP BY `l`.`Country`, `l`.`State`, `l`.`City`, `post_time`\n)\nSELECT\n  `ts`.`Country`,\n  `ts`.`State`,\n  `ts`.`City`,\n  `ts`.`avg_reach`,\n  `ts`.`post_time`\nFROM `tweet_stats` `ts`\nJOIN `country_avg_reach` `car` ON `ts`.`Country` = `car`.`Country`\nWHERE `ts`.`avg_reach` > `car`.`country_avg_reach`\nGROUP BY `ts`.`Country`, `ts`.`State`, `ts`.`City`, `ts`.`post_time`\nHAVING COUNT(*) > 0;",
+    "evidence": "The query uses a Common Table Expression (CTE) named `tweet_stats` to calculate the average reach per city by joining the `twitter` and `location` tables. The main query then joins this CTE with the original `twitter` and `location` tables to compare the average reach of each city against the overall average reach within its country. A `CASE` statement is used to classify tweets as posted on 'Weekend' or 'Weekday'. The `HAVING` clause ensures that only cities with at least one record are included.",
+    "complexity_score": 34,
+    "difficulty": "challenging",
+    "target_difficulty": "challenging",
+    "was_redirected": false,
+    "was_refined": false,
+    "status": "invalid_quality",
+    "metadata": {
+      "tables": [
+        "location",
+        "twitter"
+      ],
+      "gen_attempts": 1,
+      "gen_timestamp": "2026-04-27T15:47:32.365"
+    },
+    "sql_old": "WITH `tweet_stats` AS (\n  SELECT \n    `t`.`LocationID`,\n    `l`.`Country`,\n    `l`.`State`,\n    `l`.`City`,\n    AVG(`t`.`Reach`) AS `avg_reach`\n  FROM `twitter` `t`\n  JOIN `location` `l` ON `t`.`LocationID` = `l`.`LocationID`\n  GROUP BY `t`.`LocationID`, `l`.`Country`, `l`.`State`, `l`.`City`\n)\nSELECT\n  `ts`.`Country`,\n  `ts`.`State`,\n  `ts`.`City`,\n  `ts`.`avg_reach`,\n  CASE WHEN `t`.`Weekday` IN ('Saturday', 'Sunday') THEN 'Weekend' ELSE 'Weekday' END AS `post_time`\nFROM `tweet_stats` `ts`\nJOIN `twitter` `t` ON `t`.`LocationID` = `ts`.`LocationID`\nJOIN `location` `l` ON `t`.`LocationID` = `l`.`LocationID`\nWHERE `ts`.`avg_reach` > (\n  SELECT AVG(`t2`.`Reach`) FROM `twitter` `t2` JOIN `location` `l2` ON `t2`.`LocationID` = `l2`.`LocationID` WHERE `l2`.`Country` = `ts`.`Country`\n)\nGROUP BY `ts`.`Country`, `ts`.`State`, `ts`.`City`, `post_time`\nHAVING COUNT(*) > 0;",
+    "fix_timestamp": "2026-05-15T17:12:06.208978",
+    "execution_result_preview": "[('Albania', 'Elbasan', 'Elbasan', 339.0, 'Weekday'), ('Algeria', None, None, 192.0, 'Weekday'), ('Anguilla', None, 'The Valley', 267.0, 'Weekend'), ('Argentina', None, None, 1726.9375, 'Weekday'), ('Argentina', None, None, 2034.3, 'Weekend')]",
+    "execution_time": 0.13086700439453125,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "The SQL query aims to identify cities in each state where the average reach of tweets is greater than the average reach of all tweets in the same country. However, the result includes entries where the State or City values are `None`, which suggests that some cities may not be properly mapped to states in the dataset. Additionally, the HAVING clause (`HAVING COUNT(*) > 0`) is redundant since it will always return true and does not filter any rows. The presence of `None` for State or City values indicates that the results may not fully satisfy the requirement of identifying valid cities in each state. Furthermore, the grouping logic might be leading to unexpected aggregations when no State or City information exists.",
+      "sql_output": [
+        [
+          "Albania",
+          "Elbasan",
+          "Elbasan",
+          339.0,
+          "Weekday"
+        ],
+        [
+          "Algeria",
+          null,
+          null,
+          192.0,
+          "Weekday"
+        ],
+        [
+          "Anguilla",
+          null,
+          "The Valley",
+          267.0,
+          "Weekend"
+        ],
+        [
+          "Argentina",
+          null,
+          null,
+          1726.9375,
+          "Weekday"
+        ],
+        [
+          "Argentina",
+          null,
+          null,
+          2034.3,
+          "Weekend"
+        ],
+        [
+          "Argentina",
+          "Buenos Aires",
+          "Baha Blanca",
+          6799.8,
+          "Weekday"
+        ],
+        [
+          "Argentina",
+          "Buenos Aires",
+          "Hurlingham",
+          1342.0,
+          "Weekday"
+        ],
+        [
+          "Argentina",
+          "Buenos Aires",
+          "Punta Alta",
+          1273.0,
+          "Weekday"
+        ],
+        [
+          "Argentina",
+          "Buenos Aires",
+          "Quilmes",
+          1324.0,
+          "Weekend"
+        ],
+        [
+          "Argentina",
+          "Buenos Aires",
+          "Tandil",
+          1876.5,
+          "Weekday"
+        ]
+      ]
+    },
+    "validation_timestamp": "2026-05-16T15:50:37.707",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T08:12:45.361",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 6395,
+    "db_id": "menu",
+    "question": "Find menus that have more than one page and where the total number of dishes across all pages is greater than the average number of dishes per menu. Include the menu's name, total dishes, and whether it has more than two pages.",
+    "sql": "WITH `MenuSummary` AS (\n  SELECT \n    `Menu`.`id` AS `menu_id`,\n    COUNT(DISTINCT `MenuPage`.`id`) AS `page_count`,\n    COUNT(`MenuItem`.`id`) AS `total_dishes`\n  FROM `Menu`\n  JOIN `MenuPage` ON `Menu`.`id` = `MenuPage`.`menu_id`\n  JOIN `MenuItem` ON `MenuPage`.`id` = `MenuItem`.`menu_page_id`\n  GROUP BY `Menu`.`id`\n)\nSELECT\n  `Menu`.`name`,\n  `MenuSummary`.`total_dishes`,\n  CASE WHEN `MenuSummary`.`page_count` > 2 THEN 'Yes' ELSE 'No' END AS `has_more_than_two_pages`\nFROM `Menu`\nJOIN `MenuSummary` ON `Menu`.`id` = `MenuSummary`.`menu_id`\nWHERE `MenuSummary`.`page_count` > 1\n  AND `MenuSummary`.`total_dishes` > (\n    SELECT AVG(`dish_count`) FROM `Menu`\n  );",
+    "evidence": "The query uses a CTE named `MenuSummary` to aggregate the total number of dishes and count the pages for each menu by joining the `Menu` and `MenuPage` tables. It then joins this summary with the original `Menu` table to retrieve the name of the menu and applies a `HAVING` clause to filter menus whose total dishes exceed the average number of dishes per menu. The `CASE` statement is used to determine if a menu has more than two pages.",
+    "complexity_score": 33,
+    "difficulty": "challenging",
+    "target_difficulty": "challenging",
+    "was_redirected": false,
+    "was_refined": false,
+    "status": "judge_failed",
+    "metadata": {
+      "tables": [
+        "Menu",
+        "MenuPage"
+      ],
+      "gen_attempts": 1,
+      "gen_timestamp": "2026-04-27T16:16:34.457"
+    },
+    "sql_old": "WITH `MenuSummary` AS (\n  SELECT \n    `Menu`.`id` AS `menu_id`,\n    COUNT(`MenuPage`.`id`) AS `page_count`,\n    SUM(`Menu`.`dish_count`) AS `total_dishes`\n  FROM `Menu`\n  JOIN `MenuPage` ON `Menu`.`id` = `MenuPage`.`menu_id`\n  GROUP BY `Menu`.`id`\n)\nSELECT\n  `Menu`.`name`,\n  `MenuSummary`.`total_dishes`,\n  CASE WHEN `MenuSummary`.`page_count` > 2 THEN 'Yes' ELSE 'No' END AS `has_more_than_two_pages`\nFROM `Menu`\nJOIN `MenuSummary` ON `Menu`.`id` = `MenuSummary`.`menu_id`\nHAVING `MenuSummary`.`total_dishes` > (\n  SELECT AVG(`dish_count`) FROM `Menu`\n);",
+    "fix_timestamp": "2026-05-15T17:14:20.419518",
+    "execution_result_preview": "[('', 97, 'No'), ('', 90, 'No'), ('', 99, 'No'), ('', 336, 'No'), ('', 392, 'No')]",
+    "execution_time": 0.3276827335357666,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "LLM Judge gagal generate response valid (timeout atau parse error)",
+      "sql_output": [
+        [
+          "",
+          97,
+          "No"
+        ],
+        [
+          "",
+          90,
+          "No"
+        ],
+        [
+          "",
+          99,
+          "No"
+        ],
+        [
+          "",
+          336,
+          "No"
+        ],
+        [
+          "",
+          392,
+          "No"
+        ],
+        [
+          "",
+          422,
+          "Yes"
+        ],
+        [
+          "",
+          475,
+          "Yes"
+        ],
+        [
+          "",
+          246,
+          "Yes"
+        ],
+        [
+          "",
+          93,
+          "No"
+        ],
+        [
+          "",
+          87,
+          "No"
+        ],
+        [
+          "",
+          90,
+          "No"
+        ],
+        [
+          "",
+          539,
+          "Yes"
+        ],
+        [
+          "",
+          113,
+          "No"
+        ],
+        [
+          "",
+          152,
+          "No"
+        ],
+        [
+          "",
+          110,
+          "No"
+        ],
+        [
+          "",
+          358,
+          "Yes"
+        ],
+        [
+          "",
+          255,
+          "No"
+        ],
+        [
+          "",
+          102,
+          "No"
+        ],
+        [
+          "",
+          102,
+          "No"
+        ],
+        [
+          "",
+          103,
+          "No"
+        ],
+        [
+          "",
+          342,
+          "No"
+        ],
+        [
+          "",
+          376,
+          "No"
+        ],
+        [
+          "",
+          403,
+          "Yes"
+        ],
+        [
+          "",
+          495,
+          "Yes"
+        ],
+        [
+          "",
+          254,
+          "Yes"
+        ],
+        [
+          "",
+          92,
+          "No"
+        ],
+        [
+          "",
+          96,
+          "No"
+        ],
+        [
+          "",
+          96,
+          "No"
+        ],
+        [
+          "",
+          112,
+          "No"
+        ],
+        [
+          "",
+          250,
+          "No"
+        ],
+        [
+          "",
+          109,
+          "No"
+        ],
+        [
+          "",
+          389,
+          "No"
+        ],
+        [
+          "",
+          242,
+          "No"
+        ],
+        [
+          "",
+          191,
+          "No"
+        ],
+        [
+          "",
+          378,
+          "Yes"
+        ],
+        [
+          "",
+          95,
+          "No"
+        ],
+        [
+          null,
+          97,
+          "No"
+        ],
+        [
+          "",
+          516,
+          "Yes"
+        ],
+        [
+          "",
+          579,
+          "Yes"
+        ],
+        [
+          "",
+          97,
+          "No"
+        ],
+        [
+          "",
+          108,
+          "No"
+        ],
+        [
+          "",
+          137,
+          "No"
+        ],
+        [
+          "",
+          88,
+          "No"
+        ],
+        [
+          "",
+          300,
+          "Yes"
+        ],
+        [
+          "",
+          378,
+          "Yes"
+        ],
+        [
+          "",
+          322,
+          "Yes"
+        ],
+        [
+          "",
+          109,
+          "No"
+        ],
+        [
+          "",
+          115,
+          "No"
+        ],
+        [
+          "",
+          98,
+          "No"
+        ],
+        [
+          "",
+          174,
+          "No"
+        ]
+      ],
+      "judge_error": "generation_failed"
+    },
+    "validation_timestamp": "2026-05-16T15:51:21.223",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T08:18:10.378",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 6663,
+    "db_id": "genes",
+    "question": "Find pairs of genes that have at least two different interaction types where one gene is localized in the cytoplasm and the other in the nucleus, and their average expression correlation is greater than 0.8.",
+    "sql": "WITH `CytoNuclearPairs` AS (\n  SELECT \n    i1.`GeneID1` AS `GeneA`,\n    i1.`GeneID2` AS `GeneB`,\n    i1.`Type` AS `InteractionType1`,\n    i2.`Type` AS `InteractionType2`,\n    (i1.`Expression_Corr` + i2.`Expression_Corr`) / 2 AS `AvgCorr`\n  FROM `Interactions` i1\n  JOIN `Interactions` i2 ON i1.`GeneID1` = i2.`GeneID2` AND i1.`GeneID2` = i2.`GeneID1` AND i1.`Type` != i2.`Type`\n  JOIN `Classification` c1 ON i1.`GeneID1` = c1.`GeneID`\n  JOIN `Classification` c2 ON i1.`GeneID2` = c2.`GeneID`\n  WHERE (\n    (c1.`Localization` = 'cytoplasm' AND c2.`Localization` = 'nucleus') \n    OR (c1.`Localization` = 'nucleus' AND c2.`Localization` = 'cytoplasm')\n  )\n)\nSELECT `GeneA`, `GeneB`, `AvgCorr`\nFROM `CytoNuclearPairs`\nGROUP BY `GeneA`, `GeneB`\nHAVING COUNT(DISTINCT `InteractionType1`) >= 2 AND `AvgCorr` > 0.8;",
+    "evidence": "The query uses a Common Table Expression (CTE) named `CytoNuclearPairs` to identify gene pairs with distinct interaction types between genes localized in the cytoplasm and the nucleus. It joins the `Interactions` table twice on reciprocal gene pairs to ensure both directions of interaction are considered. The `Classification` table is joined to filter by localization ('cytoplasm' and 'nucleus'). The `GROUP BY` clause ensures grouping by gene pairs, while `HAVING` filters for pairs with at least two distinct interaction types and an average expression correlation above 0.8.",
+    "complexity_score": 33,
+    "difficulty": "challenging",
+    "target_difficulty": "challenging",
+    "was_redirected": false,
+    "was_refined": false,
+    "status": "invalid_quality",
+    "metadata": {
+      "tables": [
+        "Interactions",
+        "Classification"
+      ],
+      "gen_attempts": 1,
+      "gen_timestamp": "2026-04-27T18:19:44.478"
+    },
+    "sql_old": "WITH `CytoNuclearPairs` AS (\n  SELECT \n    i1.`GeneID1` AS `GeneA`,\n    i1.`GeneID2` AS `GeneB`,\n    i1.`Type` AS `InteractionType1`,\n    i2.`Type` AS `InteractionType2`,\n    AVG(i1.`Expression_Corr`) AS `AvgCorr`\n  FROM `Interactions` i1\n  JOIN `Interactions` i2 ON i1.`GeneID1` = i2.`GeneID2` AND i1.`GeneID2` = i2.`GeneID1` AND i1.`Type` != i2.`Type`\n  JOIN `Classification` c1 ON i1.`GeneID1` = c1.`GeneID`\n  JOIN `Classification` c2 ON i1.`GeneID2` = c2.`GeneID`\n  WHERE (\n    (c1.`Localization` = 'cytoplasm' AND c2.`Localization` = 'nucleus') \n    OR (c1.`Localization` = 'nucleus' AND c2.`Localization` = 'cytoplasm')\n  )\n  GROUP BY i1.`GeneID1`, i1.`GeneID2`\n)\nSELECT * FROM `CytoNuclearPairs`\nHAVING COUNT(DISTINCT `InteractionType1`) >= 2 AND `AvgCorr` > 0.8;",
+    "fix_timestamp": "2026-05-15T17:22:52.142673",
+    "execution_result_preview": "[]",
+    "execution_time": 0.0004317760467529297,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "The SQL query aims to find gene pairs with at least two different interaction types where one gene is localized in the cytoplasm and the other in the nucleus, and their average expression correlation is greater than 0.8. However, the query's logic has a flaw in how it counts distinct interaction types. It incorrectly considers `InteractionType1` from one join and `InteractionType2` from another join as separate values, but it does not account for all unique interaction types across both directions properly. Additionally, the use of `COUNT(DISTINCT InteractionType1)` may not capture both `InteractionType1` and `InteractionType2`, leading to incorrect filtering. This could explain the empty result even if valid gene pairs exist. Therefore, the query does not correctly answer the question.",
+      "sql_output": []
+    },
+    "validation_timestamp": "2026-05-16T15:54:17.397",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T08:26:57.258",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 6670,
+    "db_id": "disney",
+    "question": "Find movies where the main character's voice actor is also the voice actor for the villain, the movie was released between 1980 and 2000, and the director has directed at least three such movies. List the directors, the movie titles they directed, and the total number of these types of movies per director.",
+    "sql": "WITH CharacterVoiceMapping AS (\n    SELECT \n        va.movie AS movie_title, \n        va.\"voice-actor\" AS voice_actor, \n        CASE \n            WHEN c.hero = va.character THEN 'Hero' \n            WHEN c.villian = va.character THEN 'Villain' \n        END AS role \n    FROM \n        \"voice-actors\" AS va \n    INNER JOIN \n        characters AS c \n    ON \n        va.movie = c.movie_title\n), FilteredMovies AS (\n    SELECT \n        cv1.movie_title, \n        cv1.voice_actor, \n        d.director \n    FROM \n        CharacterVoiceMapping AS cv1 \n    INNER JOIN \n        CharacterVoiceMapping AS cv2 \n    ON \n        cv1.movie_title = cv2.movie_title \n    INNER JOIN \n        director AS d \n    ON \n        cv1.movie_title = d.name \n    INNER JOIN \n        characters AS c \n    ON \n        cv1.movie_title = c.movie_title \n    WHERE \n        cv1.role = 'Hero' \n        AND cv2.role = 'Villain' \n        AND cv1.voice_actor = cv2.voice_actor \n        AND c.release_date BETWEEN '1980-01-01' AND '2000-12-31'\n), DirectorAggregation AS (\n    SELECT \n        director, \n        COUNT(DISTINCT movie_title) AS total_movies \n    FROM \n        FilteredMovies \n    GROUP BY \n        director \n    HAVING \n        COUNT(DISTINCT movie_title) >= 3\n)\nSELECT \n    f.director, \n    f.movie_title, \n    da.total_movies AS occurrences \nFROM \n    FilteredMovies AS f \nINNER JOIN \n    DirectorAggregation AS da \nON \n    f.director = da.director \nGROUP BY \n    f.director, \n    f.movie_title;",
+    "evidence": "The query now includes an additional layer of complexity by introducing a subquery 'DirectorAggregation' to filter out directors who have directed at least three such movies. It uses aggregation with 'COUNT' and 'GROUP BY', as well as a 'HAVING' clause to enforce the condition on the number of movies. This makes the query more challenging and comprehensive.",
+    "complexity_score": 34,
+    "difficulty": "challenging",
+    "target_difficulty": "challenging",
+    "was_redirected": false,
+    "was_refined": true,
+    "status": "invalid_quality",
+    "metadata": {
+      "tables": [
+        "voice-actors",
+        "characters",
+        "director"
+      ],
+      "gen_attempts": 3,
+      "gen_timestamp": "2026-04-27T18:21:48.885"
+    },
+    "sql_old": "WITH CharacterVoiceMapping AS (SELECT va.movie AS movie_title, va.voice_actor AS voice_actor, CASE WHEN c.hero = va.character THEN 'Hero' WHEN c.villain = va.character THEN 'Villain' END AS role FROM voice_actors AS va INNER JOIN characters AS c ON va.movie = c.movie_title), FilteredMovies AS (SELECT cv1.movie_title, cv1.voice_actor, d.director FROM CharacterVoiceMapping AS cv1 INNER JOIN CharacterVoiceMapping AS cv2 ON cv1.movie_title = cv2.movie_title INNER JOIN director AS d ON cv1.movie_title = d.name INNER JOIN characters AS c ON cv1.movie_title = c.movie_title WHERE cv1.role = 'Hero' AND cv2.role = 'Villain' AND cv1.voice_actor = cv2.voice_actor AND c.release_date BETWEEN '01-Jan-80' AND '31-Dec-00'), DirectorAggregation AS (SELECT director, COUNT(DISTINCT movie_title) AS total_movies FROM FilteredMovies GROUP BY director HAVING COUNT(DISTINCT movie_title) >= 3) SELECT f.director, f.movie_title, COUNT(*) AS occurrences FROM FilteredMovies AS f INNER JOIN DirectorAggregation AS da ON f.director = da.director GROUP BY f.director, f.movie_title;",
+    "fix_timestamp": "2026-05-15T17:23:13.603930",
+    "execution_result_preview": "[]",
+    "execution_time": 0.001058340072631836,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "The SQL query does not correctly answer the question. While it attempts to identify movies where the same voice actor plays both the hero and villain roles, there are several errors in the logic:\n\n1. The join between 'CharacterVoiceMapping' and the 'director' table appears incorrect. The query joins on `cv1.movie_title = d.name`, which is likely a mistake since `d.name` refers to the director's name, not a movie title.\n\n2. There is an unnecessary join to the 'characters' table again in the 'FilteredMovies' CTE, which could be redundant and may cause confusion or errors in filtering based on release dates.\n\n3. The final SELECT statement groups by `f.director` and `f.movie_title`, but it doesn't aggregate the results properly to display the total number of such movies per director across all rows. Instead, it just repeats the count for each movie individually.\n\n4. The query returns an empty result set, which might be due to logical errors or missing data, but it fails to deliver the intended output even if data exists.\n\nThese issues prevent the query from fulfilling the requirements of the question, particularly identifying directors who have directed at least three such movies and listing their movie titles along with the total count per director.",
+      "sql_output": []
+    },
+    "validation_timestamp": "2026-05-16T15:54:26.888",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T08:28:16.220",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 6873,
+    "db_id": "legislator",
+    "question": "Which political parties have more than two legislators who have both a Twitter account and a Facebook account, and what is the total count of such legislators per party? Additionally, include the average number of social media accounts (Twitter + Facebook) among these legislators.",
+    "sql": "WITH `legislator_social_media` AS (\n  SELECT \n    `current-terms`.`party`, \n    CASE WHEN `social-media`.`twitter` IS NOT NULL THEN 1 ELSE 0 END + \n    CASE WHEN `social-media`.`facebook` IS NOT NULL THEN 1 ELSE 0 END AS `social_media_accounts`\n  FROM `current-terms`\n  JOIN `current` ON `current-terms`.`bioguide` = `current`.`bioguide_id`\n  JOIN `social-media` ON `current`.`bioguide_id` = `social-media`.`bioguide`\n  WHERE `social-media`.`twitter` IS NOT NULL AND `social-media`.`facebook` IS NOT NULL\n)\nSELECT \n  `party`,\n  COUNT(*) AS `total_count`,\n  ROUND(AVG(`social_media_accounts`), 2) AS `avg_social_media_accounts`\nFROM `legislator_social_media`\nGROUP BY `party`\nHAVING COUNT(*) > 2;",
+    "evidence": "The query introduces additional complexity by calculating the average number of social media accounts (Twitter + Facebook) for each party using a CASE statement and aggregation functions. It also retains the GROUP BY and HAVING clauses for filtering and grouping data.",
+    "complexity_score": 34,
+    "difficulty": "challenging",
+    "target_difficulty": "challenging",
+    "was_redirected": false,
+    "was_refined": true,
+    "status": "invalid_quality",
+    "metadata": {
+      "tables": [
+        "current-terms",
+        "current",
+        "social-media"
+      ],
+      "gen_attempts": 3,
+      "gen_timestamp": "2026-04-27T19:54:43.057"
+    },
+    "sql_old": "WITH `legislator_social_media` AS (\n  SELECT \n    `current`.`bioguide_id`, \n    `current`.`party`, \n    `social-media`.`twitter` IS NOT NULL AS `has_twitter`, \n    `social-media`.`facebook` IS NOT NULL AS `has_facebook`,\n    CASE WHEN `social-media`.`twitter` IS NOT NULL THEN 1 ELSE 0 END + \n    CASE WHEN `social-media`.`facebook` IS NOT NULL THEN 1 ELSE 0 END AS `social_media_accounts`\n  FROM `current`\n  JOIN `social-media` ON `current`.`bioguide_id` = `social-media`.`bioguide`\n)\nSELECT \n  `party`,\n  COUNT(*) AS `total_count`,\n  ROUND(AVG(`social_media_accounts`), 2) AS `avg_social_media_accounts`\nFROM `legislator_social_media`\nWHERE `has_twitter` = 1 AND `has_facebook` = 1\nGROUP BY `party`\nHAVING COUNT(*) > 2;",
+    "fix_timestamp": "2026-05-15T17:27:51.918221",
+    "execution_result_preview": "[(None, 62, 2.0), ('Democrat', 1403, 2.0), ('Independent', 11, 2.0), ('Republican', 1319, 2.0)]",
+    "execution_time": 0.0019865036010742188,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "The SQL query filters out rows where either Twitter or Facebook is missing, ensuring only legislators with both accounts are included. However, the result includes a row with 'None' as a party, which indicates that some legislators have their party information missing. The question specifically asks about political parties, so including 'None' is not appropriate. Furthermore, while the counts and averages appear correct in calculation, the presence of the 'None' category makes the output incomplete and irrelevant to the actual question being asked.",
+      "sql_output": [
+        [
+          null,
+          62,
+          2.0
+        ],
+        [
+          "Democrat",
+          1403,
+          2.0
+        ],
+        [
+          "Independent",
+          11,
+          2.0
+        ],
+        [
+          "Republican",
+          1319,
+          2.0
+        ]
+      ]
+    },
+    "validation_timestamp": "2026-05-16T15:55:02.243",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T08:31:34.702",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 7034,
+    "db_id": "soccer_2016",
+    "question": "For matches where the second innings had at least three distinct types of dismissals and a total of between 10 and 15 wickets taken, list the dismissal types along with their counts and the total number of wickets taken in those matches. Additionally, include only matches where the total number of unique fielders involved in dismissals was at least 5.",
+    "sql": "WITH `Filtered_Matches` AS (SELECT `Match_Id`\nFROM `Wicket_Taken`\nWHERE `Innings_No` = 2\nGROUP BY `Match_Id`\nHAVING COUNT(DISTINCT `Kind_Out`) >= 3 AND COUNT(*) BETWEEN 10 AND 15 AND COUNT(DISTINCT `Fielders`) >= 5),\n`Dismissal_Stats` AS (SELECT `Match_Id`, `Kind_Out`, COUNT(*) AS `Dismissal_Count`\nFROM `Wicket_Taken`\nWHERE `Innings_No` = 2\nAND `Match_Id` IN (SELECT `Match_Id` FROM `Filtered_Matches`)\nGROUP BY `Match_Id`, `Kind_Out`)\nSELECT `Out_Type`.`Out_Name`, `Dismissal_Stats`.`Dismissal_Count`, \n       (SELECT COUNT(*) FROM `Wicket_Taken` WHERE `Wicket_Taken`.`Match_Id` = `Dismissal_Stats`.`Match_Id` AND `Wicket_Taken`.`Innings_No` = 2) AS `Total_Wickets`\nFROM `Dismissal_Stats`\nJOIN `Out_Type` ON `Dismissal_Stats`.`Kind_Out` = `Out_Type`.`Out_Id`;",
+    "evidence": "The refined question introduces additional filters such as requiring the total number of wickets to be between 10 and 15 and ensuring that there are at least 5 unique fielders involved in dismissals. These conditions add complexity by incorporating multiple layers of aggregation and filtering.",
+    "complexity_score": 33,
+    "difficulty": "challenging",
+    "target_difficulty": "challenging",
+    "was_redirected": false,
+    "was_refined": true,
+    "status": "judge_failed",
+    "metadata": {
+      "tables": [
+        "Wicket_Taken",
+        "Out_Type"
+      ],
+      "gen_attempts": 3,
+      "gen_timestamp": "2026-04-27T21:03:27.208"
+    },
+    "sql_old": "WITH `Filtered_Matches` AS (SELECT `Match_Id`\nFROM `Wicket_Taken`\nWHERE `Innings_No` = 2\nGROUP BY `Match_Id`\nHAVING COUNT(DISTINCT `Kind_Out`) >= 3 AND COUNT(*) BETWEEN 10 AND 15 AND COUNT(DISTINCT `Fielders`) >= 5),\n`Dismissal_Stats` AS (SELECT `Kind_Out`, COUNT(*) AS `Dismissal_Count`\nFROM `Wicket_Taken`\nWHERE `Innings_No` = 2\nAND `Match_Id` IN (SELECT `Match_Id` FROM `Filtered_Matches`)\nGROUP BY `Kind_Out`)\nSELECT `Out_Type`.`Out_Name`, `Dismissal_Stats`.`Dismissal_Count`, \n       (SELECT COUNT(*) FROM `Wicket_Taken` WHERE `Wicket_Taken`.`Match_Id` = `Filtered_Matches`.`Match_Id` AND `Wicket_Taken`.`Innings_No` = 2) AS `Total_Wickets`\nFROM `Dismissal_Stats`\nJOIN `Out_Type` ON `Dismissal_Stats`.`Kind_Out` = `Out_Type`.`Out_Id`\nJOIN `Filtered_Matches` ON `Wicket_Taken`.`Match_Id` = `Filtered_Matches`.`Match_Id`;",
+    "fix_timestamp": "2026-05-17T00:04:19.269952",
+    "execution_result_preview": "[('caught', 6, 10), ('bowled', 3, 10), ('run out', 1, 10), ('caught', 5, 10), ('bowled', 2, 10)]",
+    "execution_time": 0.0016257762908935547,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "LLM Judge gagal generate response valid (timeout atau parse error)",
+      "sql_output": [
+        [
+          "caught",
+          6,
+          10
+        ],
+        [
+          "bowled",
+          3,
+          10
+        ],
+        [
+          "run out",
+          1,
+          10
+        ],
+        [
+          "caught",
+          5,
+          10
+        ],
+        [
+          "bowled",
+          2,
+          10
+        ],
+        [
+          "run out",
+          2,
+          10
+        ],
+        [
+          "lbw",
+          1,
+          10
+        ],
+        [
+          "caught",
+          4,
+          10
+        ],
+        [
+          "bowled",
+          3,
+          10
+        ],
+        [
+          "run out",
+          3,
+          10
+        ],
+        [
+          "caught",
+          8,
+          10
+        ],
+        [
+          "run out",
+          1,
+          10
+        ],
+        [
+          "lbw",
+          1,
+          10
+        ],
+        [
+          "caught",
+          5,
+          10
+        ],
+        [
+          "bowled",
+          2,
+          10
+        ],
+        [
+          "run out",
+          2,
+          10
+        ],
+        [
+          "lbw",
+          1,
+          10
+        ],
+        [
+          "caught",
+          4,
+          10
+        ],
+        [
+          "run out",
+          5,
+          10
+        ],
+        [
+          "lbw",
+          1,
+          10
+        ],
+        [
+          "caught",
+          8,
+          10
+        ],
+        [
+          "bowled",
+          1,
+          10
+        ],
+        [
+          "run out",
+          1,
+          10
+        ],
+        [
+          "caught",
+          7,
+          10
+        ],
+        [
+          "bowled",
+          1,
+          10
+        ],
+        [
+          "run out",
+          1,
+          10
+        ],
+        [
+          "stumped",
+          1,
+          10
+        ],
+        [
+          "caught",
+          4,
+          10
+        ],
+        [
+          "bowled",
+          1,
+          10
+        ],
+        [
+          "run out",
+          1,
+          10
+        ],
+        [
+          "lbw",
+          2,
+          10
+        ],
+        [
+          "stumped",
+          1,
+          10
+        ],
+        [
+          "caught and bowled",
+          1,
+          10
+        ],
+        [
+          "caught",
+          5,
+          10
+        ],
+        [
+          "bowled",
+          4,
+          10
+        ],
+        [
+          "run out",
+          1,
+          10
+        ],
+        [
+          "caught",
+          5,
+          10
+        ],
+        [
+          "bowled",
+          3,
+          10
+        ],
+        [
+          "run out",
+          1,
+          10
+        ],
+        [
+          "lbw",
+          1,
+          10
+        ],
+        [
+          "caught",
+          7,
+          10
+        ],
+        [
+          "bowled",
+          1,
+          10
+        ],
+        [
+          "run out",
+          1,
+          10
+        ],
+        [
+          "lbw",
+          1,
+          10
+        ],
+        [
+          "caught",
+          6,
+          10
+        ],
+        [
+          "bowled",
+          3,
+          10
+        ],
+        [
+          "caught and bowled",
+          1,
+          10
+        ],
+        [
+          "caught",
+          5,
+          10
+        ],
+        [
+          "bowled",
+          3,
+          10
+        ],
+        [
+          "run out",
+          1,
+          10
+        ]
+      ],
+      "judge_error": "generation_failed"
+    },
+    "validation_timestamp": "2026-05-17T01:11:36.672",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T08:37:44.460",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 7281,
+    "db_id": "airline",
+    "question": "Which airline carriers had more flights delayed by weather than those delayed by NAS issues in the month of August 2018, and also had at least 50 total delayed flights during this period?",
+    "sql": "WITH DelayCounts AS (\n  SELECT \n    `Air Carriers`.`Code`,\n    SUM(CASE WHEN `Airlines`.`WEATHER_DELAY` > 0 THEN 1 ELSE 0 END) AS WeatherDelays,\n    SUM(CASE WHEN `Airlines`.`NAS_DELAY` > 0 THEN 1 ELSE 0 END) AS NASDelays,\n    COUNT(*) AS TotalDelays\n  FROM `Airlines`\n  JOIN `Air Carriers` ON `Airlines`.`OP_CARRIER_AIRLINE_ID` = `Air Carriers`.`Code`\n  WHERE `Airlines`.`FL_DATE` BETWEEN '2018-08-01' AND '2018-08-31'\n  GROUP BY `Air Carriers`.`Code`\n)\nSELECT `Code`, WeatherDelays, NASDelays\nFROM DelayCounts\nWHERE TotalDelays >= 50\n  AND WeatherDelays > NASDelays;",
+    "evidence": "The refined question introduces an additional filter to ensure that only carriers with at least 50 total delayed flights in August 2018 are considered. This adds complexity by requiring an extra condition in the HAVING clause and incorporating a calculated column (TotalDelays) into the logic.",
+    "complexity_score": 35,
+    "difficulty": "challenging",
+    "target_difficulty": "challenging",
+    "was_redirected": false,
+    "was_refined": true,
+    "status": "invalid_quality",
+    "metadata": {
+      "tables": [
+        "Air Carriers",
+        "Airlines"
+      ],
+      "gen_attempts": 2,
+      "gen_timestamp": "2026-04-27T23:01:51.840"
+    },
+    "sql_old": "WITH DelayCounts AS (\n  SELECT \n    `Air Carriers`.`Code`,\n    SUM(CASE WHEN `Airlines`.`WEATHER_DELAY` > 0 THEN 1 ELSE 0 END) AS WeatherDelays,\n    SUM(CASE WHEN `Airlines`.`NAS_DELAY` > 0 THEN 1 ELSE 0 END) AS NASDelays,\n    COUNT(*) AS TotalDelays\n  FROM `Airlines`\n  JOIN `Air Carriers` ON `Airlines`.`OP_CARRIER_AIRLINE_ID` = `Air Carriers`.`Code`\n  WHERE `Airlines`.`FL_DATE` BETWEEN '2018-08-01' AND '2018-08-31'\n  GROUP BY `Air Carriers`.`Code`\n)\nSELECT `Code`, WeatherDelays, NASDelays\nFROM DelayCounts\nWHERE TotalDelays >= 50\nHAVING WeatherDelays > NASDelays;",
+    "fix_timestamp": "2026-05-17T00:09:16.111312",
+    "execution_result_preview": "[]",
+    "execution_time": 0.033867835998535156,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "The SQL query did not return any results, which could either indicate that there were no airlines meeting the criteria or that there might be an issue with the query logic or data availability. However, the empty result does not confirm correctness because we cannot verify if it actually reflects the data reality. The structure and logic of the query seem correct as it calculates the required counts, applies the date filter, and includes the necessary conditions in the HAVING clause. Nevertheless, without actual data to validate against, we cannot determine if the absence of results is accurate.",
+      "sql_output": []
+    },
+    "validation_timestamp": "2026-05-17T01:13:04.557",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T08:45:02.810",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 7428,
+    "db_id": "works_cycles",
+    "question": "For each contact type, determine how many distinct business entities exist where the corresponding person's first name is 'Ken', and their ModifiedDate falls within overlapping or non-overlapping two-year intervals in any five-year period between 2010 and 2020. Additionally, ensure that the total number of such business entities per contact type exceeds the average number of business entities across all contact types.",
+    "sql": "WITH YearIntervals AS (\n  SELECT \n    2010 + (ROW_NUMBER() OVER () - 1) * 5 AS StartYear,\n    2010 + ROW_NUMBER() OVER () * 5 AS EndYear\n  FROM \n    (SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5) AS dummy\n  LIMIT 2\n),\nFilteredContacts AS (\n  SELECT \n    b.ContactTypeID,\n    b.BusinessEntityID\n  FROM BusinessEntityContact AS b\n  INNER JOIN Person AS p\n    ON b.PersonID = p.BusinessEntityID\n  WHERE p.FirstName = 'Ken'\n    AND EXISTS (\n      SELECT 1\n      FROM YearIntervals\n      WHERE p.ModifiedDate BETWEEN date(StartYear, '-0 year', 'start of year') AND date(EndYear, '-0 year', 'start of year', '+11 months', '+30 days')\n    )\n),\nContactSummary AS (\n  SELECT \n    ContactTypeID,\n    COUNT(DISTINCT BusinessEntityID) AS EntityCount\n  FROM FilteredContacts\n  GROUP BY ContactTypeID\n),\nAverageEntityCount AS (\n  SELECT AVG(EntityCount) AS AvgEntityCount\n  FROM ContactSummary\n)\nSELECT\n  cs.ContactTypeID,\n  cs.EntityCount\nFROM ContactSummary AS cs, AverageEntityCount AS aec\nWHERE cs.EntityCount > aec.AvgEntityCount;",
+    "evidence": "This refined query introduces additional complexity by using recursive generation of year intervals, filtering on those intervals, computing an aggregate count of distinct business entities per contact type, and comparing it against the overall average count using a subquery.",
+    "complexity_score": 35,
+    "difficulty": "challenging",
+    "target_difficulty": "challenging",
+    "was_redirected": false,
+    "was_refined": true,
+    "status": "invalid_quality",
+    "metadata": {
+      "tables": [
+        "BusinessEntityContact",
+        "Person"
+      ],
+      "gen_attempts": 3,
+      "gen_timestamp": "2026-04-28T00:14:24.759"
+    },
+    "sql_old": "WITH `YearIntervals` AS (\n  SELECT \n    2010 + (LEVEL - 1) * 5 AS `StartYear`,\n    2010 + LEVEL * 5 AS `EndYear`\n  FROM DUAL\n  CONNECT BY LEVEL <= 2\n),\n`FilteredContacts` AS (\n  SELECT \n    `b`.`ContactTypeID`,\n    `b`.`BusinessEntityID`\n  FROM `BusinessEntityContact` AS `b`\n  INNER JOIN `Person` AS `p`\n    ON `b`.`PersonID` = `p`.`BusinessEntityID`\n  WHERE `p`.`FirstName` = 'Ken'\n    AND EXISTS (\n      SELECT 1\n      FROM `YearIntervals`\n      WHERE `p`.`ModifiedDate` BETWEEN DATE(CONCAT(`StartYear`, '-01-01')) AND DATE(CONCAT(`EndYear`, '-12-31'))\n    )\n),\n`ContactSummary` AS (\n  SELECT \n    `ContactTypeID`,\n    COUNT(DISTINCT `BusinessEntityID`) AS `EntityCount`\n  FROM `FilteredContacts`\n  GROUP BY `ContactTypeID`\n),\n`AverageEntityCount` AS (\n  SELECT AVG(`EntityCount`) AS `AvgEntityCount`\n  FROM `ContactSummary`\n)\nSELECT\n  `cs`.`ContactTypeID`,\n  `cs`.`EntityCount`\nFROM `ContactSummary` AS `cs`, `AverageEntityCount` AS `aec`\nWHERE `cs`.`EntityCount` > `aec`.`AvgEntityCount`;\n",
+    "fix_timestamp": "2026-05-17T00:12:02.499883",
+    "execution_result_preview": "[]",
+    "execution_time": 0.001220703125,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "The SQL query aims to identify distinct business entities per contact type where the person's first name is 'Ken' and ModifiedDate falls within two-year intervals in any five-year period between 2010 and 2020. It also checks if the count of these entities per contact type exceeds the overall average across all contact types. However, the YearIntervals CTE generates only two intervals (2010-2015 and 2015-2020), which may not fully cover the required five-year period between 2010 and 2020 as described in the question. Moreover, the query may be too restrictive in how it filters ModifiedDate against these intervals, potentially excluding valid records. The empty result could indicate either no matching data exists under current constraints or there is a flaw in the logic. Thus, the query does not definitively answer the question due to potential logical issues.",
+      "sql_output": []
+    },
+    "validation_timestamp": "2026-05-17T01:13:58.370",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T08:48:59.717",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 7473,
+    "db_id": "movies_4",
+    "question": "Refined Question: Find the titles of movies that have at least two genres associated with them, where the total revenue is greater than twice the budget, and the average vote is above the overall average vote across all movies.",
+    "sql": "WITH GenreCountsAndRevenue AS (\n  SELECT \n    m.movie_id,\n    m.title,\n    COUNT(mg.genre_id) AS genre_count,\n    m.revenue,\n    m.budget,\n    m.vote_average,\n    AVG(m2.vote_average) OVER() AS overall_avg_vote\n  FROM movie m\n  INNER JOIN movie_genres mg ON m.movie_id = mg.movie_id\n  CROSS JOIN movie m2\n  GROUP BY m.movie_id, m.title\n)\nSELECT \n  title\nFROM GenreCountsAndRevenue\nWHERE genre_count >= 2\n  AND revenue > 2 * budget\n  AND vote_average > overall_avg_vote;",
+    "evidence": "The refined question adds complexity by incorporating an aggregate function (AVG) to compare each movie's average vote against the overall average vote of all movies. This introduces additional filtering logic using HAVING and complex conditions in WHERE clauses.",
+    "complexity_score": 33,
+    "difficulty": "challenging",
+    "target_difficulty": "challenging",
+    "was_redirected": false,
+    "was_refined": true,
+    "status": "invalid_quality",
+    "metadata": {
+      "tables": [
+        "movie_genres",
+        "movie"
+      ],
+      "gen_attempts": 2,
+      "gen_timestamp": "2026-04-28T00:32:10.025"
+    },
+    "sql_old": "WITH GenreCountsAndRevenue AS (\n  SELECT \n    m.movie_id,\n    m.title,\n    COUNT(mg.genre_id) AS genre_count,\n    SUM(m.revenue) AS total_revenue,\n    SUM(m.budget) AS total_budget,\n    AVG(m.vote_average) OVER() AS overall_avg_vote\n  FROM movie m\n  INNER JOIN movie_genres mg ON m.movie_id = mg.movie_id\n  GROUP BY m.movie_id, m.title\n)\nSELECT \n  title,\n  genre_count,\n  total_revenue,\n  total_budget,\n  CASE\n    WHEN total_revenue > 2 * total_budget AND genre_count >= 2 AND vote_average > overall_avg_vote THEN 'High Profit & Popular'\n    WHEN total_revenue > 2 * total_budget AND genre_count >= 2 THEN 'High Profit'\n    ELSE 'Low Profit'\n  END AS profit_status\nFROM GenreCountsAndRevenue\nWHERE genre_count >= 2;",
+    "fix_timestamp": "2026-05-17T00:12:58.745068",
+    "execution_result_preview": "[('Star Wars',), ('Finding Nemo',), ('Forrest Gump',), ('American Beauty',), ('Dancer in the Dark',)]",
+    "execution_time": 2.0689027309417725,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "The SQL query incorrectly calculates the overall_avg_vote by using a CROSS JOIN on the 'movie' table as m2. This leads to overcounting and an incorrect average vote calculation. Additionally, the use of the OVER() clause with a CROSS JOIN is inefficient and logically flawed. The correct approach would involve calculating the overall average vote separately before filtering.",
+      "sql_output": [
+        "Star Wars",
+        "Finding Nemo",
+        "Forrest Gump",
+        "American Beauty",
+        "Dancer in the Dark",
+        "The Fifth Element",
+        "My Life Without Me",
+        "Pirates of the Caribbean: The Curse of the Black Pearl",
+        "Kill Bill: Vol. 1",
+        "Apocalypse Now",
+        "... (40 more rows)"
+      ]
+    },
+    "validation_timestamp": "2026-05-17T01:14:26.138",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T08:52:10.070",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 7657,
+    "db_id": "computer_student",
+    "question": "List all professors who have taught at least two courses and whose students have an average years in program greater than 2. Additionally, include the total number of distinct students they've taught, the maximum years in program among their students, and exclude any professors who have taught fewer than three different phases of students.",
+    "sql": "WITH `ProfessorCourses` AS ( \n  SELECT `t`.`p_id`, COUNT(*) AS `course_count` \n  FROM `taughtBy` `t` \n  JOIN `person` `p` ON `t`.`p_id` = `p`.`p_id` \n  WHERE `p`.`professor` = 1 \n  GROUP BY `t`.`p_id` \n  HAVING COUNT(*) >= 2\n),\n`StudentData` AS (\n  SELECT `t`.`p_id`, \n         COUNT(DISTINCT `s`.`p_id`) AS `total_students`, \n         AVG(CAST(`s`.`yearsInProgram` AS INTEGER)) AS `avg_years`, \n         MAX(CAST(`s`.`yearsInProgram` AS INTEGER)) AS `max_years`, \n         COUNT(DISTINCT `s`.`inPhase`) AS `distinct_phases`\n  FROM `ProfessorCourses` `pc`\n  JOIN `taughtBy` `t` ON `pc`.`p_id` = `t`.`p_id`\n  JOIN `person` `s` ON `s`.`p_id` = `t`.`p_id` AND `s`.`student` = 1\n  GROUP BY `t`.`p_id`\n)\nSELECT `sd`.`p_id`, `total_students`, `avg_years`, `max_years`\nFROM `StudentData` `sd`\nWHERE `avg_years` > 2 AND `distinct_phases` >= 3;",
+    "evidence": "The refined question adds more constraints such as calculating the maximum years in program among students, filtering based on the number of distinct phases of students, and including additional metrics like max years in program. This increases the complexity by requiring multiple aggregation levels and complex filters using HAVING and subqueries.",
+    "complexity_score": 35,
+    "difficulty": "challenging",
+    "target_difficulty": "challenging",
+    "was_redirected": false,
+    "was_refined": true,
+    "status": "invalid_quality",
+    "metadata": {
+      "tables": [
+        "taughtBy",
+        "person"
+      ],
+      "gen_attempts": 2,
+      "gen_timestamp": "2026-04-28T01:54:06.460"
+    },
+    "sql_old": "WITH `ProfessorCourses` AS ( \n  SELECT `t`.`p_id`, COUNT(*) AS `course_count` \n  FROM `taughtBy` `t` \n  JOIN `person` `p` ON `t`.`p_id` = `p`.`p_id` \n  WHERE `p`.`professor` = 1 \n  GROUP BY `t`.`p_id` \n  HAVING COUNT(*) >= 2\n),\n`StudentData` AS (\n  SELECT `t`.`p_id`, \n         COUNT(DISTINCT `s`.`p_id`) AS `total_students`, \n         AVG(`s`.`yearsInProgram`) AS `avg_years`, \n         MAX(`s`.`yearsInProgram`) AS `max_years`, \n         COUNT(DISTINCT `s`.`inPhase`) AS `distinct_phases`\n  FROM `ProfessorCourses` `pc`\n  JOIN `taughtBy` `t` ON `pc`.`p_id` = `t`.`p_id`\n  JOIN `person` `s` ON `t`.`course_id` = `s`.`course_id` AND `s`.`student` = 1\n  GROUP BY `t`.`p_id`\n)\nSELECT `p`.`p_id`, `total_students`, `avg_years`, `max_years`\nFROM `StudentData` `sd`\nJOIN `person` `p` ON `sd`.`p_id` = `p`.`p_id`\nWHERE `avg_years` > 2 AND `distinct_phases` >= 3;",
+    "fix_timestamp": "2026-05-17T00:15:38.206572",
+    "execution_result_preview": "[]",
+    "execution_time": 0.0003600120544433594,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "The SQL query is logically flawed in how it joins and filters student data. The join condition `JOIN person s ON s.p_id = t.p_id AND s.student = 1` incorrectly links students to professors through `t.p_id`, which is the professor's ID, not the student's ID. It should instead link students via course or section identifiers that connect them to the course taught by the professor. This leads to incorrect aggregation of student metrics like `avg_years`, `total_students`, and `distinct_phases`. Additionally, the final filter excludes professors with fewer than three distinct phases but may not capture phase information correctly due to the join error. As a result, the empty output may be caused by logical errors rather than actual absence of data.",
+      "sql_output": []
+    },
+    "validation_timestamp": "2026-05-17T01:15:41.262",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T08:58:22.197",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 7841,
+    "db_id": "address",
+    "question": "What is the total number of households and average income per household for each state in the Northeast region, excluding states with less than 5 zip codes linked to them through area codes?",
+    "sql": "WITH `StateAreaCounts` AS (SELECT `s`.`abbreviation`, COUNT(`ac`.`zip_code`) AS `zip_code_count` FROM `state` `s` INNER JOIN `area_code` `ac` ON `s`.`abbreviation` = (SELECT `state` FROM `zip_data` WHERE `zip_code` = `ac`.`zip_code`) GROUP BY `s`.`abbreviation` HAVING `zip_code_count` >= 5), `NortheastStates` AS (SELECT DISTINCT `state` FROM `zip_data` WHERE `region` = 'Northeast') SELECT `s`.`abbreviation`, SUM(`zd`.`households`) AS `total_households`, AVG(`zd`.`avg_income_per_household`) AS `avg_income_per_household` FROM `StateAreaCounts` `sac` INNER JOIN `state` `s` ON `s`.`abbreviation` = `sac`.`abbreviation` INNER JOIN `zip_data` `zd` ON `zd`.`state` = `s`.`abbreviation` WHERE `zd`.`state` IN (SELECT `state` FROM `NortheastStates`) GROUP BY `s`.`abbreviation`;",
+    "evidence": "The `StateAreaCounts` CTE calculates the number of zip codes per state from the `area_code` table joined with the `zip_data` table to get the corresponding state abbreviation. The `HAVING` clause filters out states with fewer than 5 zip codes. The `NortheastStates` CTE identifies states located in the Northeast region by filtering on the `region` column of the `zip_data` table. The final query joins these CTEs with the `zip_data` table to compute the total households and average income per household for each qualifying state.",
+    "complexity_score": 34,
+    "difficulty": "challenging",
+    "target_difficulty": "challenging",
+    "was_redirected": false,
+    "was_refined": false,
+    "status": "judge_failed",
+    "metadata": {
+      "tables": [
+        "area_code",
+        "zip_data",
+        "country",
+        "state"
+      ],
+      "gen_attempts": 1,
+      "gen_timestamp": "2026-04-28T03:20:57.676"
+    },
+    "sql_old": "WITH `StateAreaCounts` AS (SELECT `s`.`abbreviation`, COUNT(`ac`.`zip_code`) AS `zip_code_count` FROM `state` `s` INNER JOIN `area_code` `ac` ON `s`.`abbreviation` = (SELECT `state` FROM `zip_data` WHERE `zip_code` = `ac`.`zip_code`) GROUP BY `s`.`abbreviation` HAVING `zip_code_count` >= 5), `NortheastStates` AS (SELECT `abbreviation` FROM `zip_data` GROUP BY `region` HAVING `region` = 'Northeast') SELECT `s`.`abbreviation`, SUM(`zd`.`households`) AS `total_households`, AVG(`zd`.`avg_income_per_household`) AS `avg_income_per_household` FROM `StateAreaCounts` `sac` INNER JOIN `state` `s` ON `s`.`abbreviation` = `sac`.`abbreviation` INNER JOIN `zip_data` `zd` ON `zd`.`state` = `s`.`abbreviation` WHERE `s`.`abbreviation` IN (SELECT `abbreviation` FROM `NortheastStates`) GROUP BY `s`.`abbreviation`;",
+    "fix_timestamp": "2026-05-17T00:18:56.375293",
+    "execution_result_preview": "[('CT', 1371087, 55989.67764705882), ('MA', 2547068, 65309.46255506608), ('ME', 557168, 45518.0), ('NH', 519023, 66594.77224199288), ('NJ', 3214360, 74548.76177285319)]",
+    "execution_time": 0.04662299156188965,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "LLM Judge gagal generate response valid (timeout atau parse error)",
+      "sql_output": [
+        [
+          "CT",
+          1371087,
+          55989.67764705882
+        ],
+        [
+          "MA",
+          2547068,
+          65309.46255506608
+        ],
+        [
+          "ME",
+          557168,
+          45518.0
+        ],
+        [
+          "NH",
+          519023,
+          66594.77224199288
+        ],
+        [
+          "NJ",
+          3214360,
+          74548.76177285319
+        ],
+        [
+          "NY",
+          7317755,
+          54109.448837209304
+        ],
+        [
+          "PA",
+          5018793,
+          45355.9234670355
+        ],
+        [
+          "RI",
+          413607,
+          62679.5
+        ],
+        [
+          "VT",
+          256442,
+          48599.36038961039
+        ]
+      ],
+      "judge_error": "generation_failed"
+    },
+    "validation_timestamp": "2026-05-17T01:16:37.217",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T09:04:16.102",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 8203,
+    "db_id": "university",
+    "question": "For each ranking system, list the total number of criteria and the average position of the criteria named 'Teaching' within that system. Only include systems where the 'Teaching' criteria appears in at least two different positions.",
+    "sql": "WITH `teaching_positions` AS (\n  SELECT \n    `rs`.`system_name`,\n    `rc`.`id` AS `criteria_id`,\n    ROW_NUMBER() OVER (PARTITION BY `rc`.`ranking_system_id` ORDER BY `rc`.`id`) AS `position`\n  FROM `ranking_system` `rs`\n  JOIN `ranking_criteria` `rc` ON `rs`.`id` = `rc`.`ranking_system_id`\n  WHERE `rc`.`criteria_name` = 'Teaching'\n)\nSELECT\n  `tp`.`system_name`,\n  COUNT(*) AS `total_criteria`,\n  AVG(`tp`.`position`) AS `avg_teaching_position`\nFROM `teaching_positions` `tp`\nGROUP BY `tp`.`system_name`\nHAVING COUNT(DISTINCT `tp`.`criteria_id`) >= 2;",
+    "evidence": "The query uses a Common Table Expression (CTE) named `teaching_positions` to calculate the position of the 'Teaching' criteria for each ranking system. It assigns a row number as the position using the ROW_NUMBER() window function. The outer query filters systems where the 'Teaching' criteria has at least two distinct entries using HAVING. It then joins with the `ranking_system` table to retrieve the total number of criteria and the average position of the 'Teaching' criteria per system.",
+    "complexity_score": 33,
+    "difficulty": "challenging",
+    "target_difficulty": "challenging",
+    "was_redirected": false,
+    "was_refined": false,
+    "status": "invalid_quality",
+    "metadata": {
+      "tables": [
+        "ranking_system",
+        "ranking_criteria"
+      ],
+      "gen_attempts": 1,
+      "gen_timestamp": "2026-04-28T10:51:20.995"
+    },
+    "sql_old": "WITH `teaching_positions` AS (\n  SELECT \n    `rs`.`system_name`,\n    `rc`.`id` AS `criteria_id`,\n    ROW_NUMBER() OVER (PARTITION BY `rc`.`ranking_system_id` ORDER BY `rc`.`id`) AS `position`\n  FROM `ranking_system` `rs`\n  JOIN `ranking_criteria` `rc` ON `rs`.`id` = `rc`.`ranking_system_id`\n  WHERE `rc`.`criteria_name` = 'Teaching'\n)\nSELECT\n  `system_name`,\n  COUNT(*) AS `total_criteria`,\n  AVG(`position`) AS `avg_teaching_position`\nFROM (\n  SELECT\n    `tp`.`system_name`,\n    COUNT(DISTINCT `tp`.`criteria_id`) AS `distinct_teaching_count`,\n    COUNT(*) AS `total_criteria`,\n    AVG(`tp`.`position`) AS `avg_teaching_position`\n  FROM `teaching_positions` `tp`\n  GROUP BY `tp`.`system_name`\n  HAVING `distinct_teaching_count` >= 2\n) AS `filtered`\nJOIN `ranking_system` `rs` ON `filtered`.`system_name` = `rs`.`system_name`\nGROUP BY `filtered`.`system_name`;",
+    "fix_timestamp": "2026-05-17T00:24:19.306091",
+    "execution_result_preview": "[]",
+    "execution_time": 0.00026917457580566406,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "The SQL query aims to find ranking systems where the 'Teaching' criteria appears in at least two different positions and compute the total number of criteria and the average position of 'Teaching'. However, the use of COUNT(DISTINCT tp.criteria_id) in the HAVING clause is incorrect because it attempts to count distinct criteria IDs for the same criteria name ('Teaching'), which will always be 1 per system. This results in no systems meeting the condition, leading to an empty result. The correct approach would involve checking for multiple distinct positions of 'Teaching' within a system, not distinct criteria IDs.",
+      "sql_output": []
+    },
+    "validation_timestamp": "2026-05-17T01:18:41.113",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T09:17:32.897",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 8255,
+    "db_id": "retail_world",
+    "question": "Refine the query to list the top 5 customers from each country who have the highest average order counts, but only include countries where the total number of customers exceeds 10 and their overall average order count is above 3. Include the customer's name, country, and average order count.",
+    "sql": "WITH `CustomerOrderCounts` AS (\n  SELECT \n    `Customers`.`CustomerID`, \n    `Customers`.`CustomerName`, \n    `Customers`.`Country`, \n    COUNT(`Orders`.`OrderID`) AS `OrderCount`\n  FROM `Customers`\n  LEFT JOIN `Orders` ON `Customers`.`CustomerID` = `Orders`.`CustomerID`\n  GROUP BY `Customers`.`CustomerID`, `Customers`.`Country`\n),\n`CountryStats` AS (\n  SELECT\n    `Country`,\n    COUNT(DISTINCT `CustomerID`) AS `CustomerCount`,\n    AVG(`OrderCount`) AS `OverallAvgOrderCount`\n  FROM `CustomerOrderCounts`\n  GROUP BY `Country`\n  HAVING `CustomerCount` > 10 AND `OverallAvgOrderCount` > 3\n)\nSELECT\n  c1.`Country`,\n  c1.`CustomerName`,\n  AVG(c1.`OrderCount`) AS `AvgOrderCount`\nFROM `CustomerOrderCounts` c1\nJOIN `CountryStats` cs ON c1.`Country` = cs.`Country`\nGROUP BY c1.`Country`, c1.`CustomerName`\nORDER BY c1.`Country`, `AvgOrderCount` DESC\nLIMIT 5;",
+    "evidence": "The refined SQL introduces multiple layers of complexity by adding a subquery (`CountryStats`) to filter out countries that do not meet specific criteria (more than 10 customers and an overall average order count greater than 3). It also uses window functions (`ROW_NUMBER()`) to rank customers within each country and limits the results to the top 5 per country.",
+    "complexity_score": 33,
+    "difficulty": "challenging",
+    "target_difficulty": "challenging",
+    "was_redirected": false,
+    "was_refined": true,
+    "status": "invalid_quality",
+    "metadata": {
+      "tables": [
+        "Customers",
+        "Orders"
+      ],
+      "gen_attempts": 2,
+      "gen_timestamp": "2026-04-28T11:18:36.535"
+    },
+    "sql_old": "WITH `CustomerOrderCounts` AS (\n  SELECT \n    `Customers`.`CustomerID`, \n    `Customers`.`CustomerName`, \n    `Customers`.`Country`, \n    COUNT(`Orders`.`OrderID`) AS `OrderCount`\n  FROM `Customers`\n  LEFT JOIN `Orders` ON `Customers`.`CustomerID` = `Orders`.`CustomerID`\n  GROUP BY `Customers`.`CustomerID`, `Customers`.`Country`\n),\n`CountryStats` AS (\n  SELECT\n    `Country`,\n    COUNT(DISTINCT `CustomerID`) AS `CustomerCount`,\n    AVG(`OrderCount`) AS `OverallAvgOrderCount`\n  FROM `CustomerOrderCounts`\n  GROUP BY `Country`\n  HAVING `CustomerCount` > 10 AND `OverallAvgOrderCount` > 3\n)\nSELECT\n  c1.`Country`,\n  c1.`CustomerName`,\n  AVG(c1.`OrderCount`) AS `AvgOrderCount`\nFROM `CustomerOrderCounts` c1\nJOIN `CountryStats` cs ON c1.`Country` = cs.`Country`\nGROUP BY c1.`Country`, c1.`CustomerName`\nQUALIFY ROW_NUMBER() OVER (PARTITION BY c1.`Country` ORDER BY AVG(c1.`OrderCount`) DESC) <= 5;",
+    "fix_timestamp": "2026-05-17T00:25:34.710616",
+    "execution_result_preview": "[]",
+    "execution_time": 0.000579833984375,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "The SQL query does not correctly answer the question because it fails to rank and limit the results to the top 5 customers per country. Instead, it simply selects all customers from qualifying countries and orders them globally without partitioning by country using a window function as expected. Additionally, the final query uses `LIMIT 5`, which restricts the entire result set to just five rows instead of five per country. The empty result may be due to no matching data or incorrect filtering logic.",
+      "sql_output": []
+    },
+    "validation_timestamp": "2026-05-17T01:19:02.430",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T09:19:57.622",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 8283,
+    "db_id": "cs_semester",
+    "question": "Refine the query to list the course names along with the average student satisfaction (sat) for each course where the average satisfaction is higher than the overall average satisfaction across all courses AND the course's average satisfaction is within the top 20% of all course average satisfactions. Additionally, classify each course as 'High Demand' if it has more than 100 enrolled students, otherwise as 'Normal Demand'. Only include courses that have at least 50 enrolled students.",
+    "sql": "WITH course_stats AS (\n  SELECT \n    r.course_id,\n    COUNT(*) AS enrollment_count,\n    AVG(r.sat) AS avg_sat\n  FROM registration r\n  GROUP BY r.course_id\n  HAVING COUNT(*) >= 50\n),\noverall_avg_sat AS (\n  SELECT AVG(r.sat) AS overall_avg\n  FROM registration r\n),\ncourse_avg_sat_ranked AS (\n  SELECT\n    course_id,\n    avg_sat,\n    RANK() OVER (ORDER BY avg_sat DESC) AS sat_rank,\n    COUNT(*) OVER () AS total_courses\n  FROM course_stats\n),\ntop_20_percent_avg_sat AS (\n  SELECT\n    course_id,\n    avg_sat\n  FROM course_avg_sat_ranked\n  WHERE sat_rank <= total_courses * 0.2\n)\nSELECT\n  c.name,\n  cs.avg_sat,\n  CASE\n    WHEN cs.enrollment_count > 100 THEN 'High Demand'\n    ELSE 'Normal Demand'\n  END AS demand_category\nFROM course c\nJOIN course_stats cs ON c.course_id = cs.course_id\nJOIN overall_avg_sat oas\nWHERE cs.avg_sat > oas.overall_avg\n  AND c.course_id IN (SELECT course_id FROM top_20_percent_avg_sat);",
+    "evidence": "The refined question adds constraints by including only courses with at least 50 enrolled students and further filters for those in the top 20% of average satisfaction values using PERCENTILE_CONT. It retains the original logic while increasing the analytical depth.",
+    "complexity_score": 36,
+    "difficulty": "challenging",
+    "target_difficulty": "challenging",
+    "was_redirected": false,
+    "was_refined": true,
+    "status": "invalid_quality",
+    "metadata": {
+      "tables": [
+        "course",
+        "registration",
+        "student"
+      ],
+      "gen_attempts": 2,
+      "gen_timestamp": "2026-04-28T11:30:01.234"
+    },
+    "sql_old": "WITH `course_stats` AS (\n  SELECT \n    r.`course_id`,\n    COUNT(*) AS `enrollment_count`,\n    AVG(r.`sat`) AS `avg_sat`\n  FROM `registration` r\n  GROUP BY r.`course_id`\n  HAVING COUNT(*) >= 50\n),\n`top_20_percent_avg_sat` AS (\n  SELECT PERCENTILE_CONT(0.8) WITHIN GROUP (ORDER BY avg_sat DESC) OVER() AS threshold\n  FROM course_stats\n),\n`overall_avg_sat` AS (\n  SELECT AVG(`sat`) AS `overall_avg` FROM `registration`\n)\nSELECT\n  c.`name`,\n  cs.`avg_sat`,\n  CASE\n    WHEN cs.`enrollment_count` > 100 THEN 'High Demand'\n    ELSE 'Normal Demand'\n  END AS `demand_category`\nFROM `course` c\nJOIN `course_stats` cs ON c.`course_id` = cs.`course_id`\nJOIN `overall_avg_sat` oas\nJOIN `top_20_percent_avg_sat` t20\nWHERE cs.avg_sat > oas.overall_avg\n  AND cs.avg_sat >= t20.threshold;",
+    "fix_timestamp": "2026-05-17T00:26:11.958245",
+    "execution_result_preview": "[]",
+    "execution_time": 0.0004906654357910156,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "The SQL query is logically structured to answer the question; however, the empty result indicates that no records met the specified criteria. This might be due to either no courses meeting the required conditions (e.g., average satisfaction above the overall average and in the top 20%) or an issue in the calculation of the overall average or ranking. The structure of the query is correct, but the output does not provide any data as per the requirements, making it incomplete.",
+      "sql_output": []
+    },
+    "validation_timestamp": "2026-05-17T01:19:13.123",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T09:21:25.196",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 8304,
+    "db_id": "donor",
+    "question": "Find the top 5 states where the average donation amount (excluding optional support) is highest for projects that have been fully funded at least twice, and include the number of times each project has been funded.",
+    "sql": "WITH `FullyFundedProjects` AS (SELECT `p`.`projectid`, COUNT(`d`.`donationid`) AS `num_fundings` FROM `projects` `p` INNER JOIN `donations` `d` ON `p`.`projectid` = `d`.`projectid` WHERE `d`.`donation_total` >= `p`.`total_price_including_optional_support` GROUP BY `p`.`projectid` HAVING COUNT(`d`.`donationid`) >= 2), `DonorStateAverages` AS (SELECT `d`.`donor_state`, AVG(`d`.`donation_to_project`) AS `avg_donation` FROM `donations` `d` INNER JOIN `FullyFundedProjects` `ffp` ON `d`.`projectid` = `ffp`.`projectid` GROUP BY `d`.`donor_state`) SELECT `donor_state`, `avg_donation` FROM `DonorStateAverages` ORDER BY `avg_donation` DESC LIMIT 5;",
+    "evidence": "The SQL query uses two Common Table Expressions (CTEs): `FullyFundedProjects` identifies projects funded at least twice by counting donations meeting or exceeding the project cost. The second CTE, `DonorStateAverages`, calculates the average donation amount per state for those projects. The final query selects the top 5 states with the highest average donation amounts.",
+    "complexity_score": 33,
+    "difficulty": "challenging",
+    "target_difficulty": "challenging",
+    "was_redirected": false,
+    "was_refined": false,
+    "status": "invalid_quality",
+    "metadata": {
+      "tables": [
+        "donations",
+        "projects"
+      ],
+      "gen_attempts": 1,
+      "gen_timestamp": "2026-04-28T11:40:14.811"
+    },
+    "sql_old": "WITH `FullyFundedProjects` AS (SELECT `p`.`projectid`, COUNT(`d`.`donationid`) AS `num_fundings` FROM `projects` `p` INNER JOIN `donations` `d` ON `p`.`projectid` = `d`.`projectid` WHERE `d`.`donation_total` >= `p`.`total_price_including_optional_support` GROUP BY `p`.`projectid` HAVING COUNT(`d`.`donationid`) >= 2), `DonorStateAverages` AS (SELECT `d`.`donor_state`, AVG(`d`.`donation_to_project`) AS `avg_donation` FROM `donations` `d` INNER JOIN `projects` `p` ON `d`.`projectid` = `p`.`projectid` INNER JOIN `FullyFundedProjects` `ffp` ON `p`.`projectid` = `ffp`.`projectid` GROUP BY `d`.`donor_state`) SELECT `donor_state`, `avg_donation` FROM `DonorStateAverages` ORDER BY `avg_donation` DESC LIMIT 5;",
+    "fix_timestamp": "2026-05-17T00:26:34.444735",
+    "execution_result_preview": "[('NV', 425.0), ('FL', 304.5), ('CA', 262.327), ('CO', 253.75), ('GA', 237.5)]",
+    "execution_time": 2.437239408493042,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "The SQL query does not include the 'number of times each project has been funded' as required by the question. While the first CTE correctly identifies projects that have been fully funded at least twice, the final output only includes average donation amounts per state without the count of fundings per project.",
+      "sql_output": [
+        [
+          "NV",
+          425.0
+        ],
+        [
+          "FL",
+          304.5
+        ],
+        [
+          "CA",
+          262.327
+        ],
+        [
+          "CO",
+          253.75
+        ],
+        [
+          "GA",
+          237.5
+        ]
+      ]
+    },
+    "validation_timestamp": "2026-05-17T01:19:26.638",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T09:23:21.821",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 8341,
+    "db_id": "airline",
+    "question": "Which airlines had more delayed departures than average across all flights from JFK airport in August 2018, and what was the total number of such delayed flights?",
+    "sql": "WITH JFK_Departures AS (\n  SELECT \n    Airlines.OP_CARRIER_AIRLINE_ID,\n    COUNT(*) AS TotalFlights,\n    SUM(CASE WHEN Airlines.DEP_DELAY > 0 THEN 1 ELSE 0 END) AS DelayedFlights\n  FROM Airlines\n  WHERE Airlines.ORIGIN = 'JFK' AND Airlines.FL_DATE LIKE '2018-08-%'\n  GROUP BY Airlines.OP_CARRIER_AIRLINE_ID\n)\nSELECT \n  JFK_Departures.OP_CARRIER_AIRLINE_ID,\n  JFK_Departures.DelayedFlights\nFROM JFK_Departures\nWHERE JFK_Departures.DelayedFlights > (\n  SELECT AVG(DelayedFlights) FROM JFK_Departures\n)\nAND JFK_Departures.DelayedFlights > 0;",
+    "evidence": "The query calculates the total number of flights and delayed departures for each airline operating from JFK airport in August 2018. It then compares each airline's delayed flights to the average across all airlines. Only those with more delays than the average are returned. The `DelayedFlights` column counts flights where departure delay (`DEP_DELAY`) is greater than zero.",
+    "complexity_score": 34,
+    "difficulty": "challenging",
+    "target_difficulty": "challenging",
+    "was_redirected": false,
+    "was_refined": false,
+    "status": "invalid_quality",
+    "metadata": {
+      "tables": [
+        "Airports",
+        "Airlines"
+      ],
+      "gen_attempts": 1,
+      "gen_timestamp": "2026-04-28T11:59:32.469"
+    },
+    "sql_old": "WITH `JFK_Departures` AS (\n  SELECT \n    `Airlines`.`OP_CARRIER_AIRLINE_ID`,\n    COUNT(*) AS `TotalFlights`,\n    SUM(CASE WHEN `Airlines`.`DEP_DELAY` > 0 THEN 1 ELSE 0 END) AS `DelayedFlights`\n  FROM `Airlines`\n  WHERE `Airlines`.`ORIGIN` = 'JFK' AND `Airlines`.`FL_DATE` LIKE '2018/8/%'\n  GROUP BY `Airlines`.`OP_CARRIER_AIRLINE_ID`\n)\nSELECT \n  `JFK_Departures`.`OP_CARRIER_AIRLINE_ID`,\n  `JFK_Departures`.`DelayedFlights`\nFROM `JFK_Departures`\nWHERE `JFK_Departures`.`DelayedFlights` > (\n  SELECT AVG(`DelayedFlights`) FROM `JFK_Departures`\n)\nHAVING `JFK_Departures`.`DelayedFlights` > 0;",
+    "fix_timestamp": "2026-05-17T00:27:37.254994",
+    "execution_result_preview": "[]",
+    "execution_time": 0.03838229179382324,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "The SQL query is logically correct and attempts to answer the question by identifying airlines that had more delayed departures than the average at JFK airport in August 2018. However, the SQL execution result is empty, which means no airlines met the condition of having more delayed departures than the computed average. While the empty result technically reflects the data state, it does not provide any meaningful information about airlines meeting the criteria, making it incomplete as a practical answer to the question.",
+      "sql_output": []
+    },
+    "validation_timestamp": "2026-05-17T01:19:52.552",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T09:26:10.499",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 8485,
+    "db_id": "language_corpus",
+    "question": "Find the languages where the total number of unique words exceeds the average number of words per page by more than 500, and list the top 5 most frequent words in each of these languages.",
+    "sql": "WITH `avg_words_per_page` AS (SELECT AVG(`words`) AS `average` FROM `pages`), `lang_word_stats` AS (SELECT `l`.`lid`, `l`.`lang`, COUNT(DISTINCT `lw`.`wid`) AS `unique_words`, (SELECT `average` FROM `avg_words_per_page`) AS `avg_words` FROM `langs` `l` LEFT JOIN `langs_words` `lw` ON `l`.`lid` = `lw`.`lid` GROUP BY `l`.`lid`, `l`.`lang`) SELECT `lws`.`lang`, `w`.`word`, `lw`.`occurrences` FROM `lang_word_stats` `lws` INNER JOIN `langs_words` `lw` ON `lws`.`lid` = `lw`.`lid` INNER JOIN `words` `w` ON `lw`.`wid` = `w`.`wid` WHERE `lws`.`unique_words` > (`lws`.`avg_words` + 500) ORDER BY `lws`.`lang`, `lw`.`occurrences` DESC LIMIT 5;",
+    "evidence": "The `avg_words_per_page` CTE calculates the average number of words per page from the `pages` table. The `lang_word_stats` CTE aggregates the total word occurrences and counts distinct words for each language. We filter languages where the number of unique words exceeds the average words per page by more than 500. Then we join with the `words` table to get the top 5 most frequent words for each qualifying language.",
+    "complexity_score": 35,
+    "difficulty": "challenging",
+    "target_difficulty": "challenging",
+    "was_redirected": false,
+    "was_refined": false,
+    "status": "judge_failed",
+    "metadata": {
+      "tables": [
+        "pages",
+        "langs",
+        "langs_words",
+        "words"
+      ],
+      "gen_attempts": 1,
+      "gen_timestamp": "2026-04-28T12:57:20.735"
+    },
+    "sql_old": "WITH `avg_words_per_page` AS (SELECT AVG(`words`) AS `average` FROM `pages`), `lang_word_stats` AS (SELECT `l`.`lid`, `l`.`lang`, SUM(`lw`.`occurrences`) AS `total_occurrences`, COUNT(DISTINCT `w`.`wid`) AS `unique_words`, (SELECT `average` FROM `avg_words_per_page`) AS `avg_words` FROM `langs` `l` LEFT JOIN `langs_words` `lw` ON `l`.`lid` = `lw`.`lid` LEFT JOIN `words` `w` ON `lw`.`wid` = `w`.`wid` GROUP BY `l`.`lid`, `l`.`lang`) SELECT `lws`.`lang`, `w`.`word`, `w`.`occurrences` FROM `lang_word_stats` `lws` INNER JOIN `words` `w` ON `lws`.`lid` = `w`.`lid` WHERE `lws`.`unique_words` > (`lws`.`avg_words` + 500) ORDER BY `lws`.`lang`, `w`.`occurrences` DESC LIMIT 5;",
+    "fix_timestamp": "2026-05-17T00:30:17.466179",
+    "execution_result_preview": "[('ca', 'de', 19877053), ('ca', 'la', 10051808), ('ca', 'i', 8012535), ('ca', 'a', 7257608), ('ca', 'el', 6828459)]",
+    "execution_time": 0.5065467357635498,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "LLM Judge gagal generate response valid (timeout atau parse error)",
+      "sql_output": [
+        [
+          "ca",
+          "de",
+          19877053
+        ],
+        [
+          "ca",
+          "la",
+          10051808
+        ],
+        [
+          "ca",
+          "i",
+          8012535
+        ],
+        [
+          "ca",
+          "a",
+          7257608
+        ],
+        [
+          "ca",
+          "el",
+          6828459
+        ]
+      ],
+      "judge_error": "generation_failed"
+    },
+    "validation_timestamp": "2026-05-17T01:20:22.289",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T09:29:01.484",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 8644,
+    "db_id": "food_inspection_2",
+    "question": "Find the top 5 employees who have conducted the most inspections of each type ('Complaint', 'License', 'Routine'), along with the count of inspections per type and their total count across all types.",
+    "sql": "WITH `InspectionCounts` AS (\n  SELECT \n    `i`.`employee_id`,\n    `i`.`inspection_type`,\n    COUNT(*) AS `type_count`\n  FROM `inspection` AS `i`\n  GROUP BY `i`.`employee_id`, `i`.`inspection_type`\n),\n`MaxCountsPerType` AS (\n  SELECT \n    `inspection_type`,\n    MAX(`type_count`) AS `max_count`\n  FROM `InspectionCounts`\n  GROUP BY `inspection_type`\n)\nSELECT\n  `ic`.`employee_id`,\n  `e`.`first_name`,\n  `e`.`last_name`,\n  `ic`.`inspection_type`,\n  `ic`.`type_count`,\n  (SELECT COUNT(*) FROM `inspection` WHERE `employee_id` = `ic`.`employee_id`) AS `total_inspections`\nFROM `InspectionCounts` AS `ic`\nJOIN `employee` AS `e` ON `ic`.`employee_id` = `e`.`employee_id`\nJOIN `MaxCountsPerType` AS `mct` ON `ic`.`inspection_type` = `mct`.`inspection_type` AND `ic`.`type_count` = `mct`.`max_count`\nWHERE `ic`.`inspection_type` IN ('Complaint', 'License', 'Routine')\nORDER BY `ic`.`inspection_type`, `ic`.`type_count` DESC\nLIMIT 5;",
+    "evidence": "The query calculates counts of different inspection types per employee using a CTE named 'InspectionCounts'. It then joins the result with the 'employee' table to get employee details. The WHERE clause ensures only the highest counts for each inspection type are selected. The final output includes the employee's name, inspection type, count for that type, and the total number of inspections conducted by them.",
+    "complexity_score": 33,
+    "difficulty": "challenging",
+    "target_difficulty": "challenging",
+    "was_redirected": false,
+    "was_refined": false,
+    "status": "invalid_quality",
+    "metadata": {
+      "tables": [
+        "inspection",
+        "employee"
+      ],
+      "gen_attempts": 1,
+      "gen_timestamp": "2026-04-28T15:31:40.527"
+    },
+    "sql_old": "WITH `InspectionCounts` AS (\n  SELECT \n    `i`.`employee_id`,\n    `i`.`inspection_type`,\n    COUNT(*) AS `type_count`\n  FROM `inspection` AS `i`\n  GROUP BY `i`.`employee_id`, `i`.`inspection_type`\n)\nSELECT\n  `ic`.`employee_id`,\n  `e`.`first_name`,\n  `e`.`last_name`,\n  `ic`.`inspection_type`,\n  `ic`.`type_count`,\n  (SELECT COUNT(*) FROM `inspection_counts` WHERE `employee_id` = `ic`.`employee_id`) AS `total_inspections`\nFROM `InspectionCounts` AS `ic`\nJOIN `employee` AS `e` ON `ic`.`employee_id` = `e`.`employee_id`\nWHERE (`ic`.`inspection_type`, `ic`.`type_count`) IN (\n  SELECT `inspection_type`, MAX(`type_count`)\n  FROM `InspectionCounts`\n  GROUP BY `inspection_type`\n)\n  AND `ic`.`inspection_type` IN ('Complaint', 'License', 'Routine')\nORDER BY `ic`.`inspection_type`, `ic`.`type_count` DESC\nLIMIT 5;",
+    "fix_timestamp": "2026-05-17T00:32:53.394621",
+    "execution_result_preview": "[(130467, 'Jessica', 'Anthony', 'Complaint', 792, 8524), (123538, 'Sarah', 'Lindsey', 'License', 1162, 8479)]",
+    "execution_time": 0.06713080406188965,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "The SQL query aims to find the top 5 employees for each inspection type ('Complaint', 'License', 'Routine') based on the number of inspections they conducted. However, the final query uses a LIMIT 5 clause without partitioning the results by inspection type, which means it might return fewer than 5 rows or combine multiple types into one set of 5. The evidence shows only two rows in the result, likely missing some top employees for other types. Additionally, the question requires the top 5 per type, but the current logic does not guarantee this. Instead, it retrieves global maxima per type and limits overall to 5 rows, resulting in incomplete and incorrect results.",
+      "sql_output": [
+        [
+          130467,
+          "Jessica",
+          "Anthony",
+          "Complaint",
+          792,
+          8524
+        ],
+        [
+          123538,
+          "Sarah",
+          "Lindsey",
+          "License",
+          1162,
+          8479
+        ]
+      ]
+    },
+    "validation_timestamp": "2026-05-17T01:21:32.456",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T09:38:06.159",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 9295,
+    "db_id": "shipping",
+    "question": "For each city, calculate the average shipment weight transported by drivers who have made more than 5 shipments in the last year (from the most recent shipment date). Additionally, filter cities where the total number of shipments exceeds 20 and the average shipment weight is between 2500 and 4000 pounds. Show the city name, average shipment weight, and whether the average is above or below 3000 pounds.",
+    "sql": "WITH recent_shipments AS (\n  SELECT *\n  FROM shipment\n  WHERE ship_date >= DATE('now', '-1 year')\n),\ndriver_shipment_count AS (\n  SELECT driver_id, COUNT(*) AS num_shipments\n  FROM recent_shipments\n  GROUP BY driver_id\n  HAVING COUNT(*) > 5\n),\nfiltered_shipments AS (\n  SELECT rs.*\n  FROM recent_shipments rs\n  JOIN driver_shipment_count dsc ON rs.driver_id = dsc.driver_id\n)\nSELECT \n  c.city_name,\n  AVG(fs.weight) AS avg_weight,\n  CASE\n    WHEN AVG(fs.weight) > 3000 THEN 'Above'\n    ELSE 'Below'\n  END AS weight_category\nFROM filtered_shipments fs\nJOIN city c ON fs.city_id = c.city_id\nGROUP BY c.city_name\nHAVING COUNT(*) > 20 AND AVG(fs.weight) BETWEEN 2500 AND 4000;",
+    "evidence": "The refined question adds multiple layers of complexity by incorporating a time-based filter (last year), an additional condition on the total number of shipments per city (> 20), and a range constraint on the average shipment weight (between 2500 and 4000 pounds). These additions make the query significantly harder.",
+    "complexity_score": 35,
+    "difficulty": "challenging",
+    "target_difficulty": "challenging",
+    "was_redirected": false,
+    "was_refined": true,
+    "status": "invalid_quality",
+    "metadata": {
+      "tables": [
+        "city",
+        "shipment",
+        "driver"
+      ],
+      "gen_attempts": 2,
+      "gen_timestamp": "2026-04-28T22:34:16.683"
+    },
+    "sql_old": "WITH `recent_shipments` AS (\n  SELECT *\n  FROM `shipment`\n  WHERE `ship_date` >= DATE('now', '-1 year')\n),\n`driver_shipment_count` AS (\n  SELECT `driver_id`, COUNT(*) AS `num_shipments`\n  FROM `recent_shipments`\n  GROUP BY `driver_id`\n  HAVING COUNT(*) > 5\n),\n`filtered_shipments` AS (\n  SELECT `rs`.`*`\n  FROM `recent_shipments` `rs`\n  JOIN `driver_shipment_count` `dsc` ON `rs`.`driver_id` = `dsc`.`driver_id`\n)\nSELECT \n  `c`.`city_name`,\n  AVG(`fs`.`weight`) AS `avg_weight`,\n  CASE\n    WHEN AVG(`fs`.`weight`) > 3000 THEN 'Above'\n    ELSE 'Below'\n  END AS `weight_category`\nFROM `filtered_shipments` `fs`\nJOIN `city` `c` ON `fs`.`city_id` = `c`.`city_id`\nGROUP BY `c`.`city_name`\nHAVING COUNT(*) > 20 AND AVG(`fs`.`weight`) BETWEEN 2500 AND 4000;",
+    "fix_timestamp": "2026-05-17T00:41:34.750515",
+    "execution_result_preview": "[]",
+    "execution_time": 0.0003714561462402344,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "The SQL query appears to be syntactically correct and aligns with the requirements of the question; however, the execution returns an empty result set. This could mean one of the following: (1) There are no cities in the database that meet all the conditions specified in the question (i.e., total shipments > 20, average shipment weight between 2500 and 4000 pounds, and only shipments from drivers with over 5 shipments in the last year). (2) The underlying data may not satisfy these criteria, or there might be issues with the date calculation (e.g., DATE('now', '-1 year') may not work as expected depending on the SQL dialect). Without actual data, it's impossible to determine definitively, but an empty result does not necessarily confirm correctness unless the data truly satisfies all constraints.",
+      "sql_output": []
+    },
+    "validation_timestamp": "2026-05-17T01:24:52.661",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T09:54:21.917",
+    "regen_reason": "max_retry_exhausted"
+  },
+  {
+    "question_id": 9421,
+    "db_id": "law_episode",
+    "question": "For each person from the USA who has been credited as an actor or director in at least one episode and has won more than one award, calculate the total number of awards they've won and the average number of years between their first and last award win. Only include individuals whose average time between awards is less than 3 years.",
+    "sql": "WITH CreditedPeople AS (\n  SELECT DISTINCT p.person_id\n  FROM Person p\n  JOIN Credit c ON p.person_id = c.person_id\n  WHERE p.birth_country = 'USA'\n    AND (c.category = 'Acting' OR c.category = 'Directing')\n),\nAwardData AS (\n  SELECT \n    a.person_id,\n    a.year,\n    ROW_NUMBER() OVER (PARTITION BY a.person_id ORDER BY a.year) AS rn\n  FROM Award a\n  JOIN CreditedPeople cp ON a.person_id = cp.person_id\n  WHERE a.result = 'Winner'\n),\nAwardStats AS (\n  SELECT \n    ad.person_id,\n    COUNT(*) AS num_awards,\n    MAX(ad.year) - MIN(ad.year) AS years_between_awards\n  FROM AwardData ad\n  GROUP BY ad.person_id\n  HAVING COUNT(*) > 1\n)\nSELECT \n  asw.person_id,\n  asw.num_awards,\n  asw.years_between_awards / (asw.num_awards - 1.0) AS avg_years_between_awards\nFROM AwardStats asw\nWHERE asw.years_between_awards / (asw.num_awards - 1.0) < 3;",
+    "evidence": [
+      "Used a Common Table Expression (CTE) to identify people from the USA who were credited as actors or directors.",
+      "Calculated the average years between awards using window functions and aggregation.",
+      "Filtered results based on both the number of awards and the average time between awards using HAVING clause."
+    ],
+    "complexity_score": 35,
+    "difficulty": "challenging",
+    "target_difficulty": "challenging",
+    "was_redirected": false,
+    "was_refined": true,
+    "status": "invalid_quality",
+    "metadata": {
+      "tables": [
+        "Award",
+        "Person",
+        "Credit"
+      ],
+      "gen_attempts": 2,
+      "gen_timestamp": "2026-04-28T23:28:12.550"
+    },
+    "sql_old": "WITH CreditedPeople AS (\n  SELECT DISTINCT p.person_id\n  FROM Person p\n  JOIN Credit c ON p.person_id = c.person_id\n  WHERE p.birth_country = 'USA'\n    AND (c.category = 'Acting' OR c.category = 'Directing')\n),\nAwardData AS (\n  SELECT \n    a.person_id,\n    a.year,\n    ROW_NUMBER() OVER (PARTITION BY a.person_id ORDER BY a.year) AS rn\n  FROM Award a\n  JOIN CreditedPeople cp ON a.person_id = cp.person_id\n  WHERE a.result = 'Winner'\n)\nSELECT \n  ad.person_id,\n  COUNT(*) AS num_awards,\n  AVG(ad.year - FIRST_VALUE(ad.year) OVER (PARTITION BY ad.person_id)) AS avg_years_between_awards\nFROM AwardData ad\nGROUP BY ad.person_id\nHAVING num_awards > 1 AND avg_years_between_awards < 3;",
+    "fix_timestamp": "2026-05-17T00:43:39.657486",
+    "execution_result_preview": "[]",
+    "execution_time": 0.0004296302795410156,
+    "validation_result": {
+      "is_correct": false,
+      "reasoning": "The SQL query aims to answer the question but returns an empty result set. This could indicate either that there are no people meeting all the criteria specified in the question (e.g., being from the USA, having acted or directed in at least one episode, winning more than one award, and having an average time between awards less than 3 years), or it might be due to logical errors or missing data. Additionally, while the query calculates the correct data types (IDs and numbers), the result does not fulfill the requirements of the question because it yields no output.",
+      "sql_output": []
+    },
+    "validation_timestamp": "2026-05-17T01:25:29.193",
+    "regen_event": "REJECTED",
+    "regen_timestamp": "2026-05-22T09:58:21.669",
+    "regen_reason": "max_retry_exhausted"
+  }
+]

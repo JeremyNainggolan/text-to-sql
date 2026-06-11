@@ -1,0 +1,47 @@
+THRESHOLD 0.4
+Total masing-masing Error Type:
+error_type
+correct    841
+logic      674
+syntax      16
+timeout      3
+
+THRESHOLD 0.5
+Total masing-masing Error Type:
+error_type
+correct    834
+logic      679
+syntax      19
+timeout      2
+
+THRESHOLD 0.6
+Total masing-masing Error Type:
+error_type
+correct    834
+logic      680
+syntax      18
+timeout      2
+
+THRESHOLD 0.7
+Total masing-masing Error Type:
+error_type
+correct    847
+logic      667
+syntax      17
+timeout      3
+
+THRESHOLD 0.8
+Total masing-masing Error Type:
+error_type
+correct    851
+logic      654
+syntax      27
+timeout      2
+
+TOP-K
+Total masing-masing Error Type:
+error_type
+correct    843
+logic      666
+syntax      21
+timeout      4

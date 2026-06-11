@@ -1,0 +1,183 @@
+[
+    {
+        "idx": 0,
+        "prompt": "SR is a piece of pandas-like code, which is a intermediate representation between the natural language and SQL. I will provide you:
+        1. Schema: A python list and each element is a `table_name`.`column_name` string. It indicates that the table and column you could use in the SR.
+        2. SQL: The SQL that needed to be converted to SR
+         
+        Your task is to generate valid SR which reflect the accurate logic in the SQL. Later, the SR will be converted to SQL.
+        Please pay attention that SR ignore 'join' action. Do not generate 'join' action.
+        schema = ['frpm.Percent (%) Eligible Free (K-12)', 'frpm.County Name']
+        sql = \"SELECT MAX(`Percent (%) Eligible Free (K-12)`) AS MaxFreeRate FROM frpm WHERE `County Name` = 'Alameda';\"
+        Now generate the valid SR that display the reasoning process of generating SQL that can accurately answer the question:
+        ```SR
+        [Your Answer]
+        ```",
+        "response": "```SR
+        df1 = df.where(element = frpm.County Name, filter = 'Alameda')
+        res = df1.select(max(frpm.Percent (%) Eligible Free (K-12)))
+        ```"
+    },
+    {
+        "idx": 0,
+        "prompt": "SR is a piece of pandas-like code, which is a intermediate representation between the natural language and SQL. I will provide you a piece of SR that show the logic of the text-to-SQL process in the context of the schema, question and evidence.
+        Your task is to mask the schema (related tables and columns) in the SR and only keep the logic template. DO NOT modify the logic in the original SR, just do the mask.
+        Here are some examples to help you better understand the task:
+        Here is an example for you to understand the task
+        ======================= Example ===========================================
+        ```Input SR
+        df1 = df.where(element = Business_Hours.business_id, filter = 12)
+        df2 = df1.where(element = Days.day_of_week, filter = 'Monday')
+        res = df2.select(Business_Hours.opening_time)
+        ```
+        ``` SR
+        df1 = df.where(element = [MASK], filter = 12)
+        df2 = df1.where(element = [MASK], filter = 'Monday')
+        res = df2.select([MASK])
+        ```
+        ============================================================================
+        Now mask the schema in the following SR and fill your answer in the template,
+        ```Input SR
+        df1 = df.where(element = frpm.County Name, filter = 'Alameda')
+        res = df1.select(max(frpm.Percent (%) Eligible Free (K-12)))
+        ```
+        ```SR
+        [Your Answer]
+        ```",
+        "response": "```SR
+        df1 = df.where(element = [MASK], filter = 'Alameda')
+        res = df1.select(max([MASK]))
+        ```"
+    },
+    {
+        "idx": 0,
+        "prompt": "SR is a piece of pandas-like code, which is a intermediate representation between the natural language and SQL. It shows the logical reasoning process of text-to-SQL. I'll provide you:
+        1. Schema: For each table, we will have a python list and each element is a `table_name`.`column_name` string to show all the schema in the database. It indicates that the table and column you could use in the SR.
+        2. Highlighted Schema: a subset of Schema. You can consider it as a guess about the schema that used in the ground-truth SQL in the context of this text-to-SQL process. However, it is not always correct. It may contain irrelavant schema which could lead to errors in the subsequent SQL generation or miss truely related schema. 
+        3. Question: the natural language answer you need to answer in the text-to-SQL process
+        4. Evidence: the oracle knowledge to help you generate the SR
+        5. Masked SR: An SR with the schema masked, leaving only the reasoning steps in text-to-SQL.
+        Your task is to refer to all the provided information and fill in the correct schema at the [MASK] positions in the masked SR.  The complete SR should accurately reflect the reasoning process that generates the SQL capable of correctly answering the question. 
+        DO NOT modify the logical template in the masked SR; you are only allowed to fill in the schema.
+        ```Schema
+        ### Table: frpm
+        ['frpm.CDSCode', 'frpm.`Academic Year`', 'frpm.`County Code`', 'frpm.`District Code`', 'frpm.`School Code`', 'frpm.`County Name`', 'frpm.`District Name`', 'frpm.`School Name`', 'frpm.`District Type`', 'frpm.`School Type`', 'frpm.`Educational Option Type`', 'frpm.`NSLP Provision Status`', 'frpm.`Charter School (Y/N)`', 'frpm.`Charter School Number`', 'frpm.`Charter Funding Type`', 'frpm.IRC', 'frpm.`Low Grade`', 'frpm.`High Grade`', 'frpm.`Enrollment (K-12)`', 'frpm.`Free Meal Count (K-12)`', 'frpm.`Percent (%) Eligible Free (K-12)`', 'frpm.`FRPM Count (K-12)`', 'frpm.`Percent (%) Eligible FRPM (K-12)`', 'frpm.`Enrollment (Ages 5-17)`', 'frpm.`Free Meal Count (Ages 5-17)`', 'frpm.`Percent (%) Eligible Free (Ages 5-17)`', 'frpm.`FRPM Count (Ages 5-17)`', 'frpm.`Percent (%) Eligible FRPM (Ages 5-17)`', 'frpm.`2013-14 CALPADS Fall 1 Certification Status`']
+        ### Table: satscores
+        ['satscores.cds', 'satscores.rtype', 'satscores.sname', 'satscores.dname', 'satscores.cname', 'satscores.enroll12', 'satscores.NumTstTakr', 'satscores.AvgScrRead', 'satscores.AvgScrMath', 'satscores.AvgScrWrite', 'satscores.NumGE1500']
+        ### Table: schools
+        ['schools.CDSCode', 'schools.NCESDist', 'schools.NCESSchool', 'schools.StatusType', 'schools.County', 'schools.District', 'schools.School', 'schools.Street', 'schools.StreetAbr', 'schools.City', 'schools.Zip', 'schools.State', 'schools.MailStreet', 'schools.MailStrAbr', 'schools.MailCity', 'schools.MailZip', 'schools.MailState', 'schools.Phone', 'schools.Ext', 'schools.Website', 'schools.OpenDate', 'schools.ClosedDate', 'schools.Charter', 'schools.CharterNum', 'schools.FundingType', 'schools.DOC', 'schools.DOCType', 'schools.SOC', 'schools.SOCType', 'schools.EdOpsCode', 'schools.EdOpsName', 'schools.EILCode', 'schools.EILName', 'schools.GSoffered', 'schools.GSserved', 'schools.Virtual', 'schools.Magnet', 'schools.Latitude', 'schools.Longitude', 'schools.AdmFName1', 'schools.AdmLName1', 'schools.AdmEmail1', 'schools.AdmFName2', 'schools.AdmLName2', 'schools.AdmEmail2', 'schools.AdmFName3', 'schools.AdmLName3', 'schools.AdmEmail3', 'schools.LastUpdate']
+        ```
+        highlighted_schema = [['frpm', 'Percent (%) Eligible Free (K-12)'], ['schools', 'County'], ['frpm', 'County Name']]
+        question = \"What is the highest eligible free rate for K-12 students in the schools in Alameda County?\"
+        evidence = \"Eligible free rate for K-12 = `Free Meal Count (K-12)` / `Enrollment (K-12)`\"
+        ```Masked SR
+        df1 = df.where(element = [MASK], filter = 'Alameda')
+        res = df1.select(max([MASK]))
+        ```
+        Now, fill in the masked SR and give me the final SR:
+        ```SR
+        [Your Answer]
+        ```",
+        "response": "```SR
+        df1 = df.where(element = schools.County, filter = 'Alameda')
+        res = df1.select(max(frpm.`Percent (%) Eligible Free (K-12)`))
+        ```"
+    },
+    {
+        "idx": 0,
+        "prompt": "SR is a piece of pandas-like code, which is a intermediate representation between the natural language and SQL. An effective piece of SR should reflect the accurate logic in the text-to-SQL process and help the subsequent generation of the SQL that can answer the question accurately.
+        I will provide you:
+        1. Schema: A python list and each element is a `table_name`.`column_name` string. It indicates that the table and column you could use in the SR.
+        2. Column description: For each column in the schema, a column description is given to describe the column meaning, column type and example values in this column.
+        3. Question: the natural language answer you need to answer in the text-to-SQL process
+        4. Evidence: the oracle knowledge to help you generate the SR
+        5. SR: SR that show the logic of the text-to-SQL process in the context of the schema, question and evidence. It may contain errors which could lead to errors in the subsequent SQL generation.
+         
+        Your task is to check the given SR and modify it when needed. The final goal is to generate valid SR which reflect the accurate logic in the text-to-SQL based on the schema, column description, question and evidence. Later, the modified SR will be converted to SQL.
+        Please pay attention that:
+        1. SR ignore 'join' action. Do not generate 'join' action.
+        2. In the generated SR, only select the thing that request in the question. Do not select any non-requested stuff. 
+        3. The filter condition in the 'where' function doesn't directly match the text in the question. To find the correct value for the 'where' function, you need to reference the example values or all possible values in column description.
+        schema = ['frpm.Percent (%) Eligible Free (K-12)', 'frpm.County Name', 'schools.County']
+        ```column description
+        # frpm.`Percent (%) Eligible Free (K-12)`: The column 'Percent (%) Eligible Free (K-12)' in the table 'free and reduced-price meals' represents the percentage of students who are eligible for free meals in the K-12 grade range. This column is of type 'real' and contains decimal values. 
+        # frpm.`County Name`: This column represents the county name of the school district. The county name is a text field. Example values include Tuolumne, Nevada, and Alpine.
+        # schools.County: The County column in the schools table represents the county name where the school is located. The column is of text type and has the following example values: ['Stanislaus', 'San Bernardino', 'Sonoma'].
+        ```
+        question = \"What is the highest eligible free rate for K-12 students in the schools in Alameda County?\"
+        evidence = \"Eligible free rate for K-12 = `Free Meal Count (K-12)` / `Enrollment (K-12)`\"
+        ```SR
+        df1 = df.where(element = schools.County, filter = 'Alameda')
+        res = df1.select(max(frpm.`Percent (%) Eligible Free (K-12)`))
+        ```
+        Now generate the valid SR that display the reasoning process of generating SQL that can accurately answer the question:
+        ```SR
+        [Your Answer]
+        ```",
+        "response": "```SR
+        df1 = df.where(element = schools.County, filter = 'Alameda')
+        df2 = df1.orderby(by = frpm.`Percent (%) Eligible Free (K-12)`, desc).limit(1)
+        res = df2.select(frpm.`Percent (%) Eligible Free (K-12)`)
+        ```"
+    },
+    {
+        "idx": 0,
+        "prompt": "You are an expert of text-to-SQL. I will provide you:
+        1. Database schema: Includes schema and forerign_keys. Schema is a python list and each element is a `table_name`.`column_name` string. It indicates that the table and column you could use in the SR. foreign_keys is a dictionary that shows foreign key relationships among tables.
+        2. Column description: For each column in the schema, a column description is given to describe the column meaning, column type and example values in this column.
+        3. Question: the natural language answer you need to answer in the text-to-SQL process.
+        4. Evidence: the oracle knowledge to help you generate the SR.
+        5. SR: a piece of pandas-like code, which is a intermediate representation between the natural language and SQL. It shows the possible reasoning process in this text-to-SQL process.
+        Your task is to convert the given SR to the valid SQL accordding to the database schema, column description, question and evidence. The SQL should be valid in syntax and can answer the question accurately.
+        To help you better understand SR, please pay attention that:
+        1. SR ignore 'join' action. Do not generate 'join' action. You need to generate correct join clause by yourself. Use 'INNER JOIN' in your generated SQL.
+        2. The filter condition in the 'where' function doesn't directly match the text in the question. To find the correct value for the 'where' function, you need to reference the example values or all possible values in column description.
+        3. In the generated SR, only select the thing that request in the question. Do not select any non-requested stuff.
+        schema = ['frpm.`Percent (%) Eligible Free (K-12)`', 'frpm.`County Name`', 'schools.County']
+        foreign_keys = {'frpm.CDSCode': 'schools.CDSCode', 'satscores.cds': 'schools.CDSCode'}
+        ```column description
+        # frpm.`Percent (%) Eligible Free (K-12)`: The column 'Percent (%) Eligible Free (K-12)' in the table 'free and reduced-price meals' represents the percentage of students who are eligible for free meals in the K-12 grade range. This column is of type 'real' and contains decimal values. 
+        # frpm.`County Name`: This column represents the county name of the school district. The county name is a text field. Example values include Tuolumne, Nevada, and Alpine.
+        # schools.County: The County column in the schools table represents the county name where the school is located. The column is of text type and has the following example values: ['Stanislaus', 'San Bernardino', 'Sonoma'].
+        ```
+        question = \"What is the highest eligible free rate for K-12 students in the schools in Alameda County?\"
+        evidence = \"Eligible free rate for K-12 = `Free Meal Count (K-12)` / `Enrollment (K-12)`\"
+        ```SR
+        df1 = df.where(element = schools.County, filter = 'Alameda')
+        df2 = df1.orderby(by = frpm.`Percent (%) Eligible Free (K-12)`, desc).limit(1)
+        res = df2.select(frpm.`Percent (%) Eligible Free (K-12)`)
+        ```
+        Now generate the valid SQL:
+        ```sqlite
+        [Your Answer]
+        ```"
+    }
+]
+
+
+{"idx": 0, "prompt": "SR is a piece of pandas-like code, which is a intermediate representation between the natural language and SQL. I will provide you:
+1. Schema: A python list and each element is a `table_name`.`column_name` string. It indicates that the table and column you could use in the SR.
+2. SQL: The SQL that needed to be converted to SR
+
+Your task is to generate valid SR which reflect the accurate logic in the SQL. Later, the SR will be converted to SQL.
+Please pay attention that SR ignore 'join' action. Do not generate 'join' action.
+schema = ['frpm.Percent (%) Eligible Free (K-12)', 'frpm.County Name']
+sql = \"SELECT MAX(`Percent (%) Eligible Free (K-12)`) AS MaxFreeRate FROM frpm WHERE `County Name` = 'Alameda';\"
+Now generate the valid SR that display the reasoning process of generating SQL that can accurately answer the question:
+```SR
+[Your Answer]
+```", 
+
+"response": "You are an expert about text-to-SQL and pandas code.
+SR is a piece of pandas-like code, which is a intermediate representation between the natural language and SQL. I will provide you:
+1. Schema: A python list and each element is a `table_name`.`column_name` string. It indicates that the table and column you could use in the SR.
+2. SQL: The SQL that needed to be converted to SR
+
+Your task is to generate valid SR which reflect the accurate logic in the SQL. Later, the SR will be converted to SQL.
+Please pay attention that SR ignore 'join' action. Do not generate 'join' action.
+schema = ['frpm.Percent (%) Eligible Free (K-12)', 'frpm.County Name']
+sql = \"SELECT MAX(`Percent (%) Eligible Free (K-12)`) AS MaxFreeRate FROM frpm WHERE `County Name` = 'Alameda';\"
+Now generate the valid SR that display the reasoning process of generating SQL that can accurately answer the question:
+```SR
+[Your Answer]
+```"}

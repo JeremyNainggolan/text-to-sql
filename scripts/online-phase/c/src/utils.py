@@ -1,6 +1,8 @@
 import os
 import json
 import sqlite3
+import time
+from contextlib import contextmanager
 
 
 def extract_schema(db_path):
@@ -137,3 +139,20 @@ def get_highlighted_schema(schema_dict: dict, generated_sql: str) -> list:
         highlighted = [f"{tc[0]}.{tc[1]}" for tc in column_names_list]
 
     return highlighted
+
+
+class PhaseTimer:
+    def __init__(self):
+        self.phases = {}
+
+    @contextmanager
+    def measure(self, phase_name: str):
+        start = time.perf_counter()
+        try:
+            yield
+        finally:
+            elapsed = time.perf_counter() - start
+            if phase_name in self.phases:
+                self.phases[phase_name] += elapsed
+            else:
+                self.phases[phase_name] = elapsed

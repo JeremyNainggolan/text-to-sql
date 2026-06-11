@@ -1,0 +1,69 @@
+{
+  "file": "d:\\College\\TASI-2526-113\\after-semhas\\outputs\\offline-phase\\data-synthetic\\phase-5\\phase_5_log.jsonl",
+  "total_rows": 1560,
+  "accepted": 1515,
+  "rejected": 43,
+  "success_rate": 97.12,
+  "avg_score": 23.87,
+  "avg_attempts": 2.35,
+  "event_counts": {
+    "REGEN_SESSION_START": 1,
+    "ACCEPTED": 1515,
+    "REJECTED": 43,
+    "REGEN_SESSION_END": 1
+  },
+  "difficulty_counts": {
+    "moderate": 544,
+    "challenging": 883,
+    "simple": 88
+  },
+  "top_db_ids": [
+    [
+      "legislator",
+      54
+    ],
+    [
+      "disney",
+      53
+    ],
+    [
+      "shooting",
+      50
+    ],
+    [
+      "airline",
+      46
+    ],
+    [
+      "professional_basketball",
+      42
+    ],
+    [
+      "genes",
+      42
+    ],
+    [
+      "menu",
+      40
+    ],
+    [
+      "movie",
+      39
+    ],
+    [
+      "trains",
+      38
+    ],
+    [
+      "law_episode",
+      38
+    ]
+  ],
+  "rejection_reasons": {
+    "max_retry_exhausted": 43
+  },
+  "time_range": {
+    "start": "2026-05-19T03:30:28.593000",
+    "end": "2026-05-19T16:02:53.606000"
+  }
+}

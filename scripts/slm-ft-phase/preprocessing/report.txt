@@ -1,0 +1,17 @@
+Laporan Deduplikasi Dataset
+===========================
+
+Dataset BAM:
+- Jumlah data awal (sebelum deduplikasi): 13346
+- Jumlah data akhir (setelah deduplikasi): 11340
+- Duplikat dihapus: 2006
+
+Dataset SAM:
+- Jumlah data awal (sebelum deduplikasi): 7172
+- Jumlah data akhir (setelah deduplikasi): 7169
+- Duplikat dihapus: 3
+
+Dataset LOM:
+- Jumlah data awal (sebelum deduplikasi): 5756
+- Jumlah data akhir (setelah deduplikasi): 5755
+- Duplikat dihapus: 1

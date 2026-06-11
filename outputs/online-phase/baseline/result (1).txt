@@ -1,0 +1,7 @@
+2026-05-29 09:21:25 | INFO | Starting evaluation
+2026-05-29 09:22:15 | INFO | Calculating accuracy
+                     simple               moderate             challenging          total               
+count                1008                 451                  75                   1534                
+==========================================================================================
+accuracy             64.48                43.68                32.00                56.78               
+2026-05-29 09:22:15 | INFO | Finished evaluation

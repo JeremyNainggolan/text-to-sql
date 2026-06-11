@@ -1,0 +1,6 @@
+{
+    "dev_db_dir": "../../../dataset/dev/dev_databases",
+    "dev_column_meaning": "../../../dataset/dev/column_meaning.json",
+    "dev_tables": "../../../dataset/dev/dev_tables.json",
+    "dev_data": "../../../dataset/dev/final-relabelled/dev.json"
+}
