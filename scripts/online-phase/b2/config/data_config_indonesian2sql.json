@@ -1,0 +1,6 @@
+{
+    "dev_db_dir": "../../../dataset/indonesian2sql/dev_databases",
+    "dev_column_meaning": "../../../dataset/indonesian2sql/column_meaning.json",
+    "dev_tables": "../../../dataset/indonesian2sql/dev_tables.json",
+    "dev_data": "../../../dataset/indonesian2sql/indonesian2sql.json"
+}

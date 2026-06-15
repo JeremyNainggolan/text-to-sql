@@ -12,11 +12,9 @@ from src.utils import re_keywords, generate_pk_fk, save_jsonl, load_jsonl
 from src.prompts.for_infer import ft_sr_to_sql
 from src.call_models.call_local_model import api_infer
 
-
 # ──────────────────────────────────────────────
 # Utility Functions
 # ──────────────────────────────────────────────
-
 def get_column_meanings(question_info, related_columns, column_meaning_json):
     desc_prompt = ""
     db_id       = question_info['db_id']
@@ -32,7 +30,6 @@ def get_column_meanings(question_info, related_columns, column_meaning_json):
             continue
     return desc_prompt
 
-
 def schema_s2t(schema_list):
     final_schema = []
     for schema in schema_list:
@@ -41,7 +38,6 @@ def schema_s2t(schema_list):
         column = f"`{column}`" if ' ' in column else column
         final_schema.append([table, column])
     return final_schema
-
 
 def postprocess_sql(sql_jsonl, data_json):
     final_sql = {}
@@ -57,53 +53,61 @@ def postprocess_sql(sql_jsonl, data_json):
             sql   = match.group(1).strip() if match else None
         if not sql:
             sql = ori_sql.split('\n\nsqlite\n')[-1].strip()
-        sql          = sql + '\t----- bird -----\t' + data_json[idx]['db_id']
+        sql            = sql + '\t----- bird -----\t' + data_json[idx]['db_id']
         final_sql[idx] = sql
     return final_sql
 
+# ──────────────────────────────────────────────
+# Latency Save Helper
+# ──────────────────────────────────────────────
+def save_stage_latency(output_dir, stage_name, per_sample_times, total_time):
+    """
+    Simpan latency satu stage ke file JSON tersendiri segera setelah stage selesai.
+    File: {output_dir}/latency_{stage_name}.json
+    """
+    n = len(per_sample_times)
+    data = {
+        "stage":            stage_name,
+        "total_seconds":    round(total_time, 4),
+        "num_samples":      n,
+        "avg_seconds":      round(total_time / max(1, n), 4),
+        "min_seconds":      round(min(per_sample_times), 4) if per_sample_times else 0.0,
+        "max_seconds":      round(max(per_sample_times), 4) if per_sample_times else 0.0,
+        "per_sample_seconds": [round(t, 4) for t in per_sample_times],
+    }
+    path = os.path.join(output_dir, f"latency_{stage_name}.json")
+    with open(path, 'w') as f:
+        json.dump(data, f, indent=4)
+    print(f"✓ Latency [{stage_name}] saved → {path}")
 
 # ──────────────────────────────────────────────
-# Difficulty Loading — index-based (flat list)
+# Difficulty Loading
 # ──────────────────────────────────────────────
-
 def load_difficulty_list(complexity_reference_path):
-    """
-    Load difficulty labels dari dev_relabel.json sebagai flat list.
-    Urutan list sesuai dengan urutan input SQL (index-aligned).
-
-    Returns:
-        list of str, contoh: ['simple', 'simple', 'moderate', 'challenging', ...]
-    """
     try:
         with open(complexity_reference_path, 'r') as f:
             data = json.load(f)
-
         if isinstance(data, list):
             difficulty_list = [item.get('difficulty', 'unknown') for item in data]
         else:
             raise ValueError("Format dev_relabel.json tidak dikenali (bukan list).")
-
-        # Ringkasan
         counts = defaultdict(int)
         for d in difficulty_list:
             counts[d] += 1
         total = len(difficulty_list)
         print(f"\n✓ Loaded difficulty list: {total} samples")
-        for diff in ['simple', 'moderate', 'challenging', 'unknown']:
+        for diff in ['easy', 'medium', 'hard', 'extra']:
             if counts[diff]:
                 print(f"  - {diff:<12}: {counts[diff]:>5} ({counts[diff]/total*100:.1f}%)")
         return difficulty_list
-
     except FileNotFoundError:
         print(f"⚠ Complexity reference file not found: {complexity_reference_path}")
         print("  Using 'unknown' difficulty for all samples")
         return []
 
-
 # ──────────────────────────────────────────────
 # Model Memory Management
 # ──────────────────────────────────────────────
-
 def unload_model(model, model_name="Model"):
     try:
         if hasattr(model, 'model') and model.model is not None:
@@ -118,48 +122,30 @@ def unload_model(model, model_name="Model"):
     except Exception as e:
         print(f"⚠ Error unloading {model_name}: {str(e)}")
 
-
 # ──────────────────────────────────────────────
 # Per-Difficulty Latency Tracking
 # ──────────────────────────────────────────────
-
 def init_difficulty_stats():
     return defaultdict(lambda: {
-        "count":           0,
-        "total_time":      0.0,
-        "bam_time":        0.0,
-        "sam_time":        0.0,
-        "lom_time":        0.0,
-        "generator_time":  0.0
+        "count":          0,
+        "total_time":     0.0,
+        "bam_time":       0.0,
+        "sam_time":       0.0,
+        "lom_time":       0.0,
+        "generator_time": 0.0
     })
 
-
 def accumulate_difficulty_stats(by_difficulty, difficulty_list,
-                                 per_sample_bam, per_sample_sam,
-                                 per_sample_lom, per_sample_gen):
-    """
-    Akumulasi latensi tiap stage ke bucket difficulty masing-masing sample.
-    Menggunakan index langsung (tidak perlu db_id mapping) karena
-    difficulty_list sudah sejajar dengan urutan input SQL.
-
-    Args:
-        by_difficulty   : dict hasil init_difficulty_stats()
-        difficulty_list : list difficulty per index ['simple', 'moderate', ...]
-        per_sample_bam  : list float latensi BAM per sample (detik)
-        per_sample_sam  : list float latensi SAM per sample (detik)
-        per_sample_lom  : list float latensi LOM per sample (detik)
-        per_sample_gen  : list float latensi Generator per sample (detik)
-    """
+                                per_sample_bam, per_sample_sam,
+                                per_sample_lom, per_sample_gen):
     num_samples = len(difficulty_list)
     for idx in range(num_samples):
         difficulty = difficulty_list[idx] if idx < len(difficulty_list) else 'unknown'
-
         t_bam   = per_sample_bam[idx] if idx < len(per_sample_bam) else 0.0
         t_sam   = per_sample_sam[idx] if idx < len(per_sample_sam) else 0.0
         t_lom   = per_sample_lom[idx] if idx < len(per_sample_lom) else 0.0
         t_gen   = per_sample_gen[idx] if idx < len(per_sample_gen) else 0.0
         t_total = t_bam + t_sam + t_lom + t_gen
-
         by_difficulty[difficulty]["count"]          += 1
         by_difficulty[difficulty]["total_time"]     += t_total
         by_difficulty[difficulty]["bam_time"]       += t_bam
@@ -167,9 +153,7 @@ def accumulate_difficulty_stats(by_difficulty, difficulty_list,
         by_difficulty[difficulty]["lom_time"]       += t_lom
         by_difficulty[difficulty]["generator_time"] += t_gen
 
-
-def write_difficulty_stats_report(by_difficulty, total_samples,
-                                   total_runtime, output_dir):
+def write_difficulty_stats_report(by_difficulty, total_samples, total_runtime, output_dir):
     stats_path = os.path.join(output_dir, "stats_by_difficulty.txt")
     with open(stats_path, "w") as f:
         f.write("=" * 70 + "\n")
@@ -181,8 +165,7 @@ def write_difficulty_stats_report(by_difficulty, total_samples,
         f.write("-" * 70 + "\n")
         f.write("PER-DIFFICULTY BREAKDOWN:\n")
         f.write("-" * 70 + "\n\n")
-
-        for difficulty in ["simple", "moderate", "challenging", "unknown"]:
+        for difficulty in ["easy", "medium", "hard", "extra"]:
             stats = by_difficulty.get(difficulty)
             if stats is None or stats["count"] == 0:
                 continue
@@ -195,23 +178,19 @@ def write_difficulty_stats_report(by_difficulty, total_samples,
             f.write(f"  Avg SAM Time         : {stats['sam_time']       / count:.3f}s\n")
             f.write(f"  Avg LOM Time         : {stats['lom_time']       / count:.3f}s\n")
             f.write(f"  Avg Generator        : {stats['generator_time'] / count:.3f}s\n\n")
-
     print(f"✓ Per-difficulty stats saved to {stats_path}")
-
 
 def display_difficulty_stats_table(by_difficulty, total_samples):
     header = (f"{'Difficulty':<14} {'Count':>8} {'%':>6} "
               f"{'Avg Total':>11} {'Avg BAM':>9} {'Avg SAM':>9} "
               f"{'Avg LOM':>9} {'Avg Gen':>9}")
     sep = "-" * len(header)
-
     print("\n" + sep)
     print("  PERFORMANCE BY DIFFICULTY")
     print(sep)
     print(header)
     print(sep)
-
-    for difficulty in ["simple", "moderate", "challenging", "unknown"]:
+    for difficulty in ["easy", "medium", "hard", "extra"]:
         stats = by_difficulty.get(difficulty)
         if stats is None or stats["count"] == 0:
             continue
@@ -227,80 +206,47 @@ def display_difficulty_stats_table(by_difficulty, total_samples):
         )
     print(sep + "\n")
 
-
 # ──────────────────────────────────────────────
 # Generator Debug Helper
 # ──────────────────────────────────────────────
-
 def print_debug_generator(prompt_list, sql_list, per_sample_times,
                            difficulty_list=None, max_show=5):
-    """
-    Debug output khusus untuk stage Generator.
-
-    Args:
-        prompt_list      : list dict {'idx', 'prompt'}
-        sql_list         : list dict {'response'} hasil api_infer
-        per_sample_times : list float waktu per sample (detik)
-        difficulty_list  : list difficulty per index, opsional
-        max_show         : maksimum sample yang ditampilkan
-    """
     sep  = "=" * 70
     sep2 = "-" * 70
     print(f"\n{sep}")
     print(f"  DEBUG [GENERATOR] — menampilkan {min(max_show, len(prompt_list))} sample pertama")
     print(sep)
-
     for i, (item, sql_item) in enumerate(zip(prompt_list, sql_list)):
         if i >= max_show:
             break
         idx        = item.get('idx', i)
         t          = per_sample_times[i] if i < len(per_sample_times) else 0.0
         difficulty = difficulty_list[idx] if difficulty_list and idx < len(difficulty_list) else "unknown"
-
         print(f"\n[Sample #{idx}] difficulty={difficulty.upper()}  latency={t:.3f}s")
         print(sep2)
-
         prompt_preview = item.get('prompt', '')
         if len(prompt_preview) > 400:
             prompt_preview = prompt_preview[:400] + "\n... (truncated)"
         print(">> PROMPT:")
         print(prompt_preview)
         print(sep2)
-
         response_text = sql_item.get('response', '')
         if len(response_text) > 600:
             response_text = response_text[:600] + "\n... (truncated)"
         print(">> SQL RESPONSE:")
         print(response_text)
         print(sep2)
-
     if per_sample_times:
         print(f"\n  [GENERATOR] Avg latency : {sum(per_sample_times)/len(per_sample_times):.3f}s")
         print(f"  [GENERATOR] Min / Max   : {min(per_sample_times):.3f}s / {max(per_sample_times):.3f}s")
     print(sep + "\n")
 
-
 # ──────────────────────────────────────────────
 # Main Pipeline
 # ──────────────────────────────────────────────
-
 def run_inference(bam, sam, lom, output_dir,
                   difficulty_list=None, resume_from="bam",
                   debug=False, debug_max_show=5):
-    """
-    Run complete inference pipeline dengan memory optimization dan
-    per-sample latency tracking per difficulty.
-
-    Args:
-        bam             : BAM model instance
-        sam             : SAM model instance
-        lom             : LOM model instance
-        output_dir      : Output directory path
-        difficulty_list : Flat list difficulty per index (dari dev_relabel.json)
-        resume_from     : Checkpoint untuk resume ("bam", "sam", "lom", "generator")
-        debug           : Aktifkan debug output per batch
-        debug_max_show  : Jumlah sample yang ditampilkan saat debug (default 5)
-    """
     if difficulty_list is None:
         difficulty_list = []
 
@@ -321,12 +267,12 @@ def run_inference(bam, sam, lom, output_dir,
     print(f"Debug mode               : {'ON (max_show=' + str(debug_max_show) + ')' if debug else 'OFF'}")
     print(f"{'='*70}\n")
 
-    # ── Placeholder per-sample times (diisi tiap stage) ──────────────────
-    per_sample_bam_sql2traj  = [0.0] * num_samples
-    per_sample_bam_masktraj  = [0.0] * num_samples
-    per_sample_sam           = [0.0] * num_samples
-    per_sample_lom           = [0.0] * num_samples
-    per_sample_gen           = [0.0] * num_samples
+    # Placeholder per-sample times
+    per_sample_bam_sql2traj = [0.0] * num_samples
+    per_sample_bam_masktraj = [0.0] * num_samples
+    per_sample_sam          = [0.0] * num_samples
+    per_sample_lom          = [0.0] * num_samples
+    per_sample_gen          = [0.0] * num_samples
 
     # ── BAM Stage ──────────────────────────────────────────────────────
     print("[STAGE 1/4] BAM - Trajectory Generation")
@@ -334,7 +280,6 @@ def run_inference(bam, sam, lom, output_dir,
     t0_bam = time.time()
 
     if resume_from == "bam" or not os.path.exists(masked_traj_save_path):
-        # sql2traj
         original_traj_list, times_sql2traj = bam.sql2traj(
             save_path=original_traj_save_path,
             difficulty_list=difficulty_list,
@@ -342,7 +287,6 @@ def run_inference(bam, sam, lom, output_dir,
         )
         per_sample_bam_sql2traj = times_sql2traj
 
-        # mask_traj
         masked_traj_list, times_masktraj = bam.mask_traj(
             original_traj_list,
             masked_traj_save_path,
@@ -350,7 +294,6 @@ def run_inference(bam, sam, lom, output_dir,
             debug=debug
         )
         per_sample_bam_masktraj = times_masktraj
-
         print(f"✓ BAM completed")
     else:
         print("⊘ Skipping BAM, loading existing masked trajectory...")
@@ -359,15 +302,16 @@ def run_inference(bam, sam, lom, output_dir,
     t1_bam   = time.time()
     time_bam = t1_bam - t0_bam
 
-    # Gabung waktu sql2traj + mask_traj sebagai total BAM per sample
     per_sample_bam = [
         per_sample_bam_sql2traj[i] + per_sample_bam_masktraj[i]
         for i in range(num_samples)
     ]
 
+    # Simpan latency BAM segera
+    save_stage_latency(output_dir, "bam", per_sample_bam, time_bam)
+
     print(f"⏱ BAM Stage Time: {time_bam:.2f}s  "
           f"(avg {sum(per_sample_bam)/max(1,len(per_sample_bam)):.3f}s/sample)\n")
-
     unload_model(bam, "BAM")
 
     # ── SAM Stage ──────────────────────────────────────────────────────
@@ -391,9 +335,12 @@ def run_inference(bam, sam, lom, output_dir,
 
     t1_sam   = time.time()
     time_sam = t1_sam - t0_sam
+
+    # Simpan latency SAM segera
+    save_stage_latency(output_dir, "sam", per_sample_sam, time_sam)
+
     print(f"⏱ SAM Stage Time: {time_sam:.2f}s  "
           f"(avg {sum(per_sample_sam)/max(1,len(per_sample_sam)):.3f}s/sample)\n")
-
     unload_model(sam, "SAM")
 
     # ── LOM Stage ──────────────────────────────────────────────────────
@@ -415,9 +362,12 @@ def run_inference(bam, sam, lom, output_dir,
 
     t1_lom   = time.time()
     time_lom = t1_lom - t0_lom
+
+    # Simpan latency LOM segera
+    save_stage_latency(output_dir, "lom", per_sample_lom, time_lom)
+
     print(f"⏱ LOM Stage Time: {time_lom:.2f}s  "
           f"(avg {sum(per_sample_lom)/max(1,len(per_sample_lom)):.3f}s/sample)\n")
-
     unload_model(lom, "LOM")
 
     # ── Build Prompts ───────────────────────────────────────────────────
@@ -440,7 +390,6 @@ def run_inference(bam, sam, lom, output_dir,
             sr=traj
         )
         prompt_list.append({'idx': idx, 'prompt': prompt})
-
     save_jsonl(prompt_list, prompt_save_path)
     print(f"✓ Prompts built and saved to {prompt_save_path}\n")
 
@@ -450,8 +399,6 @@ def run_inference(bam, sam, lom, output_dir,
     t0_gen = time.time()
 
     if resume_from in ["bam", "sam", "lom", "generator"] or not os.path.exists(final_sql_save_path):
-        # api_infer diasumsikan mengembalikan (responses, per_sample_times)
-        # Jika api_infer belum return times, wrap dengan timer manual di bawah
         final_sql_list, per_sample_gen = api_infer(
             prompt_jsonl=prompt_list, enable_thinking=True
         )
@@ -473,13 +420,16 @@ def run_inference(bam, sam, lom, output_dir,
 
     t1_gen         = time.time()
     time_generator = t1_gen - t0_gen
+
+    # Simpan latency Generator segera
+    save_stage_latency(output_dir, "generator", per_sample_gen, time_generator)
+
     print(f"⏱ Generator Stage Time: {time_generator:.2f}s  "
           f"(avg {sum(per_sample_gen)/max(1,len(per_sample_gen)):.3f}s/sample)\n")
 
     # ── Per-Difficulty Accumulation ─────────────────────────────────────
     print("[ANALYSIS] Computing Per-Difficulty Latency")
     print("-" * 70)
-
     by_difficulty = init_difficulty_stats()
     accumulate_difficulty_stats(
         by_difficulty, difficulty_list,
@@ -490,16 +440,15 @@ def run_inference(bam, sam, lom, output_dir,
     # ── Metrics Summary ─────────────────────────────────────────────────
     correction_total = time_bam + time_sam + time_lom
     total_pipeline   = correction_total + time_generator
-
     metrics_summary = {
         "total_samples": num_samples,
         "overall_latency": {
-            "bam_seconds":             round(time_bam,       4),
-            "sam_seconds":             round(time_sam,       4),
-            "lom_seconds":             round(time_lom,       4),
-            "generator_seconds":       round(time_generator, 4),
-            "total_pipeline_seconds":  round(total_pipeline, 4),
-            "avg_per_sample_seconds":  round(total_pipeline / num_samples, 4)
+            "bam_seconds":            round(time_bam,       4),
+            "sam_seconds":            round(time_sam,       4),
+            "lom_seconds":            round(time_lom,       4),
+            "generator_seconds":      round(time_generator, 4),
+            "total_pipeline_seconds": round(total_pipeline, 4),
+            "avg_per_sample_seconds": round(total_pipeline / num_samples, 4)
         },
         "latency_per_sample_seconds": {
             "bam":            round(sum(per_sample_bam) / max(1, num_samples), 4),
@@ -514,18 +463,17 @@ def run_inference(bam, sam, lom, output_dir,
         },
         "latency_by_difficulty": {
             diff: {
-                "count":        s["count"],
-                "percentage":   round((s["count"] / max(1, num_samples)) * 100, 2),
-                "avg_total_s":  round(s["total_time"]     / max(1, s["count"]), 4),
-                "avg_bam_s":    round(s["bam_time"]       / max(1, s["count"]), 4),
-                "avg_sam_s":    round(s["sam_time"]       / max(1, s["count"]), 4),
-                "avg_lom_s":    round(s["lom_time"]       / max(1, s["count"]), 4),
+                "count":           s["count"],
+                "percentage":      round((s["count"] / max(1, num_samples)) * 100, 2),
+                "avg_total_s":     round(s["total_time"]     / max(1, s["count"]), 4),
+                "avg_bam_s":       round(s["bam_time"]       / max(1, s["count"]), 4),
+                "avg_sam_s":       round(s["sam_time"]       / max(1, s["count"]), 4),
+                "avg_lom_s":       round(s["lom_time"]       / max(1, s["count"]), 4),
                 "avg_generator_s": round(s["generator_time"] / max(1, s["count"]), 4),
             }
             for diff, s in by_difficulty.items() if s["count"] > 0
         }
     }
-
     metrics_save_path = os.path.join(output_dir, 'metrics_summary.json')
     with open(metrics_save_path, 'w') as f:
         json.dump(metrics_summary, f, indent=4)
@@ -541,40 +489,35 @@ def run_inference(bam, sam, lom, output_dir,
     print(f"Avg per Sample      : {(total_pipeline / num_samples):.3f}s")
     print(f"Throughput          : {(num_samples / total_pipeline):.2f} samples/sec")
     print("=" * 70 + "\n")
-
     return processed_final_sql
-
 
 # ──────────────────────────────────────────────
 # CLI Argument Parser
 # ──────────────────────────────────────────────
-
 def parse_args():
     parser = argparse.ArgumentParser(
         description="SHARE Pipeline Inference - Memory Optimized with Per-Sample Complexity Tracking"
     )
-    parser.add_argument('--data_config_path',         type=str, required=True)
-    parser.add_argument('--bam_model_path',           type=str, required=True)
-    parser.add_argument('--sam_model_path',           type=str, required=True)
-    parser.add_argument('--lom_model_path',           type=str, required=True)
-    parser.add_argument('--input_sql_path',           type=str, required=True)
-    parser.add_argument('--output_dir',               type=str, required=True)
-    parser.add_argument('--base_model_path',          type=str, required=False)
-    parser.add_argument('--complexity_reference_path',type=str, required=False,
+    parser.add_argument('--data_config_path',          type=str, required=True)
+    parser.add_argument('--bam_model_path',            type=str, required=True)
+    parser.add_argument('--sam_model_path',            type=str, required=True)
+    parser.add_argument('--lom_model_path',            type=str, required=True)
+    parser.add_argument('--input_sql_path',            type=str, required=True)
+    parser.add_argument('--output_dir',                type=str, required=True)
+    parser.add_argument('--base_model_path',           type=str, required=False)
+    parser.add_argument('--complexity_reference_path', type=str, required=False,
                         help="Path ke dev_relabel.json (harus sejajar urutan dengan input SQL)")
     parser.add_argument('--resume_from', type=str, default="bam",
                         choices=["bam", "sam", "lom", "generator"])
     parser.add_argument('--debug', action='store_true', default=False,
-                        help="Aktifkan debug output per batch (prompt + response + difficulty)")
+                        help="Aktifkan debug output per batch")
     parser.add_argument('--debug_max_show', type=int, default=5,
                         help="Jumlah sample yang ditampilkan saat debug (default: 5)")
     return parser.parse_args()
 
-
 # ──────────────────────────────────────────────
 # Main Entry
 # ──────────────────────────────────────────────
-
 def main(opt):
     data_config_path = os.path.abspath(opt.data_config_path)
     bam_path         = os.path.abspath(opt.bam_model_path)
@@ -582,10 +525,8 @@ def main(opt):
     lom_path         = os.path.abspath(opt.lom_model_path)
     input_sql_path   = os.path.abspath(opt.input_sql_path)
     output_dir       = os.path.abspath(opt.output_dir)
-
     os.makedirs(output_dir, exist_ok=True)
 
-    # Load difficulty list (flat, index-aligned)
     difficulty_list = []
     if opt.complexity_reference_path:
         complexity_ref_path = os.path.abspath(opt.complexity_reference_path)
@@ -619,7 +560,6 @@ def main(opt):
         debug=opt.debug,
         debug_max_show=opt.debug_max_show
     )
-
 
 if __name__ == "__main__":
     opt = parse_args()
