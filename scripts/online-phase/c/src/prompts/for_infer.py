@@ -1,5 +1,5 @@
 LLM_SYSTEM_PROMPT = """
-You are a world-class SQLite expert.
+You are an expert SQLite developer. Think step by step and produce the correct SQL query. Only output the final SQL inside a code block.
 """
 
 SLM_SYSTEM_PROMPT = """

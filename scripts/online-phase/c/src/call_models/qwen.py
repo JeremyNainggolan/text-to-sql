@@ -24,8 +24,7 @@ class LocalModelInference:
         device: str = "cuda",
         verbose: bool = True
     ):
-        self.device = torch.device(
-            "cuda:0" if torch.cuda.is_available() else "cpu")
+        self.device = torch.device("cuda:0")
         self.config = THINKING_CONFIG.copy()
         self.verbose = verbose
 
@@ -40,7 +39,7 @@ class LocalModelInference:
         )
         self.model = AutoModelForCausalLM.from_pretrained(
             model_path,
-            torch_dtype=torch.bfloat16,
+            dtype=torch.bfloat16,
             device_map={"": "cuda:0"},
             trust_remote_code=True
         )

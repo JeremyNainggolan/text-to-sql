@@ -39,13 +39,10 @@ class BaseModel:
             )
         except ValueError as e:
             if "TokenizersBackend" in str(e):
-                # Phi-4-mini menyimpan tokenizer_class yang tidak dikenal;
-                # fallback ke fast tokenizer tanpa memaksa class tertentu.
-                log("⚠️  TokenizersBackend tidak dikenal, fallback ke use_fast=True tanpa tokenizer_class override")
                 self.tokenizer = AutoTokenizer.from_pretrained(
                     self.model_path,
                     trust_remote_code=True,
-                    tokenizer_class=None,   # abaikan tokenizer_class di config
+                    tokenizer_class=None,
                     use_fast=True,
                 )
             else:
